@@ -1,0 +1,2770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deneb MathEngine</title>
+<link rel="icon" type="image/x-icon" href="Deneb_icon.png">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #09090f;
+  --panel: #0f1018;
+  --panel2: #13141e;
+  --border: #1c1e2e;
+  --border2: #252840;
+  --accent: #7c6ff7;
+  --accent-dim: rgba(124,111,247,0.15);
+  --accent2: #f76f9b;
+  --green: #5dffa0;
+  --blue: #5bc8f5;
+  --orange: #ff9f5e;
+  --text: #dde0f5;
+  --muted: #4a4e6a;
+  --muted2: #6a6f96;
+  --math-font: 'Crimson Pro', 'Latin Modern Math', Georgia, serif;
+  --ui-font: 'Outfit', sans-serif;
+  --code-font: 'JetBrains Mono', monospace;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--ui-font);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── HEADER ── */
+header {
+  display: flex; align-items: center; gap: 14px;
+  padding: 10px 18px;
+  background: var(--panel);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0; z-index: 10;
+}
+.logo {
+  font-family: var(--code-font);
+  font-weight: 700; font-size: 15px;
+  color: var(--accent);
+  display: flex; align-items: center; gap: 8px;
+}
+.logo-icon {
+  width: 26px; height: 26px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 7px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; color: #0f1018; font-weight: 700;
+}
+.logo-version {
+  font-size: 10px; color: var(--muted); letter-spacing: 1px;
+  border: 1px solid var(--border2); border-radius: 3px;
+  padding: 1px 5px;
+}
+.hdr-right { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.btn-ghost {
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--muted2); padding: 4px 11px; border-radius: 6px;
+  font-size: 11px; cursor: pointer; font-family: var(--code-font);
+  transition: all .15s; letter-spacing: 0.02em;
+}
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── LAYOUT ── */
+.main { display: flex; flex: 1; overflow: hidden; }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  width: 310px; flex-shrink: 0;
+  background: var(--panel);
+  border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; overflow: hidden;
+}
+.sidebar-hdr {
+  padding: 11px 14px 9px;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px; letter-spacing: 1.8px;
+  text-transform: uppercase; color: var(--muted);
+  font-weight: 600;
+  display: flex; align-items: center;
+}
+.eq-list {
+  flex: 1; overflow-y: auto; padding: 8px;
+  display: flex; flex-direction: column; gap: 7px;
+  min-height: 0;
+  scrollbar-gutter: stable;
+}
+.eq-list::-webkit-scrollbar { width: 3px; }
+.eq-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* ── EQUATION ROW ── */
+.eq-row {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+  transition: border-color .15s, box-shadow .15s;
+  position: relative;
+  flex-shrink: 0;
+}
+.eq-row:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.eq-row.has-error { border-color: var(--accent2); }
+.eq-row.is-funcdef { border-color: rgba(93,255,160,0.35); }
+.eq-row.is-vardef  { border-color: rgba(91,200,245,0.35); }
+.eq-row.is-parametric { border-color: rgba(255,159,94,0.4); }
+.eq-row.is-implicit  { border-color: rgba(255,209,102,0.4); }
+
+.eq-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 10px;
+}
+.eq-swatch {
+  width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+  cursor: pointer; border: 2px solid rgba(255,255,255,0.12);
+  transition: transform .15s, box-shadow .15s;
+  position: relative;
+}
+.eq-swatch:hover { transform: scale(1.25); box-shadow: 0 0 6px var(--eq-color, var(--accent)); }
+.eq-input {
+  flex: 1; min-width: 0;
+  background: transparent; border: none; outline: none;
+  font-family: var(--code-font); font-size: 12.5px;
+  color: var(--text); letter-spacing: 0.02em;
+}
+.eq-input::placeholder { color: var(--muted); }
+.eq-del {
+  background: none; border: none;
+  color: var(--muted); cursor: pointer;
+  font-size: 15px; opacity: 0;
+  transition: opacity .12s, color .12s;
+  padding: 2px 4px; flex-shrink: 0;
+}
+.eq-row:hover .eq-del { opacity: 1; }
+.eq-del:hover { color: var(--accent2); }
+
+/* ── MATH RENDER ── */
+.eq-rendered {
+  padding: 2px 12px 8px 28px;
+  min-height: 0;
+  overflow-x: auto; overflow-y: visible;
+  scrollbar-width: none;
+}
+.eq-rendered:empty { display: none; }
+.eq-rendered::-webkit-scrollbar { display: none; }
+
+.math-view {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 1px;
+  font-family: var(--math-font);
+  font-size: 15px;
+  color: rgba(221,224,245,0.85);
+  line-height: 2.2;
+  white-space: nowrap;
+}
+.mn { display: inline; }
+.mi { display: inline; font-style: italic; }
+.mop { padding: 0 3px; color: var(--muted2); font-style: normal; }
+.mfn { font-style: normal; font-family: var(--math-font); letter-spacing: 0.01em; }
+.mrow { display: inline; }
+.mparen { display: inline; color: var(--muted2); }
+.mfrac {
+  display: inline-flex; flex-direction: column;
+  align-items: center; vertical-align: middle;
+  margin: 0 3px; line-height: 1.25;
+}
+.mfrac .mnum {
+  border-bottom: 1px solid rgba(221,224,245,0.5);
+  padding: 0 4px 1px; text-align: center; font-size: 0.9em;
+}
+.mfrac .mden { padding: 1px 4px 0; text-align: center; font-size: 0.9em; }
+.msup { font-size: 0.7em; vertical-align: 0.6em; line-height: 1; }
+.msub-val { font-size: 0.68em; vertical-align: -0.3em; line-height: 1; }
+.msqrt { display: inline-flex; align-items: center; vertical-align: middle; }
+.msqrt-rad { font-size: 1.15em; line-height: 1; }
+.msqrt-body { border-top: 1.5px solid currentColor; padding: 0 3px; margin-left: 1px; }
+.mbigop {
+  display: inline-flex; flex-direction: column;
+  align-items: center; vertical-align: middle;
+  margin: 0 5px; line-height: 1;
+}
+.mbigop-upper { font-size: 0.6em; line-height: 1.4; font-style: normal; }
+.mbigop-sym   { font-size: 1.9em; line-height: 0.85; }
+.mbigop-lower { font-size: 0.6em; line-height: 1.4; white-space: nowrap; font-style: normal; }
+.mint { display: inline-flex; align-items: center; vertical-align: middle; margin-right: 2px; }
+.mint-sym { font-size: 2.2em; line-height: 0.8; margin-right: 1px; }
+.mint-bounds {
+  display: flex; flex-direction: column;
+  justify-content: space-between;
+  font-size: 0.6em; padding: 2px 0;
+}
+.mint-upper { align-self: flex-end; margin-bottom: 1px; }
+.mint-lower { align-self: flex-start; margin-top: 1px; }
+.mderiv { margin: 0 4px 0 2px; }
+
+/* ── ERROR & BADGES ── */
+.eq-error {
+  padding: 3px 12px 5px 28px;
+  font-family: var(--code-font); font-size: 10px;
+  color: var(--accent2); opacity: 0.85;
+}
+.eq-badge {
+  position: static; top: 7px; right: 32px;
+  font-size: 9px; border-radius: 3px; padding: 1px 5px;
+  letter-spacing: 0.5px; font-family: var(--code-font); pointer-events: none;
+}
+.eq-badge.badge-fn         { background: rgba(93,255,160,0.1);  color: var(--green);  border: 1px solid rgba(93,255,160,0.25); }
+.eq-badge.badge-var        { background: rgba(91,200,245,0.1);  color: var(--blue);   border: 1px solid rgba(91,200,245,0.25); }
+.eq-badge.badge-implicit   { background: rgba(255,209,102,0.1); color: #ffd166;       border: 1px solid rgba(255,209,102,0.25); }
+.eq-badge.badge-parametric { background: rgba(255,159,94,0.12); color: var(--orange); border: 1px solid rgba(255,159,94,0.3); }
+
+/* ── VARIABLE SLIDER ── */
+.var-slider-wrap { padding: 2px 10px 14px 10px; }
+.slider-main-row {
+  display: flex; align-items: center; gap: 7px;
+}
+.var-slider {
+  flex: 1; height: 3px;
+  -webkit-appearance: none; appearance: none;
+  background: var(--border2); border-radius: 2px; outline: none; cursor: pointer;
+}
+.var-slider::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--eq-color, var(--accent));
+  cursor: pointer;
+  box-shadow: 0 0 6px var(--eq-color, var(--accent));
+  transition: transform .1s;
+}
+.var-slider::-webkit-slider-thumb:hover { transform: scale(1.3); }
+.var-slider::-moz-range-thumb {
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--eq-color, var(--accent)); border: none; cursor: pointer;
+}
+.slider-val-lbl {
+  font-family: var(--code-font); font-size: 11px;
+  color: var(--eq-color, var(--accent)); min-width: 52px; text-align: right;
+  flex-shrink: 0;
+}
+.slider-cfg-btn {
+  background: none; border: 1px solid var(--border2); color: var(--muted);
+  cursor: pointer; font-size: 10px; padding: 2px 6px;
+  border-radius: 4px; transition: all .12s; flex-shrink: 0;
+  font-family: var(--code-font); line-height: 1.4;
+}
+.slider-cfg-btn:hover { border-color: var(--accent); color: var(--accent); }
+.slider-cfg-panel {
+  display: none; padding-top: 7px;
+  gap: 6px; flex-wrap: nowrap;
+}
+.slider-cfg-panel.open { display: flex; }
+.cfg-field {
+  display: flex; align-items: center; gap: 4px;
+  font-size: 10px; color: var(--muted2); font-family: var(--code-font);
+}
+.cfg-num {
+  width: 54px;
+  background: var(--panel2); border: 1px solid var(--border2);
+  color: var(--text); border-radius: 4px; padding: 2px 5px;
+  font-size: 10px; font-family: var(--code-font); outline: none;
+}
+.cfg-num:focus { border-color: var(--accent); }
+input[type=number]::-webkit-inner-spin-button { opacity: 0.4; }
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* ── PARAMETRIC T-RANGE CONTROL ── */
+.param-range-wrap {
+  padding: 2px 10px 12px 10px;
+}
+.param-range-label {
+  font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase;
+  color: var(--orange); opacity: 0.75;
+  font-family: var(--code-font);
+  margin-bottom: 5px;
+  display: block;
+}
+.param-range-row {
+  display: flex; align-items: center; gap: 6px;
+}
+.param-range-track {
+  flex: 1; position: relative; height: 3px;
+  background: var(--border2); border-radius: 2px;
+}
+.param-range-fill {
+  position: absolute; height: 100%; border-radius: 2px;
+  background: var(--eq-color, var(--orange));
+  pointer-events: none;
+}
+.param-cfg-btn {
+  background: none; border: 1px solid var(--border2); color: var(--muted);
+  cursor: pointer; font-size: 10px; padding: 2px 6px;
+  border-radius: 4px; transition: all .12s; flex-shrink: 0;
+  font-family: var(--code-font); line-height: 1.4;
+}
+.param-cfg-btn:hover { border-color: var(--orange); color: var(--orange); }
+.param-t-lbl {
+  font-family: var(--code-font); font-size: 10px;
+  color: var(--orange); opacity: 0.8;
+  min-width: 80px; text-align: right; flex-shrink: 0;
+}
+.param-cfg-panel {
+  display: none; padding-top: 7px;
+  gap: 6px; flex-wrap: nowrap;
+}
+.param-cfg-panel.open { display: flex; }
+
+/* ── ADD BUTTON ── */
+.add-btn {
+  margin: 6px 8px 8px;
+  padding: 7px;
+  background: transparent; border: 1px dashed var(--border2);
+  border-radius: 8px; color: var(--muted);
+  font-size: 12px; cursor: pointer;
+  font-family: var(--ui-font);
+  transition: all .15s;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.add-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── QUICK INSERT ── */
+.quick-insert {
+  padding: 8px 8px 4px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.qi-label {
+  width: 100%; font-size: 9px; letter-spacing: 1.5px;
+  text-transform: uppercase; color: var(--muted); margin-bottom: 2px;
+}
+.qi-btn {
+  background: var(--panel2); border: 1px solid var(--border2);
+  color: var(--muted2); border-radius: 5px;
+  padding: 3px 7px;
+  font-family: var(--math-font); font-size: 13px;
+  cursor: pointer; transition: all .12s; line-height: 1.4;
+}
+.qi-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
+/* ── REFERENCE ── */
+.ref-panel {
+  padding: 8px 10px 8px;
+  border-top: 1px solid var(--border);
+  font-size: 10.5px; color: var(--muted);
+  font-family: var(--code-font);
+  line-height: 1.85;
+}
+.ref-row { display: flex; gap: 6px; align-items: baseline; }
+.ref-key { color: var(--accent); min-width: 88px; flex-shrink: 0; }
+
+/* ── CONTROLS ── */
+.view-ctrl {
+  padding: 8px;
+  border-top: 1px solid var(--border);
+  display: flex; gap: 5px;
+}
+.ctrl-btn {
+  flex: 1; padding: 5px;
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 6px; color: var(--muted2);
+  font-size: 11px; cursor: pointer;
+  font-family: var(--code-font); transition: all .12s;
+}
+.ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── CANVAS ── */
+.canvas-wrap { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
+#gc { position: absolute; top: 0; left: 0; cursor: crosshair; }
+.hud {
+  position: absolute; bottom: 14px; left: 14px;
+  font-family: var(--code-font); font-size: 10.5px;
+  color: var(--muted2); background: rgba(9,9,15,0.82);
+  padding: 4px 10px; border-radius: 4px;
+  border: 1px solid var(--border2); pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+.hud-r {
+  position: absolute; bottom: 14px; right: 14px;
+  font-family: var(--code-font); font-size: 10.5px;
+  color: var(--muted2); background: rgba(9,9,15,0.82);
+  padding: 4px 10px; border-radius: 4px;
+  border: 1px solid var(--border2); pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+.canvas-tip {
+  position: absolute; top: 14px; right: 14px;
+  font-size: 9.5px; color: var(--muted); opacity: 0.45;
+  font-family: var(--code-font); pointer-events: none;
+}
+
+/* ── COLOR PICKER POPUP ── */
+.color-popup {
+  position: fixed;
+  z-index: 9999;
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 11px;
+  padding: 11px;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+  display: none;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 148px;
+}
+.color-popup.open { display: flex; }
+.cp-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 6px;
+}
+.cp-swatch-item {
+  width: 21px; height: 21px;
+  border-radius: 50%; cursor: pointer;
+  border: 2px solid rgba(255,255,255,0.08);
+  transition: transform .12s, border-color .12s, box-shadow .12s;
+}
+.cp-swatch-item:hover { transform: scale(1.25); border-color: rgba(255,255,255,0.5); }
+.cp-swatch-item.active {
+  border-color: #fff;
+  box-shadow: 0 0 0 2px rgba(255,255,255,0.25);
+}
+.cp-divider { height: 1px; background: var(--border); }
+.cp-custom-row {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 8px;
+}
+.cp-label {
+  font-size: 10px; color: var(--muted2);
+  font-family: var(--code-font); letter-spacing: 0.03em;
+}
+.cp-input {
+  width: 34px; height: 22px;
+  border: 1px solid var(--border2); border-radius: 5px;
+  background: transparent; cursor: pointer; padding: 2px;
+}
+.cp-input::-webkit-color-swatch-wrapper { padding: 0; border-radius: 3px; }
+.cp-input::-webkit-color-swatch { border: none; border-radius: 3px; }
+
+/* ── DRAG TO REORDER ── */
+.eq-drag-handle {
+  color: var(--muted);
+  cursor: grab;
+  font-size: 14px;
+  padding: 0 3px 0 0;
+  flex-shrink: 0;
+  user-select: none;
+  opacity: 0;
+  transition: opacity .12s;
+  line-height: 1;
+}
+.eq-row:hover .eq-drag-handle { opacity: 1; }
+.eq-drag-handle:active { cursor: grabbing; }
+.eq-row.dragging { opacity: 0.35; }
+.eq-row.drag-over-top { border-top: 2px solid var(--accent) !important; }
+.eq-row.drag-over-bot { border-bottom: 2px solid var(--accent) !important; }
+
+/* ── VARIABLE SWATCH (neutral, no color) ── */
+.eq-swatch.var-swatch {
+  background: var(--border2) !important;
+  cursor: default;
+  box-shadow: none !important;
+}
+.eq-swatch.var-swatch:hover { transform: none; box-shadow: none !important; }
+
+/* ── NOTES ── */
+.note-row {
+  border: 1px solid rgba(255,209,102,0.28);
+  border-radius: 10px;
+  background: rgba(255,209,102,0.04);
+  flex-shrink: 0;
+  transition: border-color .15s, box-shadow .15s;
+}
+.note-row:focus-within {
+  border-color: rgba(255,209,102,0.65);
+  box-shadow: 0 0 0 2px rgba(255,209,102,0.08);
+}
+.note-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 10px;
+}
+.note-drag-handle, .folder-drag-handle {
+  color: var(--muted);
+  cursor: grab;
+  font-size: 14px;
+  padding: 0 3px 0 0;
+  flex-shrink: 0;
+  user-select: none;
+  opacity: 0;
+  transition: opacity .12s;
+  line-height: 1;
+}
+.note-row:hover .note-drag-handle,
+.folder-row:hover .folder-drag-handle { opacity: 1; }
+.note-drag-handle:active, .folder-drag-handle:active { cursor: grabbing; }
+.note-row.dragging, .folder-row.dragging { opacity: 0.35; }
+.note-row.drag-over-top, .folder-row.drag-over-top { border-top: 2px solid var(--accent) !important; }
+.note-row.drag-over-bot, .folder-row.drag-over-bot { border-bottom: 2px solid var(--accent) !important; }
+.note-textarea {
+  flex: 1; min-width: 0;
+  background: transparent; border: none; outline: none;
+  font-family: var(--ui-font); font-size: 12px;
+  color: rgba(255,209,102,0.88); resize: none;
+  line-height: 1.55; padding: 0;
+  overflow: hidden;
+}
+.note-textarea::placeholder { color: rgba(255,209,102,0.28); }
+.note-del {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 15px; opacity: 0;
+  transition: opacity .12s, color .12s;
+  padding: 2px 4px; flex-shrink: 0;
+}
+.note-row:hover .note-del { opacity: 1; }
+.note-del:hover { color: var(--accent2); }
+
+/* ── FOLDERS ── */
+.folder-row {
+  border: 1px solid rgba(91,200,245,0.25);
+  border-radius: 10px;
+  background: rgba(91,200,245,0.025);
+  flex-shrink: 0;
+}
+.folder-header {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 8px 7px 10px;
+}
+.folder-toggle {
+  font-size: 9px; color: var(--blue);
+  cursor: pointer; flex-shrink: 0;
+  width: 15px; height: 15px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 3px; transition: background .12s, transform .18s;
+  transform-origin: center;
+}
+.folder-toggle:hover { background: rgba(91,200,245,0.12); }
+.folder-row.open .folder-toggle { transform: rotate(90deg); }
+.folder-name-inp {
+  flex: 1; min-width: 0;
+  background: transparent; border: none; outline: none;
+  font-family: var(--code-font); font-size: 12px;
+  color: var(--blue); cursor: text; letter-spacing: 0.02em;
+}
+.folder-name-inp::placeholder { color: rgba(91,200,245,0.28); }
+.folder-count {
+  font-size: 10px; color: var(--muted);
+  font-family: var(--code-font); flex-shrink: 0; opacity: 0.7;
+}
+.folder-del {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 15px; opacity: 0;
+  transition: opacity .12s, color .12s;
+  padding: 2px 4px; flex-shrink: 0;
+}
+.folder-row:hover .folder-del { opacity: 1; }
+.folder-del:hover { color: var(--accent2); }
+.folder-children {
+  display: flex; flex-direction: column; gap: 6px;
+  padding: 0 8px 8px 10px;
+  margin: 0 8px 0 20px;
+  border-left: 2px solid rgba(91,200,245,0.14);
+}
+.folder-children.hidden { display: none; }
+.folder-empty-hint {
+  border: 1px dashed rgba(91,200,245,0.2);
+  border-radius: 7px; padding: 6px 10px;
+  font-size: 10.5px; color: rgba(91,200,245,0.28);
+  font-family: var(--code-font); text-align: center;
+}
+
+/* ── ADD TYPE DROPDOWN ── */
+.add-type-wrap { margin-left: auto; position: relative; }
+.add-type-btn {
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--muted); width: 20px; height: 20px;
+  border-radius: 5px; cursor: pointer; font-size: 15px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .12s; flex-shrink: 0;
+}
+.add-type-btn:hover { border-color: var(--accent); color: var(--accent); }
+.add-dropdown {
+  position: absolute; top: calc(100% + 5px); right: 0; z-index: 300;
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 9px; padding: 5px;
+  box-shadow: 0 10px 32px rgba(0,0,0,0.6);
+  display: none; flex-direction: column; gap: 2px;
+  min-width: 145px;
+}
+.add-dropdown.open { display: flex; }
+.add-dropdown-item {
+  background: none; border: none; color: var(--muted2);
+  padding: 7px 11px; border-radius: 6px;
+  font-size: 12px; cursor: pointer; text-align: left;
+  font-family: var(--ui-font); transition: all .12s;
+  display: flex; align-items: center; gap: 8px; white-space: nowrap;
+}
+.add-dropdown-item:hover { background: var(--accent-dim); color: var(--text); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">∫</div>
+    Deneb MathEngine
+    <span class="logo-version">v5.1</span>
+  </div>
+  <div class="hdr-right">
+    <button class="btn-ghost" onclick="resetView()">Reset View</button>
+    <button class="btn-ghost" onclick="exportPNG()">Export PNG</button>
+  </div>
+</header>
+
+<div class="main">
+  <div class="sidebar">
+    <div class="sidebar-hdr">
+      Equations
+      <div class="add-type-wrap" id="addTypeWrap">
+        <button class="add-type-btn" id="addTypeBtn" onclick="toggleAddDropdown(event)" title="Add note or folder">＋</button>
+        <div class="add-dropdown" id="addDropdown">
+          <button class="add-dropdown-item" onclick="addNote();closeAddDropdown()">Note</button>
+          <button class="add-dropdown-item" onclick="addFolder();closeAddDropdown()">Folder</button>
+        </div>
+      </div>
+    </div>
+    <div class="eq-list" id="eqList"></div>
+    <button class="add-btn" onclick="addEq()"><span style="font-size:15px">+</span> Add Equation</button>
+
+    <div class="quick-insert">
+      <div class="qi-label">Quick Insert</div>
+      <button class="qi-btn" onclick="insertSnippet('int(f(t), t, 0, x)')" title="Definite Integral">∫</button>
+      <button class="qi-btn" onclick="insertSnippet('int(f(t), t)')" title="Indefinite Integral" style="font-size:11px;font-family:var(--code-font)">∫dt</button>
+      <button class="qi-btn" onclick="insertSnippet('iint(f(t,u), t, u, 0, 1, 0, 1)')" title="Double Integral" style="letter-spacing:-3px">∫∫</button>
+      <button class="qi-btn" onclick="insertSnippet('iiint(f(t,u,v), t, u, v, 0, 1, 0, 1, 0, 1)')" title="Triple Integral" style="letter-spacing:-3px">∫∫∫</button>
+      <button class="qi-btn" onclick="insertSnippet('sum(k, k, 1, x)')" title="Summation">Σ</button>
+      <button class="qi-btn" onclick="insertSnippet('prod(k, k, 1, x)')" title="Product">Π</button>
+      <button class="qi-btn" onclick="insertSnippet('d/dx(sin(x))')" title="Derivative">d/dx</button>
+      <button class="qi-btn" onclick="insertSnippet('d^2/dx^2(sin(x))')" title="2nd Derivative" style="font-size:11px;font-family:var(--code-font)">d²/dx²</button>
+      <button class="qi-btn" onclick="insertSnippet('sin\'(x)')" title="Prime notation">f′</button>
+      <button class="qi-btn" onclick="insertSnippet('sqrt(x)')" title="Square root">√</button>
+      <button class="qi-btn" onclick="insertSnippet('x^2')" title="Power">xⁿ</button>
+      <button class="qi-btn" onclick="insertSnippet('f(x) = x^2')" title="Function">f(x)=</button>
+      <button class="qi-btn" onclick="insertSnippet('a = 1')" title="Variable slider" style="font-size:11px;font-family:var(--code-font)">a=…</button>
+      <button class="qi-btn" onclick="insertSnippet('abs(x)')" title="Absolute value">|x|</button>
+      <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 = 25')" title="Circle (implicit)" style="font-size:11px;font-family:var(--code-font)">x²+y²</button>
+      <button class="qi-btn" onclick="insertSnippet('y^2 = x^3 - x')" title="Elliptic curve (implicit)" style="font-size:11px;font-family:var(--code-font)">y²=x³</button>
+      <button class="qi-btn" onclick="insertSnippet('x^2/9 + y^2/4 = 1')" title="Ellipse (implicit)" style="font-size:11px;font-family:var(--code-font)">ellipse</button>
+      <!-- Parametric quick inserts -->
+      <button class="qi-btn" onclick="insertSnippet('(cos(t), sin(t))')" title="Parametric circle" style="font-size:11px;font-family:var(--code-font)">(cos t, sin t)</button>
+      <button class="qi-btn" onclick="insertSnippet('(t, t^2)')" title="Parametric parabola" style="font-size:11px;font-family:var(--code-font)">(t, t²)</button>
+      <button class="qi-btn" onclick="insertSnippet('(cos(t)^3, sin(t)^3)')" title="Astroid" style="font-size:11px;font-family:var(--code-font)">astroid</button>
+      <button class="qi-btn" onclick="insertSnippet('(sin(2*t), sin(3*t))')" title="Lissajous" style="font-size:11px;font-family:var(--code-font)">Lissajous</button>
+      <button class="qi-btn" onclick="insertSnippet('5!')" title="Factorial" style="font-size:11px;font-family:var(--code-font)">n!</button>
+      <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" title="Greatest Common Divisor" style="font-size:11px;font-family:var(--code-font)">gcd</button>
+      <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" title="Least Common Multiple" style="font-size:11px;font-family:var(--code-font)">lcm</button>
+    </div>
+
+    <div class="ref-panel">
+      <div class="ref-row"><span class="ref-key">int(f,t,a,b)</span><span>∫ₐᵇ f dt</span></div>
+      <div class="ref-row"><span class="ref-key">int(f,t)</span><span>∫ f dt (indef.)</span></div>
+      <div class="ref-row"><span class="ref-key">iint(f,t,u,…)</span><span>∬ f dt du</span></div>
+      <div class="ref-row"><span class="ref-key">sum(f,k,a,b)</span><span>Σ f(k)</span></div>
+      <div class="ref-row"><span class="ref-key">d/dx(f)</span><span>f ′ numerically</span></div>
+      <div class="ref-row"><span class="ref-key">sin^-1(x)</span><span>arcsin(x)</span></div>
+      <div class="ref-row"><span class="ref-key">a = 1</span><span>variable + slider</span></div>
+      <div class="ref-row"><span class="ref-key">x²+y²=r²</span><span>implicit</span></div>
+      <div class="ref-row"><span class="ref-key">(x(t), y(t))</span><span>parametric curve</span></div>
+      <div class="ref-row"><span class="ref-key">(cos(t), sin(t))</span><span>inline expressions</span></div>
+      <div class="ref-row"><span class="ref-key">n!</span><span>factorial (Γ(n+1))</span></div>
+    </div>
+
+    <div class="view-ctrl">
+      <button class="ctrl-btn" onclick="zoom(1.3)">＋ Zoom</button>
+      <button class="ctrl-btn" onclick="zoom(0.77)">－ Zoom</button>
+      <button class="ctrl-btn" onclick="resetView()">⌂</button>
+    </div>
+  </div>
+
+  <div class="canvas-wrap" id="cWrap">
+    <canvas id="gc"></canvas>
+    <div class="hud" id="hud">x: 0.000  y: 0.000</div>
+    <div class="hud-r" id="hudR">zoom: 1.00×</div>
+    <div class="canvas-tip">Scroll to zoom · Drag to pan</div>
+  </div>
+</div>
+
+<!-- Floating color picker -->
+<div id="colorPopup" class="color-popup" onclick="event.stopPropagation()">
+  <div class="cp-grid" id="cpGrid"></div>
+  <div class="cp-divider"></div>
+  <div class="cp-custom-row">
+    <span class="cp-label">Custom</span>
+    <input type="color" id="cpInput" class="cp-input">
+  </div>
+</div>
+
+<script>
+'use strict';
+// ══════════════════════════════════════════════════════
+//  MATH ENGINE v5.1
+// ══════════════════════════════════════════════════════
+
+const definedFns = {};
+const variables  = {};  // name → { value, min, max, step }
+const COLORS = ['#7c6ff7','#f76f9b','#5dffa0','#ffd166','#5bc8f5','#ff8c61','#d0a8ff','#f5c2e7','#94e2d5','#fab387'];
+let colorIdx = 0;
+let eqIdCtr  = 0;
+let itemIdCtr = 0;
+let items    = []; // { type:'eq'|'note'|'folder', ... }
+let colorPickerEq = null;
+let dragSrc = null; // { itemKey: string } where itemKey is 'eq:ID', 'note:ID', or 'folder:ID'
+let _varCascading = false; // guard to prevent infinite recompile loops
+
+const BUILTIN_FNS = new Set([
+  'sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','sech','csch','coth',
+  'sqrt','cbrt','abs','log','log2','log10','ln','exp',
+  'floor','ceil','round','sign','sec','csc','cot','gamma',
+  'arcsin','arccos','arctan','arcsec','arccsc','arccot',
+  'atan2','pow','max','min','mod','nrt',
+  'factorial','gcd','lcm',
+  'deriv','derivative','diff','sum','prod','int','integral',
+  'iint','iiint','iiiint','iiiiint','iiiiiint','iiiiiiint','iiiiiiiint'
+]);
+const BUILTIN_CONSTS = new Set(['x','t','pi','e','tau','phi','inf']);
+
+function getVarsEnv() {
+  const env = {};
+  for (const [k, v] of Object.entries(variables)) env[k] = v.value;
+  return env;
+}
+
+// ────────────────────────────────────────────────────
+//  PARAMETRIC PARSER
+//  Detects: ( expr1, expr2 )  at top level
+// ────────────────────────────────────────────────────
+function parseParametric(raw) {
+  const trimmed = raw.trim();
+  // Must start with ( and end with )
+  if (!trimmed.startsWith('(') || !trimmed.endsWith(')')) return null;
+  const inner = trimmed.slice(1, -1);
+  // Find the comma that splits the two expressions at depth 0
+  let depth = 0, splitIdx = -1;
+  for (let i = 0; i < inner.length; i++) {
+    if (inner[i] === '(') depth++;
+    else if (inner[i] === ')') depth--;
+    else if (inner[i] === ',' && depth === 0) { splitIdx = i; break; }
+  }
+  if (splitIdx === -1) return null;
+  const xRaw = inner.slice(0, splitIdx).trim();
+  const yRaw = inner.slice(splitIdx + 1).trim();
+  if (!xRaw || !yRaw) return null;
+  return { xRaw, yRaw };
+}
+
+// ────────────────────────────────────────────────────
+//  TOKENIZER
+// ────────────────────────────────────────────────────
+function tokenize(src) {
+  const toks = [];
+  let i = 0;
+  while (i < src.length) {
+    const c = src[i];
+    if (/\s/.test(c)) { i++; continue; }
+
+    if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(src[i+1]||''))) {
+      let s = '';
+      while (i < src.length && /[0-9.]/.test(src[i])) s += src[i++];
+      if (i < src.length && src[i].toLowerCase() === 'e' && /[0-9+\-]/.test(src[i+1]||'')) {
+        s += src[i++];
+        if (/[+\-]/.test(src[i]||'')) s += src[i++];
+        while (i < src.length && /[0-9]/.test(src[i])) s += src[i++];
+      }
+      toks.push({ t:'NUM', v:parseFloat(s) });
+      continue;
+    }
+
+    if (/[a-zA-Z_]/.test(c)) {
+      let s = '';
+      while (i < src.length && /[a-zA-Z0-9_]/.test(src[i])) s += src[i++];
+      const sLow = s.toLowerCase();
+      if (BUILTIN_FNS.has(sLow) || BUILTIN_CONSTS.has(sLow)) s = sLow;
+      let primes = 0;
+      while (i < src.length && src[i] === "'") { primes++; i++; }
+      let j = i; while (j < src.length && src[j] === ' ') j++;
+      toks.push({ t: src[j] === '(' ? 'FN' : 'VAR', v: s, primes });
+      continue;
+    }
+
+    if ('+-*/^%(),|=!'.includes(c)) {
+      // Handle postfix ! (factorial) — emit as a special token
+      if (c === '!') { toks.push({ t:'FACTORIAL' }); i++; continue; }
+      toks.push({ t:'OP', v:c }); i++; continue;
+    }
+    i++;
+  }
+  return toks;
+}
+
+// ────────────────────────────────────────────────────
+//  PARSER
+// ────────────────────────────────────────────────────
+class Parser {
+  constructor(toks) { this.toks = toks; this.p = 0; }
+  peek(d=0) { return this.toks[this.p+d]; }
+  eat()     { return this.toks[this.p++]; }
+  expect(v) {
+    const t = this.eat();
+    if (!t || t.v !== v) throw new Error(`Expected '${v}', got '${t?t.v:'EOF'}'`);
+    return t;
+  }
+  check(v) { const t = this.peek(); return t && t.v === v; }
+
+  parse() {
+    const n = this.parseAddSub();
+    if (this.peek()) throw new Error('Unexpected: ' + this.peek().v);
+    return n;
+  }
+  parseAddSub() {
+    let L = this.parseMulDiv();
+    while (this.peek() && (this.peek().v==='+' || this.peek().v==='-')) {
+      const op = this.eat().v;
+      L = { k:'BIN', op, L, R:this.parseMulDiv() };
+    }
+    return L;
+  }
+  parseMulDiv() {
+    let L = this.parsePow();
+    while (this.peek() && '*/%'.includes(this.peek().v)) {
+      const op = this.eat().v;
+      L = { k:'BIN', op, L, R:this.parsePow() };
+    }
+    return L;
+  }
+  parsePow() {
+    const base = this.parseUnary();
+    if (this.check('^')) { this.eat(); return { k:'BIN', op:'^', L:base, R:this.parsePow() }; }
+    return base;
+  }
+  parseUnary() {
+    if (this.check('-')) { this.eat(); return { k:'NEG', c:this.parseUnary() }; }
+    if (this.check('+')) { this.eat(); return this.parseUnary(); }
+    return this.parsePostfix();
+  }
+  parsePostfix() {
+    let node = this.parsePrimary();
+    // Postfix ! — factorial
+    while (this.peek() && this.peek().t === 'FACTORIAL') {
+      this.eat();
+      node = { k:'FN1', name:'factorial', a:node };
+    }
+    return node;
+  }
+  parsePrimary() {
+    const t = this.peek();
+    if (!t) throw new Error('Unexpected end');
+
+    if (t.t==='NUM') { this.eat(); return { k:'NUM', v:t.v }; }
+    if (t.t==='VAR') { this.eat(); return { k:'VAR', v:t.v }; }
+
+    if (t.t==='FN') {
+      this.eat();
+      const name   = t.v;
+      const primes = t.primes || 0;
+
+      if (/^__nd_/.test(name) && name.endsWith('__')) {
+        const token = name.slice(5, -2);
+        this.expect('(');
+        const body = this.parseAddSub();
+        this.expect(')');
+        if (/^\d+$/.test(token)) {
+          return { k:'NDERIV', order: parseInt(token, 10), body };
+        }
+        return { k:'NDERIV', orderNode: { k:'VAR', v: token }, body };
+      }
+
+      if (name==='sum' || name==='prod') {
+        this.expect('(');
+        const body = this.parseAddSub(); this.expect(',');
+        const vTok = this.eat();
+        if (!vTok || vTok.t!=='VAR') throw new Error(`${name}: expected variable`);
+        this.expect(',');
+        const from = this.parseAddSub(); this.expect(',');
+        const to   = this.parseAddSub(); this.expect(')');
+        return { k: name==='sum'?'SUM':'PROD', var:vTok.v, from, to, body };
+      }
+
+      if (name==='int' || name==='integral') {
+        this.expect('(');
+        const body = this.parseAddSub(); this.expect(',');
+        const vTok = this.eat();
+        if (!vTok || vTok.t!=='VAR') throw new Error('int: expected variable');
+        if (this.check(')')) { this.eat(); return { k:'INT', var:vTok.v, from:null, to:null, body, indefinite:true }; }
+        this.expect(',');
+        const from = this.parseAddSub(); this.expect(',');
+        const to   = this.parseAddSub(); this.expect(')');
+        return { k:'INT', var:vTok.v, from, to, body };
+      }
+
+      {
+        const multiMatch = name.match(/^(i+)int$/);
+        if (multiMatch) {
+          const dim = multiMatch[1].length + 1;
+          this.expect('(');
+          const body = this.parseAddSub(); this.expect(',');
+          const vars = [];
+          for (let d = 0; d < dim; d++) {
+            const vt = this.eat();
+            if (!vt || vt.t !== 'VAR') throw new Error(`${'i'.repeat(dim-1)}int: expected variable #${d+1}`);
+            vars.push(vt.v);
+            if (d < dim - 1) this.expect(',');
+          }
+          if (this.check(')')) {
+            this.eat();
+            return { k:'MULTINT', dim, vars, bounds:null, body, indefinite:true };
+          }
+          this.expect(',');
+          const bounds = [];
+          for (let d = 0; d < dim; d++) {
+            const from = this.parseAddSub(); this.expect(',');
+            const to   = this.parseAddSub();
+            bounds.push({ from, to });
+            if (d < dim - 1) this.expect(',');
+          }
+          this.expect(')');
+          return { k:'MULTINT', dim, vars, bounds, body, indefinite:false };
+        }
+      }
+
+      if (name==='deriv' || name==='derivative' || name==='diff') {
+        this.expect('(');
+        const body = this.parseAddSub();
+        if (this.check(',')) { this.eat(); this.parseAddSub(); }
+        this.expect(')');
+        return { k:'NDERIV', order:1, body };
+      }
+
+      let fnExp = null;
+      if (this.check('^')) {
+        this.eat();
+        fnExp = this.parseUnary();
+      }
+
+      this.expect('(');
+      const args = [this.parseAddSub()];
+      while (this.check(',')) { this.eat(); args.push(this.parseAddSub()); }
+      this.expect(')');
+      let result;
+      if (args.length === 1)      result = { k:'FN1', name, a:args[0] };
+      else if (args.length === 2) result = { k:'FN2', name, a:args[0], b:args[1] };
+      else                        result = { k:'FNN', name, args };
+      if (fnExp) result = { k:'BIN', op:'^', L:result, R:fnExp };
+      if (primes>0) result = { k:'NDERIV', order:primes, body:result };
+      return result;
+    }
+
+    if (t.v==='(') { this.eat(); const n=this.parseAddSub(); this.expect(')'); return n; }
+
+    if (t.v==='|') {
+      this.eat();
+      const n = this.parseAddSub();
+      if (this.check('|')) this.eat();
+      return { k:'FN1', name:'abs', a:n };
+    }
+
+    throw new Error('Unexpected token: ' + t.v);
+  }
+}
+
+// ────────────────────────────────────────────────────
+//  EVALUATOR
+// ────────────────────────────────────────────────────
+function nthDerivNum(bodyNode, x, env, order) {
+  if (order === 0) return evalN(bodyNode, x, env);
+  const h = Math.max(1e-5, Math.abs(x) * 1e-5 + 1e-5) * Math.pow(6, Math.max(0, order - 1));
+  if (order === 1) return (evalN(bodyNode, x+h, env) - evalN(bodyNode, x-h, env)) / (2*h);
+  if (order === 2) return (evalN(bodyNode, x+h, env) - 2*evalN(bodyNode, x, env) + evalN(bodyNode, x-h, env)) / (h*h);
+  return (nthDerivNum(bodyNode, x+h, env, order-1) - nthDerivNum(bodyNode, x-h, env, order-1)) / (2*h);
+}
+
+// evalN: evaluate with 'x' as main variable (also used for parametric where x=t)
+function evalN(node, x, env={}) {
+  switch (node.k) {
+    case 'NUM': return node.v;
+    case 'VAR': {
+      if (Object.prototype.hasOwnProperty.call(env, node.v)) return env[node.v];
+      if (Object.prototype.hasOwnProperty.call(variables, node.v)) return variables[node.v].value;
+      if (node.v==='x' || node.v==='t') return x;  // t is alias for x in parametric
+      if (node.v==='pi' || node.v==='π') return Math.PI;
+      if (node.v==='e')   return Math.E;
+      if (node.v==='tau') return 2*Math.PI;
+      if (node.v==='phi') return (1+Math.sqrt(5))/2;
+      if (node.v==='inf') return Infinity;
+      return NaN;
+    }
+    case 'NEG': return -evalN(node.c, x, env);
+    case 'BIN': {
+      const l = evalN(node.L, x, env), r = evalN(node.R, x, env);
+      switch (node.op) {
+        case '+': return l+r; case '-': return l-r;
+        case '*': return l*r; case '/': return r===0?NaN:l/r;
+        case '%': return l%r; case '^': return Math.pow(l,r);
+      }
+      break;
+    }
+    case 'FN1': {
+      const v = evalN(node.a, x, env);
+      switch (node.name) {
+        case 'sin':    return Math.sin(v);
+        case 'cos':    return Math.cos(v);
+        case 'tan':    return Math.tan(v);
+        case 'asin': case 'arcsin': return Math.asin(v);
+        case 'acos': case 'arccos': return Math.acos(v);
+        case 'atan': case 'arctan': return Math.atan(v);
+        case 'arcsec': return Math.acos(1/v);
+        case 'arccsc': return Math.asin(1/v);
+        case 'arccot': return Math.atan(1/v) + (v < 0 ? Math.PI : 0);
+        case 'sinh':   return Math.sinh(v);
+        case 'cosh':   return Math.cosh(v);
+        case 'tanh':   return Math.tanh(v);
+        case 'sech':   return 1/Math.cosh(v);
+        case 'csch':   return 1/Math.sinh(v);
+        case 'coth':   return Math.cosh(v)/Math.sinh(v);
+        case 'sqrt':   return Math.sqrt(v);
+        case 'cbrt':   return Math.cbrt(v);
+        case 'abs':    return Math.abs(v);
+        case 'log': case 'log10': return Math.log10(v);
+        case 'log2':   return Math.log2(v);
+        case 'ln':     return Math.log(v);
+        case 'exp':    return Math.exp(v);
+        case 'floor':  return Math.floor(v);
+        case 'ceil':   return Math.ceil(v);
+        case 'round':  return Math.round(v);
+        case 'sign':   return Math.sign(v);
+        case 'sec':    return 1/Math.cos(v);
+        case 'csc':    return 1/Math.sin(v);
+        case 'cot':    return 1/Math.tan(v);
+        case 'gamma':  return gammaApprox(v);
+        case 'factorial': return gammaApprox(v + 1);
+        default: {
+          const _fdef1 = definedFns[node.name];
+          if (_fdef1) {
+            if (_fdef1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdef1.arity} args, got 1`);
+            return evalN(_fdef1.bodyAst, v, env);
+          }
+          throw new Error('Unknown function: ' + node.name);
+        }
+      }
+    }
+    case 'FN2': {
+      const a = evalN(node.a, x, env), b = evalN(node.b, x, env);
+      switch (node.name) {
+        case 'pow':   return Math.pow(a,b);
+        case 'log':   return Math.log(a)/Math.log(b);
+        case 'max':   return Math.max(a,b);
+        case 'min':   return Math.min(a,b);
+        case 'atan2': return Math.atan2(a,b);
+        case 'mod':   return a%b;
+        case 'nrt':   return Math.pow(a,1/b);
+        case 'gcd':   { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0&&bb===0)return 0; while(bb){const r=aa%bb;aa=bb;bb=r;} return aa; }
+        case 'lcm':   { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0||bb===0)return 0; let g=aa,h=bb; while(h){const r=g%h;g=h;h=r;} return (aa/g)*bb; }
+        default: {
+          const _fdef2 = definedFns[node.name];
+          if (_fdef2) {
+            if (_fdef2.arity !== 2) throw new Error(`'${node.name}' expects ${_fdef2.arity} args, got 2`);
+            const _fnEnv2 = { ...env, [_fdef2.params[0]]: a, [_fdef2.params[1]]: b };
+            return evalN(_fdef2.bodyAst, 0, _fnEnv2);
+          }
+          throw new Error('Unknown 2-arg fn: ' + node.name);
+        }
+      }
+    }
+    case 'FNN': {
+      const _fnnVals = node.args.map(_a => evalN(_a, x, env));
+      const _fnnDef = definedFns[node.name];
+      if (!_fnnDef) throw new Error('Unknown function: ' + node.name);
+      if (_fnnDef.arity !== _fnnVals.length) throw new Error(`'${node.name}' expects ${_fnnDef.arity} args, got ${_fnnVals.length}`);
+      const _fnnEnv = { ...env };
+      _fnnDef.params.forEach((p, i) => { _fnnEnv[p] = _fnnVals[i]; });
+      return evalN(_fnnDef.bodyAst, 0, _fnnEnv);
+    }
+    case 'SUM': {
+      const lo = Math.round(evalN(node.from,x,env)), hi = Math.round(evalN(node.to,x,env));
+      if (!isFinite(lo)||!isFinite(hi)) return NaN;
+      if (hi-lo > 50000) throw new Error('Sum range too large (max 50 000)');
+      let acc=0;
+      for (let k=lo; k<=hi; k++) acc += evalN(node.body, x, {...env, [node.var]:k});
+      return acc;
+    }
+    case 'PROD': {
+      const lo = Math.round(evalN(node.from,x,env)), hi = Math.round(evalN(node.to,x,env));
+      if (!isFinite(lo)||!isFinite(hi)) return NaN;
+      if (hi-lo > 5000) throw new Error('Product range too large (max 5 000)');
+      let acc=1;
+      for (let k=lo; k<=hi; k++) acc *= evalN(node.body, x, {...env, [node.var]:k});
+      return acc;
+    }
+    case 'INT': {
+      if (node.indefinite) {
+        const a = 0, b = x;
+        if (!isFinite(b)) return NaN;
+        const N=600, h=(b-a)/N; let s=0;
+        for (let i=0; i<=N; i++) {
+          const t=a+i*h, w=(i===0||i===N)?1:(i%2===0?2:4);
+          const val=evalN(node.body,x,{...env,[node.var]:t});
+          if (isFinite(val)) s+=w*val;
+        }
+        return s*h/3;
+      }
+      const a = evalN(node.from,x,env), b = evalN(node.to,x,env);
+      if (!isFinite(a)||!isFinite(b)) return NaN;
+      const N=600, h=(b-a)/N; let s=0;
+      for (let i=0; i<=N; i++) {
+        const t=a+i*h, w=(i===0||i===N)?1:(i%2===0?2:4);
+        const val=evalN(node.body,x,{...env,[node.var]:t});
+        if (isFinite(val)) s+=w*val;
+      }
+      return s*h/3;
+    }
+    case 'MULTINT': {
+      const dim = node.dim;
+      const N = Math.max(20, Math.floor(Math.pow(400, 1/dim)));
+      function integrateLevel(level, envL) {
+        if (level === dim) return evalN(node.body, x, envL);
+        const vname = node.vars[level];
+        let lo, hi;
+        if (node.indefinite || !node.bounds) { lo = 0; hi = x; }
+        else { lo = evalN(node.bounds[level].from, x, envL); hi = evalN(node.bounds[level].to, x, envL); }
+        if (!isFinite(lo) || !isFinite(hi)) return NaN;
+        const h2 = (hi - lo) / N;
+        let s2 = 0;
+        for (let i = 0; i <= N; i++) {
+          const t = lo + i * h2;
+          const w = (i === 0 || i === N) ? 1 : (i % 2 === 0 ? 2 : 4);
+          const val = integrateLevel(level + 1, {...envL, [vname]: t});
+          if (isFinite(val)) s2 += w * val;
+        }
+        return s2 * h2 / 3;
+      }
+      return integrateLevel(0, env);
+    }
+    case 'NDERIV': {
+      const order = node.orderNode
+        ? Math.round(evalN(node.orderNode, x, env))
+        : node.order;
+      if (!Number.isFinite(order) || order < 0 || order > 10)
+        throw new Error('Derivative order must be a non-negative integer ≤ 10');
+      return nthDerivNum(node.body, x, env, order);
+    }
+  }
+  throw new Error('Unknown AST node: ' + node.k);
+}
+
+function gammaApprox(n) {
+  if (n < 0.5) return Math.PI / (Math.sin(Math.PI*n) * gammaApprox(1-n));
+  n -= 1;
+  const g=7, c=[0.99999999999980993,676.5203681218851,-1259.1392167224028,771.32342877765313,-176.61502916214059,12.507343278686905,-0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  let x2=c[0];
+  for (let i=1; i<g+2; i++) x2+=c[i]/(n+i);
+  const t=n+g+0.5;
+  return Math.sqrt(2*Math.PI)*Math.pow(t,n+0.5)*Math.exp(-t)*x2;
+}
+
+// ────────────────────────────────────────────────────
+//  PREPROCESSOR
+// ────────────────────────────────────────────────────
+function preproc(raw) {
+  return raw.trim()
+    .replace(/\bsin\s*\^\s*\(?\s*-\s*1\s*\)?\s*\(/gi, 'arcsin(')
+    .replace(/\bcos\s*\^\s*\(?\s*-\s*1\s*\)?\s*\(/gi, 'arccos(')
+    .replace(/\btan\s*\^\s*\(?\s*-\s*1\s*\)?\s*\(/gi, 'arctan(')
+    .replace(/\bsec\s*\^\s*\(?\s*-\s*1\s*\)?\s*\(/gi, 'arcsec(')
+    .replace(/\bcsc\s*\^\s*\(?\s*-\s*1\s*\)?\s*\(/gi, 'arccsc(')
+    .replace(/\bcot\s*\^\s*\(?\s*-\s*1\s*\)?\s*\(/gi, 'arccot(')
+    .replace(/d\s*\^\s*([a-zA-Z_][a-zA-Z0-9_]*|\d+)\s*\/\s*dx\s*\^\s*(?:[a-zA-Z_][a-zA-Z0-9_]*|\d+)\s*/gi, (m,n) => `__nd_${n}__`)
+    .replace(/d\s*\/\s*dx\s*/gi, '__nd_1__')
+    .replace(/\b(pi|tau|phi|inf)\b/gi, m => m.toLowerCase())
+    .replace(/(\d)(pi|tau|phi|inf)\b/g, '$1*$2')
+    .replace(/(\d)(x|y|t)\b/gi, '$1*$2')
+    .replace(/(\d)\(/g, '$1*(')
+    .replace(/\)\(/g, ')*(')
+    .replace(/\)([a-zA-Z_])/g, ')*$1');
+}
+
+// ────────────────────────────────────────────────────
+//  AST HELPERS
+// ────────────────────────────────────────────────────
+function usesX(node) {
+  if (!node) return false;
+  switch (node.k) {
+    case 'NUM':  return false;
+    case 'VAR':  return node.v === 'x';
+    case 'NEG':  return usesX(node.c);
+    case 'BIN':  return usesX(node.L) || usesX(node.R);
+    case 'FN1':  return usesX(node.a);
+    case 'FN2':  return usesX(node.a) || usesX(node.b);
+    case 'FNN':  return node.args.some(a => usesX(a));
+    case 'SUM': case 'PROD':
+      return usesX(node.from) || usesX(node.to) || usesX(node.body);
+    case 'INT':
+      if (node.indefinite) return true;
+      return usesX(node.from) || usesX(node.to) || usesX(node.body);
+    case 'MULTINT':
+      if (node.indefinite) return true;
+      return (node.bounds||[]).some(b => usesX(b.from) || usesX(b.to)) || usesX(node.body);
+    case 'NDERIV':
+      return usesX(node.body) || (node.orderNode ? usesX(node.orderNode) : false);
+    default: return true;
+  }
+}
+
+function usesT(node) {
+  if (!node) return false;
+  switch (node.k) {
+    case 'NUM':  return false;
+    case 'VAR':  return node.v === 't';
+    case 'NEG':  return usesT(node.c);
+    case 'BIN':  return usesT(node.L) || usesT(node.R);
+    case 'FN1':  return usesT(node.a);
+    case 'FN2':  return usesT(node.a) || usesT(node.b);
+    case 'FNN':  return node.args.some(a => usesT(a));
+    case 'SUM': case 'PROD':
+      return usesT(node.from) || usesT(node.to) || usesT(node.body);
+    case 'INT':
+      return usesT(node.from) || usesT(node.to) || usesT(node.body);
+    case 'NDERIV': return usesT(node.body);
+    default: return false;
+  }
+}
+
+// ── IMPLICIT EVALUATOR ──
+function evalXY(node, xv, yv, env={}) {
+  switch (node.k) {
+    case 'NUM': return node.v;
+    case 'VAR': {
+      if (Object.prototype.hasOwnProperty.call(env, node.v)) return env[node.v];
+      if (node.v === 'x') return xv;
+      if (node.v === 'y') return yv;
+      if (Object.prototype.hasOwnProperty.call(variables, node.v)) return variables[node.v].value;
+      if (node.v==='pi' || node.v==='π') return Math.PI;
+      if (node.v==='e')   return Math.E;
+      if (node.v==='tau') return 2*Math.PI;
+      if (node.v==='phi') return (1+Math.sqrt(5))/2;
+      if (node.v==='inf') return Infinity;
+      return NaN;
+    }
+    case 'NEG': return -evalXY(node.c, xv, yv, env);
+    case 'BIN': {
+      const l=evalXY(node.L,xv,yv,env), r=evalXY(node.R,xv,yv,env);
+      switch(node.op){
+        case '+':return l+r; case '-':return l-r;
+        case '*':return l*r; case '/':return r===0?NaN:l/r;
+        case '%':return l%r; case '^':return Math.pow(l,r);
+      }
+      break;
+    }
+    case 'FN1': {
+      const v=evalXY(node.a,xv,yv,env);
+      switch(node.name){
+        case 'sin':return Math.sin(v); case 'cos':return Math.cos(v); case 'tan':return Math.tan(v);
+        case 'asin':case 'arcsin':return Math.asin(v); case 'acos':case 'arccos':return Math.acos(v);
+        case 'atan':case 'arctan':return Math.atan(v);
+        case 'sinh':return Math.sinh(v); case 'cosh':return Math.cosh(v); case 'tanh':return Math.tanh(v);
+        case 'sqrt':return Math.sqrt(v); case 'cbrt':return Math.cbrt(v); case 'abs':return Math.abs(v);
+        case 'log':case 'log10':return Math.log10(v); case 'log2':return Math.log2(v); case 'ln':return Math.log(v);
+        case 'exp':return Math.exp(v); case 'floor':return Math.floor(v); case 'ceil':return Math.ceil(v);
+        case 'round':return Math.round(v); case 'sign':return Math.sign(v);
+        case 'sec':return 1/Math.cos(v); case 'csc':return 1/Math.sin(v); case 'cot':return 1/Math.tan(v);
+        case 'sech':return 1/Math.cosh(v); case 'csch':return 1/Math.sinh(v); case 'coth':return Math.cosh(v)/Math.sinh(v);
+        case 'gamma':return gammaApprox(v);
+        case 'factorial':return gammaApprox(v+1);
+        case 'arcsec':return Math.acos(1/v); case 'arccsc':return Math.asin(1/v);
+        case 'arccot':return Math.atan(1/v)+(v<0?Math.PI:0);
+        default: {
+          const _fdefXY1 = definedFns[node.name];
+          if (_fdefXY1) {
+            if (_fdefXY1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdefXY1.arity} args`);
+            return evalXY(_fdefXY1.bodyAst, v, yv, env);
+          }
+          throw new Error('Unknown fn: '+node.name);
+        }
+      }
+    }
+    case 'FN2': {
+      const a=evalXY(node.a,xv,yv,env), b=evalXY(node.b,xv,yv,env);
+      switch(node.name){
+        case 'pow':return Math.pow(a,b); case 'log':return Math.log(a)/Math.log(b);
+        case 'max':return Math.max(a,b); case 'min':return Math.min(a,b);
+        case 'atan2':return Math.atan2(a,b); case 'mod':return a%b; case 'nrt':return Math.pow(a,1/b);
+        case 'gcd': { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0&&bb===0)return 0; while(bb){const r=aa%bb;aa=bb;bb=r;} return aa; }
+        case 'lcm': { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0||bb===0)return 0; let g=aa,h=bb; while(h){const r=g%h;g=h;h=r;} return (aa/g)*bb; }
+        default: {
+          const _fdefXY2 = definedFns[node.name];
+          if (_fdefXY2) {
+            if (_fdefXY2.arity !== 2) throw new Error(`'${node.name}' expects ${_fdefXY2.arity} args`);
+            const _fnEnvXY = { ...env, [_fdefXY2.params[0]]: a, [_fdefXY2.params[1]]: b };
+            return evalXY(_fdefXY2.bodyAst, xv, yv, _fnEnvXY);
+          }
+          throw new Error('Unknown 2-arg fn: '+node.name);
+        }
+      }
+    }
+    case 'FNN': {
+      const _fnnValsXY = node.args.map(_a => evalXY(_a, xv, yv, env));
+      const _fnnDefXY = definedFns[node.name];
+      if (!_fnnDefXY) return NaN;
+      const _fnnEnvXY = { ...env };
+      _fnnDefXY.params.forEach((p, i) => { _fnnEnvXY[p] = _fnnValsXY[i]; });
+      return evalXY(_fnnDefXY.bodyAst, xv, yv, _fnnEnvXY);
+    }
+    default: return NaN;
+  }
+}
+
+function usesY(node) {
+  if (!node) return false;
+  switch (node.k) {
+    case 'NUM': return false;
+    case 'VAR': return node.v === 'y';
+    case 'NEG': return usesY(node.c);
+    case 'BIN': return usesY(node.L) || usesY(node.R);
+    case 'FN1': return usesY(node.a);
+    case 'FN2': return usesY(node.a) || usesY(node.b);
+    case 'FNN':  return node.args.some(a => usesY(a));
+    case 'SUM': case 'PROD': return usesY(node.from)||usesY(node.to)||usesY(node.body);
+    case 'INT': return usesY(node.from)||usesY(node.to)||usesY(node.body);
+    case 'NDERIV': return usesY(node.body);
+    default: return false;
+  }
+}
+
+// ────────────────────────────────────────────────────
+//  COMPILER
+// ────────────────────────────────────────────────────
+const RESERVED_VARS = new Set(['x','y','t','pi','e','tau','phi','inf']);
+
+function compile(raw) {
+  const trimmed = raw.trim();
+
+  // 0. Parametric: ( expr_x(t), expr_y(t) )
+  const paramParsed = parseParametric(trimmed);
+  if (paramParsed) {
+    const { xRaw, yRaw } = paramParsed;
+    const xProc = preproc(xRaw);
+    const yProc = preproc(yRaw);
+    const xAst = new Parser(tokenize(xProc)).parse();
+    const yAst = new Parser(tokenize(yProc)).parse();
+    const xFn = (t) => evalN(xAst, t, getVarsEnv());
+    const yFn = (t) => evalN(yAst, t, getVarsEnv());
+    return { fn: null, ast: xAst, ast2: yAst, parametric: true, xFn, yFn,
+             xRaw, yRaw, funcDef: false, varDef: false };
+  }
+
+  // 1. Function definition
+  const defMatch = trimmed.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*\(\s*([a-zA-Z]\w*(?:\s*,\s*[a-zA-Z]\w*)*)\s*\)\s*=\s*(.+)$/i);
+  if (defMatch) {
+    const [, fname, paramsStr, bodyRaw] = defMatch;
+    const params = paramsStr.split(',').map(p => p.trim());
+    if (params.length > 6) throw new Error('Functions support up to 6 parameters');
+    if (params.length === 1) {
+      // Single-variable function (existing behaviour, body normalised to use x)
+      const pname = params[0];
+      const normBody = pname.toLowerCase() !== 'x'
+        ? preproc(bodyRaw).replace(new RegExp(`\\b${pname}\\b`, 'g'), 'x')
+        : preproc(bodyRaw);
+      const toks = tokenize(normBody);
+      const ast  = new Parser(toks).parse();
+      definedFns[fname] = { params: [pname], bodyAst: ast, arity: 1 };
+      return { fn: (xv) => evalN(ast, xv, getVarsEnv()), ast, funcDef:true, fname, fvar:pname, bodyAst:ast, arity:1, multiVar:false };
+    } else {
+      // Multi-variable function (2–6 params) — never plotted directly
+      const bodyProcessed = preproc(bodyRaw);
+      const bodyAst = new Parser(tokenize(bodyProcessed)).parse();
+      definedFns[fname] = { params, bodyAst, arity: params.length };
+      return { fn: null, ast: bodyAst, funcDef:true, multiVar:true, fname, fparams: params, bodyAst, arity: params.length };
+    }
+  }
+
+  // 2. Variable definition
+  const varMatch = trimmed.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*=\s*(.+)$/i);
+  if (varMatch) {
+    const [, vname, exprRaw] = varMatch;
+    const vn = vname;
+    if (!RESERVED_VARS.has(vn)) {
+      const processed = preproc(exprRaw);
+      const vtoks = tokenize(processed);
+      const usesXv = vtoks.some(t => t.t==='VAR' && t.v==='x');
+      if (usesXv) throw new Error(`Variable '${vn}' cannot depend on x. Use ${vn}(x) = … for functions.`);
+      const vast  = new Parser(vtoks).parse();
+      const value = evalN(vast, 0, getVarsEnv());
+      if (!isFinite(value)) throw new Error(`Variable '${vn}' must evaluate to a finite number`);
+      return { fn:null, ast:vast, varDef:true, vname:vn, value };
+    }
+  }
+
+  // 3. Implicit with y
+  {
+    try {
+      const stripped2 = trimmed.replace(/^y\s*=\s*/, '');
+      const processed2 = preproc(stripped2);
+      const toks2 = tokenize(processed2);
+      const ast2  = new Parser(toks2).parse();
+      if (usesY(ast2)) {
+        const hasYPrefix = /^y\s*=/.test(trimmed);
+        let implicitFn;
+        if (hasYPrefix) {
+          implicitFn = (xv,yv) => evalXY(ast2, xv, yv, getVarsEnv()) - yv;
+        } else {
+          implicitFn = (xv,yv) => evalXY(ast2, xv, yv, getVarsEnv());
+        }
+        return { fn:null, ast:ast2, funcDef:false, implicit:true, implicitFn,
+                 implicitLHS:null, implicitRHS:null };
+      }
+    } catch(_) {}
+  }
+
+  // 4. LHS = RHS implicit
+  {
+    let depth=0, eqIdx=-1;
+    for (let i=0; i<trimmed.length; i++) {
+      if (trimmed[i]==='(') depth++;
+      else if (trimmed[i]===')') depth--;
+      else if (trimmed[i]==='=' && depth===0 && !'<>!='.includes(trimmed[i-1]||'')) {
+        eqIdx=i; break;
+      }
+    }
+    if (eqIdx !== -1) {
+      const lhsRaw = trimmed.slice(0, eqIdx).trim();
+      const rhsRaw = trimmed.slice(eqIdx+1).trim();
+      const lhsP = preproc(lhsRaw), rhsP = preproc(rhsRaw);
+      const lhsAst = new Parser(tokenize(lhsP)).parse();
+      const rhsAst = new Parser(tokenize(rhsP)).parse();
+      if (usesY(lhsAst) || usesY(rhsAst)) {
+        const implicitFn = (xv,yv) =>
+          evalXY(lhsAst,xv,yv,getVarsEnv()) - evalXY(rhsAst,xv,yv,getVarsEnv());
+        return { fn:null, ast:lhsAst, ast2:rhsAst, funcDef:false, implicit:true, implicitFn,
+                 implicitLHS:lhsAst, implicitRHS:rhsAst };
+      }
+    }
+  }
+
+  // 5. Regular expression
+  const stripped = trimmed.replace(/^y\s*=\s*/, '');
+  const processed = preproc(stripped);
+  const toks = tokenize(processed);
+  const ast  = new Parser(toks).parse();
+  if (!usesX(ast)) {
+    const numVal = evalN(ast, 0, getVarsEnv());
+    return { fn: null, ast, funcDef: false, isNumeric: true, numericValue: numVal };
+  }
+  return { fn: (x) => evalN(ast, x, getVarsEnv()), ast, funcDef:false };
+}
+
+// ────────────────────────────────────────────────────
+//  PRETTY PRINTER
+// ────────────────────────────────────────────────────
+function renderName(name) {
+  const idx = name.indexOf('_');
+  if (idx === -1) return `<i class="mi">${name}</i>`;
+  return `<i class="mi">${name.slice(0,idx)}<sub class="msub-val">${name.slice(idx+1)}</sub></i>`;
+}
+
+const OP_PREC = {'+':1,'-':1,'*':2,'/':2,'%':2,'^':3};
+function needsParen(node, parentOp, side) {
+  if (node.k!=='BIN') return false;
+  const mp=OP_PREC[node.op]||0, pp=OP_PREC[parentOp]||0;
+  if (mp<pp) return true;
+  if (mp===pp && side==='right' && parentOp!=='^') return true;
+  return false;
+}
+
+function toHTML(node) {
+  if (!node) return '';
+  switch (node.k) {
+    case 'NUM': {
+      const a=Math.abs(node.v);
+      const s=a>=1e5||(a<1e-3&&a>0)?node.v.toExponential(2):parseFloat(node.v.toPrecision(6));
+      return `<span class="mn">${s}</span>`;
+    }
+    case 'VAR': {
+      const map={pi:'π',tau:'τ',phi:'φ',inf:'∞',e:'e'};
+      if (map[node.v]) return `<i class="mi">${map[node.v]}</i>`;
+      return renderName(node.v);
+    }
+    case 'NEG': return `<span class="mop">−</span>${toHTML(node.c)}`;
+    case 'BIN': {
+      const {op,L,R}=node;
+      const lH=toHTML(L), rH=toHTML(R);
+      const wL=needsParen(L,op,'left') ?`<span class="mparen">(</span>${lH}<span class="mparen">)</span>`:lH;
+      const wR=needsParen(R,op,'right')?`<span class="mparen">(</span>${rH}<span class="mparen">)</span>`:rH;
+      if (op==='/') return `<span class="mfrac"><span class="mnum">${lH}</span><span class="mden">${rH}</span></span>`;
+      if (op==='^') return `<span class="mpow">${wL}<sup class="msup">${rH}</sup></span>`;
+      if (op==='*') {
+        const ok=L.k==='NUM'&&(R.k==='VAR'||R.k==='FN1'||R.k==='FN2');
+        return ok?`<span class="mrow">${lH}${rH}</span>`:`<span class="mrow">${wL}<span class="mop">·</span>${wR}</span>`;
+      }
+      const sym={'+':'+','-':'−','%':'mod'}[op]||op;
+      return `<span class="mrow">${wL}<span class="mop">${sym}</span>${wR}</span>`;
+    }
+    case 'FN1': {
+      const a=toHTML(node.a);
+      switch (node.name) {
+        case 'sqrt':   return `<span class="msqrt"><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
+        case 'cbrt':   return `<span class="msqrt"><sup class="msup" style="font-size:.65em;vertical-align:.8em">3</sup><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
+        case 'abs':    return `<span>|${a}|</span>`;
+        case 'floor':  return `<span>⌊${a}⌋</span>`;
+        case 'ceil':   return `<span>⌈${a}⌉</span>`;
+        case 'exp':    return `<span><i class="mi">e</i><sup class="msup">${a}</sup></span>`;
+        case 'factorial': return `<span>${a}<span class="mop">!</span></span>`;
+        case 'ln':     return `<span><span class="mfn">ln</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'log': case 'log10': return `<span><span class="mfn">log</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'log2':   return `<span><span class="mfn">log</span><sub class="msub-val">2</sub><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'asin': case 'arcsin': return `<span><span class="mfn">arcsin</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'acos': case 'arccos': return `<span><span class="mfn">arccos</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'atan': case 'arctan': return `<span><span class="mfn">arctan</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'arcsec': return `<span><span class="mfn">arcsec</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'arccsc': return `<span><span class="mfn">arccsc</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        case 'arccot': return `<span><span class="mfn">arccot</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+        default:
+          return `<span>${renderName(node.name)}<span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+      }
+    }
+    case 'FN2': {
+      const a=toHTML(node.a), b=toHTML(node.b);
+      if (node.name==='log') return `<span><span class="mfn">log</span><sub class="msub-val">${b}</sub><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
+      if (node.name==='pow') return `<span class="mpow">${a}<sup class="msup">${b}</sup></span>`;
+      if (node.name==='nrt') return `<span class="msqrt"><sup class="msup" style="font-size:.65em;vertical-align:.8em">${b}</sup><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
+      if (node.name==='gcd') return `<span><span class="mfn">gcd</span><span class="mparen">(</span>${a}<span class="mop">,</span>${b}<span class="mparen">)</span></span>`;
+      if (node.name==='lcm') return `<span><span class="mfn">lcm</span><span class="mparen">(</span>${a}<span class="mop">,</span>${b}<span class="mparen">)</span></span>`;
+      return `<span>${renderName(node.name)}<span class="mparen">(</span>${a}<span class="mparen">,</span>${b}<span class="mparen">)</span></span>`;
+    }
+    case 'FNN': {
+      const _argsH = node.args.map(toHTML).join('<span class="mop">,</span>');
+      return `<span>${renderName(node.name)}<span class="mparen">(</span>${_argsH}<span class="mparen">)</span></span>`;
+    }
+    case 'SUM': {
+      const vH=renderName(node.var);
+      return `<span class="mbigop"><span class="mbigop-upper">${toHTML(node.to)}</span><span class="mbigop-sym">Σ</span><span class="mbigop-lower">${vH}<span style="padding:0 1px">=</span>${toHTML(node.from)}</span></span>${toHTML(node.body)}`;
+    }
+    case 'PROD': {
+      const vH=renderName(node.var);
+      return `<span class="mbigop"><span class="mbigop-upper">${toHTML(node.to)}</span><span class="mbigop-sym">Π</span><span class="mbigop-lower">${vH}<span style="padding:0 1px">=</span>${toHTML(node.from)}</span></span>${toHTML(node.body)}`;
+    }
+    case 'INT':
+      if (node.indefinite) {
+        return `<span class="mint"><span class="mint-sym">∫</span></span>${toHTML(node.body)}<span class="mop"> d</span>${renderName(node.var)}`;
+      }
+      return `<span class="mint"><span class="mint-sym">∫</span><span class="mint-bounds"><span class="mint-upper">${toHTML(node.to)}</span><span class="mint-lower">${toHTML(node.from)}</span></span></span>${toHTML(node.body)}<span class="mop"> d</span>${renderName(node.var)}`;
+    case 'MULTINT': {
+      const dim = node.dim;
+      let intSyms = '';
+      for (let d = 0; d < dim; d++) {
+        if (node.indefinite || !node.bounds) {
+          intSyms += `<span class="mint"><span class="mint-sym">∫</span></span>`;
+        } else {
+          intSyms += `<span class="mint"><span class="mint-sym">∫</span><span class="mint-bounds"><span class="mint-upper">${toHTML(node.bounds[d].to)}</span><span class="mint-lower">${toHTML(node.bounds[d].from)}</span></span></span>`;
+        }
+      }
+      const dvars = node.vars.map(v => `<span class="mop"> d</span>${renderName(v)}`).join('');
+      return `${intSyms}${toHTML(node.body)}${dvars}`;
+    }
+    case 'NDERIV': {
+      const bodyH = toHTML(node.body);
+      const ordH = node.orderNode ? toHTML(node.orderNode) : `<span class="mn">${node.order}</span>`;
+      if (!node.orderNode && node.order === 1) {
+        return `<span class="mfrac mderiv"><span class="mnum">d</span><span class="mden">d<i class="mi">x</i></span></span><span class="mparen">[</span>${bodyH}<span class="mparen">]</span>`;
+      }
+      return `<span class="mfrac mderiv"><span class="mnum">d<sup class="msup">${ordH}</sup></span><span class="mden">d<i class="mi">x</i><sup class="msup">${ordH}</sup></span></span><span class="mparen">[</span>${bodyH}<span class="mparen">]</span>`;
+    }
+  }
+  return '<span>?</span>';
+}
+
+// ══════════════════════════════════════════════════════
+//  GRAPH RENDERER
+// ══════════════════════════════════════════════════════
+const canvas = document.getElementById('gc');
+const ctx    = canvas.getContext('2d');
+const wrap   = document.getElementById('cWrap');
+let W, H;
+let vx=0, vy=0, sc=80;
+
+function resize() {
+  W = wrap.clientWidth; H = wrap.clientHeight;
+  canvas.width=W; canvas.height=H;
+  render();
+}
+
+const toScr  = (mx,my) => ({ x: W/2+(mx-vx)*sc, y: H/2-(my-vy)*sc });
+const toMath = (cx,cy) => ({ x: vx+(cx-W/2)/sc, y: vy-(cy-H/2)/sc });
+
+function drawGrid() {
+  const raw=80/sc, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  let step=mag;
+  if (raw/mag>5) step=mag*5; else if (raw/mag>2) step=mag*2;
+  const minor=step/5;
+  const xMin=vx-W/(2*sc), xMax=vx+W/(2*sc);
+  const yMin=vy-H/(2*sc), yMax=vy+H/(2*sc);
+
+  ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=0.5;
+  for (let mx=Math.ceil(xMin/minor)*minor; mx<=xMax; mx+=minor) {
+    const sx=toScr(mx,0).x; ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,H); ctx.stroke();
+  }
+  for (let my=Math.ceil(yMin/minor)*minor; my<=yMax; my+=minor) {
+    const sy=toScr(0,my).y; ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(W,sy); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.lineWidth=1;
+  for (let mx=Math.ceil(xMin/step)*step; mx<=xMax; mx+=step) {
+    const sx=toScr(mx,0).x; ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,H); ctx.stroke();
+  }
+  for (let my=Math.ceil(yMin/step)*step; my<=yMax; my+=step) {
+    const sy=toScr(0,my).y; ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(W,sy); ctx.stroke();
+  }
+  ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1.5;
+  const O=toScr(0,0);
+  ctx.beginPath(); ctx.moveTo(0,O.y); ctx.lineTo(W,O.y); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(O.x,0); ctx.lineTo(O.x,H); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='10px JetBrains Mono, monospace';
+  ctx.textAlign='center';
+  for (let mx=Math.ceil(xMin/step)*step; mx<=xMax; mx+=step) {
+    if (Math.abs(mx)<step*0.01) continue;
+    const sx=toScr(mx,0).x, sy=Math.min(Math.max(O.y+13,14),H-6);
+    ctx.fillText(fmtN(mx),sx,sy);
+  }
+  ctx.textAlign='right';
+  for (let my=Math.ceil(yMin/step)*step; my<=yMax; my+=step) {
+    if (Math.abs(my)<step*0.01) continue;
+    const sy=toScr(0,my).y, sx=Math.min(Math.max(O.x-7,32),W-6);
+    ctx.fillText(fmtN(my),sx,sy+4);
+  }
+}
+
+function fmtN(n) {
+  if (Math.abs(n)>=10000||(Math.abs(n)<0.001&&n!==0)) return n.toExponential(1);
+  return String(parseFloat(n.toPrecision(5)));
+}
+
+function drawCurve(fn, color) {
+  const N=W*2, xMin=vx-W/(2*sc), xMax=vx+W/(2*sc);
+  const dx=(xMax-xMin)/N, yRange=H/sc;
+  ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.lineJoin='round';
+  ctx.shadowColor=color; ctx.shadowBlur=10;
+  ctx.beginPath();
+  let pen=false, prevY=null;
+  for (let i=0; i<=N; i++) {
+    const mx=xMin+i*dx;
+    let my; try { my=fn(mx); } catch { pen=false; prevY=null; continue; }
+    if (!isFinite(my)||isNaN(my)) { pen=false; prevY=null; continue; }
+    if (prevY!==null && Math.abs(my-prevY)>yRange*4) { pen=false; }
+    prevY=my;
+    const {x:sx,y:sy}=toScr(mx,my);
+    if (!pen) { ctx.moveTo(sx,sy); pen=true; } else ctx.lineTo(sx,sy);
+  }
+  ctx.stroke(); ctx.shadowBlur=0;
+}
+
+// ── PARAMETRIC CURVE RENDERER ──
+function drawParametric(xFn, yFn, color, tMin, tMax) {
+  const N = Math.max(800, W * 2);  // high resolution for smooth curves
+  const dt = (tMax - tMin) / N;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+  ctx.shadowColor = color; ctx.shadowBlur = 10;
+  ctx.beginPath();
+  let pen = false;
+  let prevX = null, prevY = null;
+  const screenRange = Math.max(W, H) / sc * 4; // discontinuity threshold
+  for (let i = 0; i <= N; i++) {
+    const t = tMin + i * dt;
+    let px, py;
+    try { px = xFn(t); py = yFn(t); } catch { pen = false; prevX = null; prevY = null; continue; }
+    if (!isFinite(px) || !isFinite(py) || isNaN(px) || isNaN(py)) {
+      pen = false; prevX = null; prevY = null; continue;
+    }
+    // Break line on large jumps (discontinuities)
+    if (prevX !== null && (Math.abs(px - prevX) > screenRange || Math.abs(py - prevY) > screenRange)) {
+      pen = false;
+    }
+    prevX = px; prevY = py;
+    const { x: sx, y: sy } = toScr(px, py);
+    if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke(); ctx.shadowBlur = 0;
+}
+
+// ── MARCHING SQUARES for implicit curves ──
+function drawImplicit(implicitFn, color) {
+  const CELLS = Math.min(Math.floor(W * 1.2), 600);
+  const xMin = vx - W/(2*sc), xMax = vx + W/(2*sc);
+  const yMin = vy - H/(2*sc), yMax = vy + H/(2*sc);
+  const dx = (xMax - xMin) / CELLS;
+  const dy = (yMax - yMin) / CELLS;
+  const NY = Math.ceil((yMax - yMin) / dy) + 1;
+
+  const vals = new Float64Array((CELLS+1) * (NY+1));
+  for (let j = 0; j <= NY; j++) {
+    const yv = yMin + j * dy;
+    for (let i = 0; i <= CELLS; i++) {
+      const xv = xMin + i * dx;
+      let v;
+      try { v = implicitFn(xv, yv); } catch { v = NaN; }
+      vals[j*(CELLS+1)+i] = isFinite(v) ? v : NaN;
+    }
+  }
+
+  function lerp(v0, v1, p0x, p0y, p1x, p1y) {
+    const d = v1 - v0;
+    if (Math.abs(d) < 1e-15) return { x:(p0x+p1x)/2, y:(p0y+p1y)/2 };
+    const t = -v0 / d;
+    return { x: p0x + t*(p1x-p0x), y: p0y + t*(p1y-p0y) };
+  }
+
+  function toScrPt(mx, my) { return { x: W/2+(mx-vx)*sc, y: H/2-(my-vy)*sc }; }
+
+  ctx.strokeStyle = color;
+  ctx.lineWidth   = 2.2;
+  ctx.lineJoin    = 'round';
+  ctx.shadowColor = color;
+  ctx.shadowBlur  = 10;
+  ctx.beginPath();
+
+  for (let j = 0; j < NY; j++) {
+    const y0 = yMin + j * dy, y1 = y0 + dy;
+    for (let i = 0; i < CELLS; i++) {
+      const x0 = xMin + i * dx, x1 = x0 + dx;
+      const vbl = vals[j*(CELLS+1)+i];
+      const vbr = vals[j*(CELLS+1)+(i+1)];
+      const vtr = vals[(j+1)*(CELLS+1)+(i+1)];
+      const vtl = vals[(j+1)*(CELLS+1)+i];
+      if (isNaN(vbl)||isNaN(vbr)||isNaN(vtr)||isNaN(vtl)) continue;
+      const idx = (vbl<0?1:0)|(vbr<0?2:0)|(vtr<0?4:0)|(vtl<0?8:0);
+      if (idx===0 || idx===15) continue;
+      const eB = lerp(vbl,vbr, x0,y0, x1,y0);
+      const eR = lerp(vbr,vtr, x1,y0, x1,y1);
+      const eT = lerp(vtl,vtr, x0,y1, x1,y1);
+      const eL = lerp(vbl,vtl, x0,y0, x0,y1);
+      function seg(a, b) {
+        const sa = toScrPt(a.x,a.y), sb = toScrPt(b.x,b.y);
+        ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y);
+      }
+      switch(idx) {
+        case  1: seg(eB,eL); break;
+        case  2: seg(eB,eR); break;
+        case  3: seg(eL,eR); break;
+        case  4: seg(eT,eR); break;
+        case  5: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eR);seg(eT,eL);}else{seg(eB,eL);seg(eT,eR);} break; }
+        case  6: seg(eB,eT); break;
+        case  7: seg(eT,eL); break;
+        case  8: seg(eT,eL); break;
+        case  9: seg(eB,eT); break;
+        case 10: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eL);seg(eT,eR);}else{seg(eB,eR);seg(eT,eL);} break; }
+        case 11: seg(eT,eR); break;
+        case 12: seg(eL,eR); break;
+        case 13: seg(eB,eR); break;
+        case 14: seg(eB,eL); break;
+      }
+    }
+  }
+  ctx.stroke();
+  ctx.shadowBlur = 0;
+}
+
+function render() {
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#09090f'; ctx.fillRect(0,0,W,H);
+  drawGrid();
+  equations.forEach(eq => {
+    if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
+    if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
+    if (eq.parametric && eq.xFn && eq.yFn) {
+      drawParametric(eq.xFn, eq.yFn, eq.color, eq.tMin, eq.tMax);
+    }
+  });
+  document.getElementById('hudR').textContent = `zoom: ${(sc/80).toFixed(2)}×`;
+}
+
+// ══════════════════════════════════════════════════════
+//  EQUATION MANAGER
+// ══════════════════════════════════════════════════════
+let equations   = [];
+let focusedEqId = null;
+
+function addEq(expr='') {
+  const id    = ++eqIdCtr;
+  const color = COLORS[colorIdx++ % COLORS.length];
+  const eq    = { id, raw:expr, color, fn:null, ast:null, error:null,
+                  funcDef:false, varDef:false, fname:null, vname:null,
+                  multiVar:false, fparams:null, arity:0,
+                  implicit:false, implicitFn:null, implicitLHS:null, implicitRHS:null,
+                  parametric:false, xFn:null, yFn:null,
+                  tMin:0, tMax: 2 * Math.PI
+                };
+  equations.push(eq);
+  items.push({ type: 'eq', eqId: id });
+  rebuildUI();
+  if (expr) compileEq(eq);
+  setTimeout(() => { const el=document.getElementById('ei-'+eq.id); if (el) el.focus(); }, 40);
+}
+
+function removeEq(id) {
+  const eq = equations.find(e=>e.id===id);
+  if (eq?.varDef && eq.vname) {
+    delete variables[eq.vname];
+    if (eq.fname) delete definedFns[eq.fname];
+  }
+  equations = equations.filter(e=>e.id!==id);
+  // Remove from top-level items or from inside any folder
+  items = items.filter(it => !(it.type==='eq' && it.eqId===id));
+  items.forEach(it => {
+    if (it.type==='folder') it.children = it.children.filter(c => !(c.type==='eq' && c.eqId===id));
+  });
+  rebuildUI();
+  render();
+}
+
+// ── NOTES ──
+function addNote() {
+  const id = ++itemIdCtr;
+  items.push({ type: 'note', id, text: '' });
+  rebuildUI();
+  setTimeout(() => { const el = document.getElementById('nt-'+id); if (el) { el.focus(); autoResizeTA(el); } }, 40);
+}
+function removeNote(id) {
+  items = items.filter(it => !(it.type==='note' && it.id===id));
+  items.forEach(it => {
+    if (it.type==='folder') it.children = it.children.filter(c => !(c.type==='note' && c.id===id));
+  });
+  rebuildUI();
+}
+
+// ── FOLDERS ──
+function addFolder() {
+  const id = ++itemIdCtr;
+  items.push({ type: 'folder', id, name: 'Group', open: true, children: [] });
+  rebuildUI();
+  setTimeout(() => { const el = document.getElementById('fn-'+id); if (el) { el.focus(); el.select(); } }, 40);
+}
+function removeFolder(id) {
+  const folder = items.find(it => it.type==='folder' && it.id===id);
+  if (folder) {
+    const fi = items.findIndex(it => it.type==='folder' && it.id===id);
+    // Eject children back to top level
+    items.splice(fi, 1, ...folder.children);
+  }
+  rebuildUI();
+  render();
+}
+
+// ── UNIVERSAL ITEM DRAG-DROP ──
+// itemKey: 'eq:ID', 'note:ID', 'folder:ID'
+function getItemKey(item) {
+  if (item.type === 'eq') return 'eq:' + item.eqId;
+  return item.type + ':' + item.id;
+}
+function matchesKey(item, key) { return getItemKey(item) === key; }
+
+// Pull an item out of its current location (top-level or inside folder), return it
+function extractItem(key) {
+  let idx = items.findIndex(it => matchesKey(it, key));
+  if (idx !== -1) return items.splice(idx, 1)[0];
+  for (const it of items) {
+    if (it.type === 'folder') {
+      const ci = it.children.findIndex(c => matchesKey(c, key));
+      if (ci !== -1) return it.children.splice(ci, 1)[0];
+    }
+  }
+  return null;
+}
+
+// Move item identified by srcKey before/after item identified by dstKey
+function moveItem(srcKey, dstKey, before) {
+  // Don't allow dropping a folder into itself (or its own children)
+  const srcItem = items.find(it => matchesKey(it, srcKey)) ||
+    items.flatMap(it => it.type==='folder' ? it.children : []).find(c => matchesKey(c, srcKey));
+  if (!srcItem) return;
+
+  const extracted = extractItem(srcKey);
+  if (!extracted) return;
+
+  // Find dst in top-level
+  let tdi = items.findIndex(it => matchesKey(it, dstKey));
+  if (tdi !== -1) {
+    items.splice(before ? tdi : tdi + 1, 0, extracted);
+  } else {
+    // Find dst inside a folder
+    for (const it of items) {
+      if (it.type === 'folder') {
+        const ci = it.children.findIndex(c => matchesKey(c, dstKey));
+        if (ci !== -1) {
+          it.children.splice(before ? ci : ci + 1, 0, extracted);
+          break;
+        }
+      }
+    }
+  }
+  rebuildUI(); render();
+}
+
+// Drop item into a folder (append to end)
+function dropItemIntoFolder(srcKey, folderId) {
+  const folder = items.find(it => it.type==='folder' && it.id===folderId);
+  if (!folder) return;
+  // Prevent dropping a folder into a folder
+  if (srcKey.startsWith('folder:')) return;
+  const alreadyIn = folder.children.some(c => matchesKey(c, srcKey));
+  if (alreadyIn) return;
+  const extracted = extractItem(srcKey);
+  if (extracted) { folder.children.push(extracted); rebuildUI(); render(); }
+}
+
+// ── ADD TYPE DROPDOWN ──
+function toggleAddDropdown(e) {
+  e.stopPropagation();
+  document.getElementById('addDropdown').classList.toggle('open');
+}
+function closeAddDropdown() {
+  const dd = document.getElementById('addDropdown');
+  if (dd) dd.classList.remove('open');
+}
+
+function autoResizeTA(ta) {
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(18, ta.scrollHeight) + 'px';
+}
+
+function compileEq(eq) {
+  if (eq.funcDef && eq.fname) { delete definedFns[eq.fname]; eq.funcDef=false; eq.fname=null; }
+  eq.multiVar=false; eq.fparams=null; eq.arity=0;
+  eq.implicit=false; eq.implicitFn=null; eq.implicitLHS=null; eq.implicitRHS=null;
+  eq.parametric=false; eq.xFn=null; eq.yFn=null;
+
+  if (!eq.raw.trim()) {
+    eq.fn=null; eq.ast=null; eq.error=null; eq.isNumeric=false;
+    render(); updateRow(eq); return;
+  }
+  try {
+    const res = compile(eq.raw);
+    eq.fn      = res.fn;
+    eq.ast     = res.funcDef ? res.bodyAst : res.ast;
+    eq.error   = null;
+    eq.funcDef = res.funcDef || false;
+    eq.fname   = res.fname   || null;
+    eq.multiVar = res.multiVar || false;
+    eq.fparams  = res.fparams  || null;
+    eq.arity    = res.arity    || 0;
+    eq.varDef  = res.varDef  || false;
+    eq.vname   = res.vname   || null;
+    eq.isNumeric = res.isNumeric || false;
+    eq.implicit    = res.implicit    || false;
+    eq.implicitFn  = res.implicitFn  || null;
+    eq.implicitLHS = res.implicitLHS || null;
+    eq.implicitRHS = res.implicitRHS || null;
+    eq.parametric  = res.parametric  || false;
+    eq.xFn         = res.xFn         || null;
+    eq.yFn         = res.yFn         || null;
+    // Preserve tMin/tMax (user may have already set them)
+    if (res.parametric && !('tMin' in eq)) {
+      eq.tMin = 0;
+      eq.tMax = 2 * Math.PI;
+    }
+
+    if (res.varDef) {
+      const vn = res.vname;
+      const isNew = !variables[vn];
+      if (isNew) {
+        variables[vn] = { value:res.value, min:res.value-10, max:res.value+10, step:0.1 };
+      } else {
+        variables[vn].value = res.value;
+      }
+      // Recompile all other equations — catches both errored ones AND
+      // isNumeric expressions that silently evaluated to NaN (e.g. f(a) before a was defined).
+      // The _varCascading guard prevents infinite recursion when variable defs reference each other.
+      if (!_varCascading) {
+        _varCascading = true;
+        equations.forEach(other => { if (other.id !== eq.id) compileEq(other); });
+        _varCascading = false;
+      }
+    }
+  } catch(e) {
+    eq.fn=null; eq.ast=null; eq.error=e.message;
+    eq.funcDef=false; eq.varDef=false; eq.isNumeric=false;
+    eq.parametric=false; eq.xFn=null; eq.yFn=null;
+  }
+  render();
+  updateRow(eq);
+}
+
+function updateRow(eq) {
+  const row = document.getElementById('er-'+eq.id);
+  if (!row) return;
+
+  row.classList.toggle('has-error',    !!eq.error);
+  row.classList.toggle('is-funcdef',   eq.funcDef);
+  row.classList.toggle('is-vardef',    eq.varDef);
+  row.classList.toggle('is-parametric', eq.parametric);
+  row.classList.toggle('is-implicit', eq.implicit)
+
+  const _isNoColor = eq.varDef || eq.isNumeric || (eq.funcDef && eq.multiVar);
+  if (!_isNoColor) row.style.setProperty('--eq-color', eq.color);
+  else row.style.removeProperty('--eq-color');
+
+  const swEl = row.querySelector('.eq-swatch');
+  if (swEl) {
+    if (_isNoColor) {
+      swEl.classList.add('var-swatch');
+      swEl.style.background = '';
+      swEl.title = (eq.funcDef && eq.multiVar) ? 'Multi-var functions are not plotted directly'
+                 : eq.isNumeric ? 'Constant expression — no graph'
+                 : 'Variables have no curve color';
+      swEl.onclick = null;
+    } else {
+      swEl.classList.remove('var-swatch');
+      swEl.style.background = eq.color;
+      swEl.title = 'Click to change color';
+      swEl.onclick = e => openColorPicker(eq, e);
+    }
+  }
+
+  // Math render
+  const rDiv = row.querySelector('.eq-rendered');
+  rDiv.innerHTML = '';
+  if (eq.ast && !eq.error) {
+    const w = document.createElement('div'); w.className='math-view';
+    if (eq.parametric) {
+      // Show as (x(t), y(t)) with t in orange
+      w.innerHTML = `<span class="mparen" style="color:var(--orange)">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2 || eq.ast)}<span class="mparen" style="color:var(--orange)">)</span>`;
+    } else if (eq.funcDef) {
+      if (eq.multiVar) {
+        const _paramsHtml = eq.fparams.map(renderName).join('<span class="mop">,</span>');
+        w.innerHTML = `${renderName(eq.fname)}<span class="mparen">(</span>${_paramsHtml}<span class="mparen">)</span><span class="mop">=</span>${toHTML(eq.ast)}`;
+      } else {
+        w.innerHTML = `${renderName(eq.fname)}<span class="mparen">(</span><i class="mi">x</i><span class="mparen">)</span><span class="mop">=</span>${toHTML(eq.ast)}`;
+      }
+    } else if (eq.varDef) {
+      const vv = variables[eq.vname];
+      const dispVal = vv ? parseFloat(vv.value.toPrecision(7)) : '';
+      w.innerHTML = `${renderName(eq.vname)}<span class="mop">=</span><span class="mn">${dispVal}</span>`;
+    } else if (eq.isNumeric) {
+      let numVal;
+      try { numVal = evalN(eq.ast, 0, getVarsEnv()); } catch(e) { numVal = NaN; }
+      let dispNum;
+      if (!isFinite(numVal)) { dispNum = isNaN(numVal) ? 'undefined' : (numVal > 0 ? '∞' : '-∞'); }
+      else { dispNum = parseFloat(numVal.toPrecision(12)); }
+      w.innerHTML = `<span class="mn" style="font-size:1.05em;color:var(--text)">${dispNum}</span>`;
+    } else if (eq.implicit) {
+      if (eq.implicitLHS && eq.implicitRHS) {
+        w.innerHTML = `${toHTML(eq.implicitLHS)}<span class="mop">=</span>${toHTML(eq.implicitRHS)}`;
+      } else {
+        w.innerHTML = `${toHTML(eq.ast)}<span class="mop">=</span><span class="mn">0</span>`;
+      }
+    } else {
+      w.innerHTML = `<i class="mi">y</i><span class="mop">=</span>${toHTML(eq.ast)}`;
+    }
+    rDiv.appendChild(w);
+  }
+
+  // Error
+  let errEl = row.querySelector('.eq-error');
+  if (eq.error) {
+    if (!errEl) { errEl=document.createElement('div'); errEl.className='eq-error'; row.appendChild(errEl); }
+    errEl.textContent = '⚠ '+eq.error;
+  } else if (errEl) errEl.remove();
+
+  // Badge
+  let badge = row.querySelector('.eq-badge');
+  if (eq.funcDef || eq.varDef || eq.implicit || eq.parametric) {
+    if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
+    if (eq.funcDef)        { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
+    else if (eq.varDef)    { badge.className='eq-badge badge-var';        badge.textContent='var'; }
+    else if (eq.parametric){ badge.className='eq-badge badge-parametric'; badge.textContent='param'; }
+    else if (eq.implicit)  { badge.className='eq-badge badge-implicit';   badge.textContent='impl'; }
+  } else if (badge) badge.remove();
+
+  // Slider (variable)
+  let sliderWrap = row.querySelector('.var-slider-wrap');
+  if (eq.varDef && variables[eq.vname]) {
+    const vv = variables[eq.vname];
+    if (!sliderWrap) {
+      sliderWrap = buildSlider(eq);
+      row.appendChild(sliderWrap);
+    } else {
+      const sl = document.getElementById('sl-'+eq.id);
+      if (sl) {
+        sl.min=vv.min; sl.max=vv.max; sl.step=vv.step; sl.value=vv.value;
+        document.getElementById('sv-'+eq.id).textContent = fmtSliderVal(vv.value, vv.step);
+      }
+    }
+  } else if (sliderWrap) sliderWrap.remove();
+
+  // Parametric t-range control
+  let paramWrap = row.querySelector('.param-range-wrap');
+  if (eq.parametric) {
+    if (!paramWrap) {
+      paramWrap = buildParamRangeControl(eq);
+      row.appendChild(paramWrap);
+    } else {
+      // Update labels if they exist
+      const lbl = paramWrap.querySelector('.param-t-lbl');
+      if (lbl) lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+    }
+  } else if (paramWrap) paramWrap.remove();
+}
+
+function fmtT(val) {
+  // Nice display for common multiples of π
+  const piMultiple = val / Math.PI;
+  if (Math.abs(piMultiple - Math.round(piMultiple)) < 1e-9) {
+    const n = Math.round(piMultiple);
+    if (n === 0) return '0';
+    if (n === 1) return 'π';
+    if (n === -1) return '−π';
+    return `${n}π`;
+  }
+  const halfPiMultiple = val / (Math.PI / 2);
+  if (Math.abs(halfPiMultiple - Math.round(halfPiMultiple)) < 1e-9) {
+    const n = Math.round(halfPiMultiple);
+    if (n === 1) return 'π/2';
+    if (n === -1) return '−π/2';
+    return `${n}π/2`;
+  }
+  return parseFloat(val.toPrecision(5)).toString();
+}
+
+function buildParamRangeControl(eq) {
+  const wrap = document.createElement('div');
+  wrap.className = 'param-range-wrap';
+
+  const label = document.createElement('span');
+  label.className = 'param-range-label';
+  label.textContent = 'Parametric interval';
+
+  const mainRow = document.createElement('div');
+  mainRow.className = 'param-range-row';
+
+  // Visual track (decorative — shows fill proportionally)
+  const track = document.createElement('div');
+  track.className = 'param-range-track';
+  const fill = document.createElement('div');
+  fill.className = 'param-range-fill';
+  fill.style.left = '0%';
+  fill.style.width = '100%';
+  fill.style.setProperty('--eq-color', eq.color);
+  track.appendChild(fill);
+
+  const lbl = document.createElement('span');
+  lbl.className = 'param-t-lbl';
+  lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+
+  const cfgBtn = document.createElement('button');
+  cfgBtn.className = 'param-cfg-btn';
+  cfgBtn.textContent = '⚙';
+  cfgBtn.title = 'Configure t range';
+  cfgBtn.onclick = () => cfgPanel.classList.toggle('open');
+
+  mainRow.appendChild(track);
+  mainRow.appendChild(lbl);
+  mainRow.appendChild(cfgBtn);
+
+  // Config panel
+  const cfgPanel = document.createElement('div');
+  cfgPanel.className = 'param-cfg-panel';
+
+  const makeField = (labelText, initVal, onChange) => {
+    const f = document.createElement('label');
+    f.className = 'cfg-field';
+    const inp = document.createElement('input');
+    inp.type = 'text';
+    inp.className = 'cfg-num';
+    inp.value = initVal;
+    inp.title = 'Supports: numbers, pi, tau, 2*pi, etc.';
+    inp.onchange = () => {
+      // Try to evaluate the expression (support pi, tau, etc.)
+      try {
+        const processed = inp.value
+          .replace(/\bpi\b/gi, String(Math.PI))
+          .replace(/\btau\b/gi, String(2 * Math.PI))
+          .replace(/\be\b/g, String(Math.E));
+        // eslint-disable-next-line no-new-func
+        const v = Function('"use strict"; return (' + processed + ')')();
+        if (isFinite(v)) onChange(v);
+      } catch(e) { /* ignore invalid */ }
+    };
+    f.appendChild(document.createTextNode(labelText + ' '));
+    f.appendChild(inp);
+    return { field: f, inp };
+  };
+
+  const { field: minF } = makeField('t min', fmtT(eq.tMin), v => {
+    eq.tMin = v;
+    lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+    render();
+  });
+  const { field: maxF } = makeField('t max', fmtT(eq.tMax), v => {
+    eq.tMax = v;
+    lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+    render();
+  });
+
+  // Steps field
+  const stepsField = document.createElement('label');
+  stepsField.className = 'cfg-field';
+  stepsField.title = 'Higher = smoother, slower';
+  if (!eq.tSteps) eq.tSteps = 0; // 0 means auto
+  const stepsInp = document.createElement('input');
+  stepsInp.type = 'number';
+  stepsInp.className = 'cfg-num';
+  stepsInp.value = eq.tSteps || '';
+  stepsInp.placeholder = 'auto';
+  stepsInp.min = 100; stepsInp.max = 5000; stepsInp.step = 100;
+  stepsInp.title = 'Number of steps (leave blank for auto)';
+  stepsInp.onchange = () => {
+    const v = parseInt(stepsInp.value);
+    eq.tSteps = isFinite(v) && v > 0 ? v : 0;
+    render();
+  };
+  stepsField.appendChild(document.createTextNode('steps '));
+  stepsField.appendChild(stepsInp);
+
+  cfgPanel.appendChild(minF);
+  cfgPanel.appendChild(maxF);
+  cfgPanel.appendChild(stepsField);
+
+  wrap.appendChild(label);
+  wrap.appendChild(mainRow);
+  wrap.appendChild(cfgPanel);
+  return wrap;
+}
+
+function buildSlider(eq) {
+  const vv = variables[eq.vname];
+  const wrap = document.createElement('div'); wrap.className='var-slider-wrap';
+
+  const mainRow = document.createElement('div'); mainRow.className='slider-main-row';
+
+  const sl = document.createElement('input');
+  sl.type='range'; sl.className='var-slider'; sl.id='sl-'+eq.id;
+  sl.min=vv.min; sl.max=vv.max; sl.step=vv.step; sl.value=vv.value;
+  sl.oninput = () => {
+    vv.value = parseFloat(sl.value);
+    lbl.textContent = fmtSliderVal(vv.value, vv.step);
+    const rDiv = document.querySelector('#er-'+eq.id+' .eq-rendered .math-view');
+    if (rDiv) {
+      const nums = rDiv.querySelectorAll('.mn');
+      if (nums.length > 0) nums[nums.length-1].textContent = parseFloat(vv.value.toPrecision(7));
+    }
+    // Refresh any numeric expression that depends on this variable (e.g. f(a), f(a,b), etc.)
+    equations.forEach(other => { if (other.id !== eq.id && other.isNumeric) updateRow(other); });
+    render();
+  };
+
+  const lbl = document.createElement('span');
+  lbl.className='slider-val-lbl'; lbl.id='sv-'+eq.id;
+  lbl.textContent = fmtSliderVal(vv.value, vv.step);
+
+  const cfgBtn = document.createElement('button');
+  cfgBtn.className='slider-cfg-btn'; cfgBtn.textContent='⚙';
+  cfgBtn.title='Configure range & step';
+  cfgBtn.onclick = () => cfgPanel.classList.toggle('open');
+
+  mainRow.appendChild(sl); mainRow.appendChild(lbl); mainRow.appendChild(cfgBtn);
+
+  const cfgPanel = document.createElement('div'); cfgPanel.className='slider-cfg-panel';
+
+  const makeField = (label, initVal, onChange) => {
+    const f = document.createElement('label'); f.className='cfg-field';
+    const inp = document.createElement('input');
+    inp.type='number'; inp.className='cfg-num'; inp.value=initVal;
+    inp.onchange = () => { const v=parseFloat(inp.value); if (isFinite(v)) onChange(v); };
+    f.appendChild(document.createTextNode(label+' '));
+    f.appendChild(inp);
+    return { field:f, inp };
+  };
+
+  const {field:minF} = makeField('min', vv.min, v => {
+    vv.min=v; sl.min=v;
+    const cv=Math.max(vv.min, Math.min(vv.max, vv.value));
+    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step); render();
+  });
+  const {field:maxF} = makeField('max', vv.max, v => {
+    vv.max=v; sl.max=v;
+    const cv=Math.max(vv.min, Math.min(vv.max, vv.value));
+    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step); render();
+  });
+  const {field:stepF} = makeField('step', vv.step, v => {
+    if (v>0) { vv.step=v; sl.step=v; lbl.textContent=fmtSliderVal(vv.value,v); }
+  });
+
+  cfgPanel.appendChild(minF); cfgPanel.appendChild(maxF); cfgPanel.appendChild(stepF);
+  wrap.appendChild(mainRow); wrap.appendChild(cfgPanel);
+  return wrap;
+}
+
+function fmtSliderVal(val, step) {
+  if (Math.abs(val) >= 1e13) return val.toExponential(3);
+  const s = step.toString();
+  const dec = s.includes('.') ? s.split('.')[1].length : 0;
+  return val.toFixed(Math.max(dec, 0));
+}
+
+// Override drawParametric to use eq.tSteps if set
+function drawParametricEq(eq) {
+  const N = eq.tSteps > 0 ? eq.tSteps : Math.max(800, W * 2);
+  const tMin = eq.tMin, tMax = eq.tMax;
+  const dt = (tMax - tMin) / N;
+  const color = eq.color;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+  ctx.shadowColor = color; ctx.shadowBlur = 10;
+  ctx.beginPath();
+  let pen = false;
+  let prevX = null, prevY = null;
+  const screenRange = Math.max(W, H) / sc * 4;
+  for (let i = 0; i <= N; i++) {
+    const t = tMin + i * dt;
+    let px, py;
+    try { px = eq.xFn(t); py = eq.yFn(t); } catch { pen = false; prevX = null; prevY = null; continue; }
+    if (!isFinite(px) || !isFinite(py) || isNaN(px) || isNaN(py)) {
+      pen = false; prevX = null; prevY = null; continue;
+    }
+    if (prevX !== null && (Math.abs(px - prevX) > screenRange || Math.abs(py - prevY) > screenRange)) {
+      pen = false;
+    }
+    prevX = px; prevY = py;
+    const { x: sx, y: sy } = toScr(px, py);
+    if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke(); ctx.shadowBlur = 0;
+}
+
+// Override render to use the richer drawParametricEq
+function render() {
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle='#09090f'; ctx.fillRect(0,0,W,H);
+  drawGrid();
+  equations.forEach(eq => {
+    if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
+    if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
+    if (eq.parametric && eq.xFn && eq.yFn) drawParametricEq(eq);
+  });
+  document.getElementById('hudR').textContent = `zoom: ${(sc/80).toFixed(2)}×`;
+}
+
+function rebuildUI() {
+  const list = document.getElementById('eqList');
+  list.innerHTML = '';
+
+  // ── attach universal drag-drop to any draggable row ──
+  function attachDrag(row, key, container) {
+    row.setAttribute('draggable', 'false');
+
+    row.addEventListener('dragstart', e => {
+      dragSrc = { key };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', key);
+      e.stopPropagation();
+      setTimeout(() => row.classList.add('dragging'), 0);
+    });
+
+    row.addEventListener('dragend', e => {
+      e.stopPropagation();
+      row.classList.remove('dragging');
+      document.querySelectorAll('.eq-row,.note-row,.folder-row').forEach(r =>
+        r.classList.remove('drag-over-top', 'drag-over-bot'));
+      dragSrc = null;
+    });
+
+    row.addEventListener('dragover', e => {
+      if (!dragSrc || dragSrc.key === key) return;
+      // Prevent dragging a folder over items inside a folder (no nested folders)
+      if (dragSrc.key.startsWith('folder:') && container !== list) return;
+      e.preventDefault(); e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+      document.querySelectorAll('.eq-row,.note-row,.folder-row').forEach(r =>
+        r.classList.remove('drag-over-top', 'drag-over-bot'));
+      const rect = row.getBoundingClientRect();
+      row.classList.add(e.clientY < rect.top + rect.height / 2 ? 'drag-over-top' : 'drag-over-bot');
+    });
+
+    row.addEventListener('dragleave', e => {
+      if (!row.contains(e.relatedTarget)) {
+        row.classList.remove('drag-over-top', 'drag-over-bot');
+      }
+    });
+
+    row.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      row.classList.remove('drag-over-top', 'drag-over-bot');
+      if (!dragSrc || dragSrc.key === key) return;
+      if (dragSrc.key.startsWith('folder:') && container !== list) return;
+      const rect = row.getBoundingClientRect();
+      moveItem(dragSrc.key, key, e.clientY < rect.top + rect.height / 2);
+    });
+  }
+
+  // ── render a single equation row into `container` ──
+  function renderEqRow(eq, container) {
+    const row = document.createElement('div');
+    row.className='eq-row'; row.id='er-'+eq.id;
+    if (!eq.varDef) row.style.setProperty('--eq-color', eq.color);
+
+    const top = document.createElement('div'); top.className='eq-top';
+
+    const handle = document.createElement('div');
+    handle.className = 'eq-drag-handle';
+    handle.textContent = '⠿';
+    handle.title = 'Drag to reorder';
+    handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
+
+    const swatch = document.createElement('div');
+    swatch.className = 'eq-swatch';
+    if (eq.varDef) {
+      swatch.classList.add('var-swatch');
+      swatch.title = 'Variables have no curve color';
+    } else {
+      swatch.style.background = eq.color;
+      swatch.title = 'Click to change color';
+      swatch.onclick = e => openColorPicker(eq, e);
+    }
+
+    const inp = document.createElement('input');
+    inp.type='text'; inp.className='eq-input'; inp.id='ei-'+eq.id;
+    inp.value=eq.raw; inp.spellcheck=false; inp.autocomplete='off';
+    let timer;
+    inp.oninput = () => { eq.raw=inp.value; clearTimeout(timer); timer=setTimeout(()=>compileEq(eq),340); };
+    inp.onkeydown = e => {
+      if (e.key==='Enter') {
+        e.preventDefault(); clearTimeout(timer); compileEq(eq); addEq(); return;
+      }
+      if (e.key==='Backspace' && inp.value==='') {
+        e.preventDefault();
+        const idx = equations.findIndex(eq2 => eq2.id===eq.id);
+        removeEq(eq.id);
+        const focusIdx = Math.min(idx, equations.length-1);
+        if (focusIdx >= 0 && equations[focusIdx]) {
+          document.getElementById('ei-'+equations[focusIdx].id)?.focus();
+        }
+        return;
+      }
+      if (e.key==='ArrowUp') {
+        const idx = equations.findIndex(eq2 => eq2.id===eq.id);
+        if (idx > 0) { e.preventDefault(); document.getElementById('ei-'+equations[idx-1].id)?.focus(); }
+        return;
+      }
+      if (e.key==='ArrowDown') {
+        const idx = equations.findIndex(eq2 => eq2.id===eq.id);
+        if (idx < equations.length-1) { e.preventDefault(); document.getElementById('ei-'+equations[idx+1].id)?.focus(); }
+        return;
+      }
+    };
+    inp.onfocus = () => { focusedEqId=eq.id; };
+    inp.addEventListener('mousedown', () => row.setAttribute('draggable', 'false'));
+
+    const del = document.createElement('button');
+    del.className='eq-del'; del.textContent='×';
+    del.onclick = () => removeEq(eq.id);
+
+    top.appendChild(handle); top.appendChild(swatch); top.appendChild(inp); top.appendChild(del);
+
+    const rendered = document.createElement('div'); rendered.className='eq-rendered';
+    row.appendChild(top); row.appendChild(rendered);
+
+    attachDrag(row, 'eq:' + eq.id, container);
+    container.appendChild(row);
+    updateRow(eq);
+  }
+
+  // ── render a note row ──
+  function renderNoteRow(item, container) {
+    const row = document.createElement('div');
+    row.className = 'note-row'; row.id = 'nr-'+item.id;
+
+    const top = document.createElement('div'); top.className = 'note-top';
+
+    const handle = document.createElement('div');
+    handle.className = 'note-drag-handle';
+    handle.textContent = '⠿';
+    handle.title = 'Drag to reorder';
+    handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
+
+    const ta = document.createElement('textarea');
+    ta.className = 'note-textarea'; ta.id = 'nt-'+item.id;
+    ta.placeholder = 'Add a note…'; ta.value = item.text; ta.rows = 1;
+    ta.oninput = () => { item.text = ta.value; autoResizeTA(ta); };
+    ta.addEventListener('mousedown', () => row.setAttribute('draggable', 'false'));
+    setTimeout(() => autoResizeTA(ta), 0);
+
+    const del = document.createElement('button');
+    del.className = 'note-del'; del.textContent = '×';
+    del.onclick = () => removeNote(item.id);
+
+    top.appendChild(handle); top.appendChild(ta); top.appendChild(del);
+    row.appendChild(top);
+
+    attachDrag(row, 'note:' + item.id, container);
+    return row;
+  }
+
+  // ── render a folder row ──
+  function renderFolderRow(item) {
+    const row = document.createElement('div');
+    row.className = 'folder-row' + (item.open ? ' open' : '');
+    row.id = 'fr-'+item.id;
+
+    const header = document.createElement('div'); header.className = 'folder-header';
+
+    const handle = document.createElement('div');
+    handle.className = 'folder-drag-handle';
+    handle.textContent = '⠿';
+    handle.title = 'Drag to reorder';
+    handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
+
+    const toggle = document.createElement('span');
+    toggle.className = 'folder-toggle'; toggle.textContent = '▶';
+    toggle.title = item.open ? 'Collapse' : 'Expand';
+
+    const nameInp = document.createElement('input');
+    nameInp.type = 'text'; nameInp.className = 'folder-name-inp'; nameInp.id = 'fn-'+item.id;
+    nameInp.value = item.name; nameInp.placeholder = 'Group name'; nameInp.spellcheck = false;
+    nameInp.oninput = () => { item.name = nameInp.value; };
+    nameInp.addEventListener('mousedown', e => { e.stopPropagation(); row.setAttribute('draggable', 'false'); });
+
+    const countSpan = document.createElement('span');
+    countSpan.className = 'folder-count';
+    countSpan.textContent = (!item.open && item.children.length > 0) ? `${item.children.length}` : '';
+
+    const del = document.createElement('button');
+    del.className = 'folder-del'; del.textContent = '×';
+    del.title = 'Delete folder (items move to top level)';
+    del.onclick = e => { e.stopPropagation(); removeFolder(item.id); };
+
+    header.appendChild(handle); header.appendChild(toggle);
+    header.appendChild(nameInp); header.appendChild(countSpan); header.appendChild(del);
+
+    const childrenDiv = document.createElement('div');
+    childrenDiv.className = 'folder-children' + (item.open ? '' : ' hidden');
+
+    // Toggle expand/collapse
+    const doToggle = () => {
+      item.open = !item.open;
+      row.classList.toggle('open', item.open);
+      toggle.title = item.open ? 'Collapse' : 'Expand';
+      childrenDiv.classList.toggle('hidden', !item.open);
+      countSpan.textContent = (!item.open && item.children.length > 0) ? `${item.children.length}` : '';
+    };
+    toggle.onclick = e => { e.stopPropagation(); doToggle(); };
+    header.addEventListener('click', e => {
+      if (e.target === header || e.target === countSpan) doToggle();
+    });
+
+    // Render children (equations and notes)
+    if (item.children.length === 0) {
+      const hint = document.createElement('div');
+      hint.className = 'folder-empty-hint'; hint.textContent = 'Drag items here';
+      childrenDiv.appendChild(hint);
+    } else {
+      item.children.forEach(child => {
+        if (child.type === 'eq') {
+          const eq = equations.find(e => e.id === child.eqId);
+          if (eq) renderEqRow(eq, childrenDiv);
+        } else if (child.type === 'note') {
+          childrenDiv.appendChild(renderNoteRow(child, childrenDiv));
+        }
+      });
+    }
+
+    // Allow dropping items INTO this folder (on the children area)
+    childrenDiv.addEventListener('dragover', e => {
+      if (!dragSrc) return;
+      // No folders inside folders
+      if (dragSrc.key.startsWith('folder:')) return;
+      e.preventDefault(); e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+      childrenDiv.style.borderLeftColor = 'rgba(91,200,245,0.5)';
+    });
+    childrenDiv.addEventListener('dragleave', e => {
+      if (!childrenDiv.contains(e.relatedTarget)) {
+        childrenDiv.style.borderLeftColor = '';
+      }
+    });
+    childrenDiv.addEventListener('drop', e => {
+      e.preventDefault(); e.stopPropagation();
+      childrenDiv.style.borderLeftColor = '';
+      if (!dragSrc || dragSrc.key.startsWith('folder:')) return;
+      dropItemIntoFolder(dragSrc.key, item.id);
+    });
+
+    // Folder itself can be reordered at top level
+    attachDrag(row, 'folder:' + item.id, list);
+
+    row.appendChild(header); row.appendChild(childrenDiv);
+    return row;
+  }
+
+  // ── render all items in order ──
+  items.forEach(item => {
+    if (item.type === 'eq') {
+      const eq = equations.find(e => e.id === item.eqId);
+      if (eq) renderEqRow(eq, list);
+    } else if (item.type === 'note') {
+      list.appendChild(renderNoteRow(item, list));
+    } else if (item.type === 'folder') {
+      list.appendChild(renderFolderRow(item));
+    }
+  });
+}
+
+function cycleColor(eq, color) {
+  eq.color = color;
+  const swatch = document.querySelector(`#er-${eq.id} .eq-swatch`);
+  if (swatch) swatch.style.background=color;
+  const row = document.getElementById('er-'+eq.id);
+  if (row) row.style.setProperty('--eq-color', color);
+  // Update parametric range fill color too
+  const fill = row?.querySelector('.param-range-fill');
+  if (fill) fill.style.setProperty('--eq-color', color);
+  render();
+}
+
+function insertSnippet(snippet) {
+  let eq = equations.find(e=>e.id===focusedEqId) || equations[equations.length-1];
+  if (!eq) { addEq(snippet); return; }
+  const inp = document.getElementById('ei-'+eq.id);
+  if (inp) { inp.value=snippet; eq.raw=snippet; inp.focus(); compileEq(eq); }
+}
+
+// ══════════════════════════════════════════════════════
+//  COLOR PICKER
+// ══════════════════════════════════════════════════════
+function openColorPicker(eq, event) {
+  event.stopPropagation();
+  colorPickerEq = eq;
+  const popup = document.getElementById('colorPopup');
+  const rect  = event.target.getBoundingClientRect();
+  const grid = document.getElementById('cpGrid');
+  grid.innerHTML = '';
+  COLORS.forEach(c => {
+    const s = document.createElement('div'); s.className='cp-swatch-item';
+    s.style.background=c;
+    if (c===eq.color) s.classList.add('active');
+    s.onclick = ev => { ev.stopPropagation(); cycleColor(colorPickerEq, c); closeColorPicker(); };
+    grid.appendChild(s);
+  });
+  document.getElementById('cpInput').value = eq.color.length===7 ? eq.color : eq.color;
+  popup.style.display='flex';
+  popup.classList.add('open');
+  const popH = popup.offsetHeight;
+  const top  = rect.bottom + 6;
+  popup.style.left = `${Math.min(rect.left, window.innerWidth - 165)}px`;
+  popup.style.top  = top + popH > window.innerHeight ? `${rect.top - popH - 4}px` : `${top}px`;
+}
+
+function closeColorPicker() {
+  const popup = document.getElementById('colorPopup');
+  popup.classList.remove('open');
+  popup.style.display='none';
+  colorPickerEq = null;
+}
+
+// ══════════════════════════════════════════════════════
+//  PAN & ZOOM
+// ══════════════════════════════════════════════════════
+let dragging=false, dragStart=null, viewAtDrag=null;
+
+canvas.addEventListener('mousedown', e => {
+  dragging=true; dragStart={x:e.clientX,y:e.clientY}; viewAtDrag={x:vx,y:vy};
+  canvas.style.cursor='grabbing';
+});
+window.addEventListener('mousemove', e => {
+  const r=canvas.getBoundingClientRect();
+  const cx=e.clientX-r.left, cy=e.clientY-r.top;
+  const m=toMath(cx,cy);
+  document.getElementById('hud').textContent=`x: ${m.x.toFixed(3)}  y: ${m.y.toFixed(3)}`;
+  if (!dragging) return;
+  vx = viewAtDrag.x-(e.clientX-dragStart.x)/sc;
+  vy = viewAtDrag.y+(e.clientY-dragStart.y)/sc;
+  render();
+});
+window.addEventListener('mouseup', () => { dragging=false; canvas.style.cursor='crosshair'; });
+
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const r=canvas.getBoundingClientRect();
+  const cx=e.clientX-r.left, cy=e.clientY-r.top;
+  const mB=toMath(cx,cy);
+  const f=e.deltaY<0?1.15:1/1.15;
+  sc=Math.max(1e-4,Math.min(1e10,sc*f));
+  const mA=toMath(cx,cy);
+  vx+=mB.x-mA.x; vy+=mB.y-mA.y;
+  render();
+}, {passive:false});
+
+let lastPinch=null;
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length===1) { dragging=true; dragStart={x:e.touches[0].clientX,y:e.touches[0].clientY}; viewAtDrag={x:vx,y:vy}; }
+},{passive:true});
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length===1 && dragging) {
+    vx=viewAtDrag.x-(e.touches[0].clientX-dragStart.x)/sc;
+    vy=viewAtDrag.y+(e.touches[0].clientY-dragStart.y)/sc; render();
+  } else if (e.touches.length===2) {
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    if (lastPinch) sc=Math.max(1e-4,Math.min(1e10,sc*d/lastPinch));
+    lastPinch=d; render();
+  }
+},{passive:false});
+canvas.addEventListener('touchend', ()=>{ dragging=false; lastPinch=null; });
+
+function zoom(f) { sc=Math.max(4,Math.min(8000,sc*f)); render(); }
+function resetView() { vx=0; vy=0; sc=80; render(); }
+function exportPNG() {
+  const a=document.createElement('a'); a.download='mathengine.png'; a.href=canvas.toDataURL(); a.click();
+}
+
+// ══════════════════════════════════════════════════════
+//  GLOBAL LISTENERS
+// ══════════════════════════════════════════════════════
+document.addEventListener('click', () => { closeColorPicker(); closeAddDropdown(); });
+
+let cpDebounceTimer;
+document.getElementById('cpInput').addEventListener('input', e => {
+  if (!colorPickerEq) return;
+  const eq = colorPickerEq;
+  eq.color = e.target.value;
+  const swatch = document.querySelector(`#er-${eq.id} .eq-swatch`);
+  if (swatch && !eq.varDef) swatch.style.background = e.target.value;
+  const row = document.getElementById('er-' + eq.id);
+  if (row) row.style.setProperty('--eq-color', e.target.value);
+  document.querySelectorAll('.cp-swatch-item').forEach(s => s.classList.remove('active'));
+  clearTimeout(cpDebounceTimer);
+  cpDebounceTimer = setTimeout(() => render(), 80);
+});
+
+// ── eqList drop zone: drop onto empty board area to eject from folder ──
+document.getElementById('eqList').addEventListener('dragover', e => {
+  if (!dragSrc) return;
+  // Only if not already handled by a child row
+  e.preventDefault();
+  e.dataTransfer.dropEffect = 'move';
+});
+document.getElementById('eqList').addEventListener('drop', e => {
+  if (!dragSrc) return;
+  // Only fire if dropped directly on eqList (not on a child)
+  if (e.target !== document.getElementById('eqList')) return;
+  e.preventDefault();
+  // Move item to end of top-level items
+  const extracted = extractItem(dragSrc.key);
+  if (extracted) { items.push(extracted); rebuildUI(); render(); }
+});
+
+// ══════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════
+window.addEventListener('resize', resize);
+resize();
+addEq('');
+</script>
+</body>
+</html>
