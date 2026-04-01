@@ -109,12 +109,14 @@ header {
   position: relative;
   flex-shrink: 0;
 }
-.eq-row:focus-within { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
 .eq-row.has-error { border-color: var(--accent2); }
-.eq-row.is-funcdef { border-color: rgba(93,255,160,0.35); }
+.eq-row.is-funcdef { border-color: var(--border); }
 .eq-row.is-vardef  { border-color: rgba(91,200,245,0.35); }
 .eq-row.is-parametric { border-color: rgba(255,159,94,0.4); }
 .eq-row.is-implicit  { border-color: rgba(255,209,102,0.4); }
+.eq-row.is-recurrence { border-color: rgba(247,111,155,0.45); }
+.eq-row.is-inequality { border-color: rgba(93,255,160,0.35); }
 
 .eq-top {
   display: flex; align-items: center; gap: 8px;
@@ -220,6 +222,8 @@ header {
 .eq-badge.badge-var        { background: rgba(91,200,245,0.1);  color: var(--blue);   border: 1px solid rgba(91,200,245,0.25); }
 .eq-badge.badge-implicit   { background: rgba(255,209,102,0.1); color: #ffd166;       border: 1px solid rgba(255,209,102,0.25); }
 .eq-badge.badge-parametric { background: rgba(255,159,94,0.12); color: var(--orange); border: 1px solid rgba(255,159,94,0.3); }
+.eq-badge.badge-rec        { background: rgba(247,111,155,0.12); color: var(--accent2); border: 1px solid rgba(247,111,155,0.3); }
+.eq-badge.badge-ineq       { background: rgba(93,255,160,0.1);  color: var(--green);  border: 1px solid rgba(93,255,160,0.25); }
 
 /* ── VARIABLE SLIDER ── */
 .var-slider-wrap { padding: 2px 10px 14px 10px; }
@@ -609,6 +613,214 @@ input::-webkit-inner-spin-button {
   display: flex; align-items: center; gap: 8px; white-space: nowrap;
 }
 .add-dropdown-item:hover { background: var(--accent-dim); color: var(--text); }
+
+/* ── RECURRENCE RELATIONS ── */
+.recur-row {
+  border: 1px solid rgba(247,111,155,0.45);
+  border-radius: 10px;
+  background: rgba(247,111,155,0.04);
+  flex-shrink: 0;
+  transition: border-color .15s, box-shadow .15s;
+}
+.recur-row:focus-within {
+  border-color: rgba(247,111,155,0.75);
+  box-shadow: 0 0 0 2px rgba(247,111,155,0.1);
+}
+.recur-row.has-error { border-color: var(--accent2); }
+.recur-top {
+  display: flex; align-items: center; gap: 8px;
+  padding: 7px 8px 7px 10px;
+}
+.recur-drag-handle {
+  color: var(--muted); cursor: grab; font-size: 14px;
+  padding: 0 3px 0 0; flex-shrink: 0; user-select: none;
+  opacity: 0; transition: opacity .12s; line-height: 1;
+}
+.recur-row:hover .recur-drag-handle { opacity: 1; }
+.recur-drag-handle:active { cursor: grabbing; }
+.recur-icon {
+  width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+  background: rgba(247,111,155,0.6);
+  border: 2px solid rgba(247,111,155,0.3);
+  flex-shrink: 0;
+}
+.recur-input {
+  flex: 1; min-width: 0;
+  background: transparent; border: none; outline: none;
+  font-family: var(--code-font); font-size: 12.5px;
+  color: rgba(247,111,155,0.95); letter-spacing: 0.02em;
+}
+.recur-input::placeholder { color: rgba(247,111,155,0.25); }
+.recur-del {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 15px; opacity: 0;
+  transition: opacity .12s, color .12s;
+  padding: 2px 4px; flex-shrink: 0;
+}
+.recur-row:hover .recur-del { opacity: 1; }
+.recur-del:hover { color: var(--accent2); }
+.recur-badge {
+  font-size: 9px; border-radius: 3px; padding: 1px 5px;
+  letter-spacing: 0.5px; font-family: var(--code-font); pointer-events: none;
+  background: rgba(247,111,155,0.12); color: var(--accent2);
+  border: 1px solid rgba(247,111,155,0.3);
+}
+.recur-rendered {
+  padding: 2px 12px 7px 28px;
+  font-family: var(--code-font); font-size: 11px;
+  color: rgba(247,111,155,0.65); min-height: 0;
+  overflow-x: auto; overflow-y: visible;
+  scrollbar-width: none;
+}
+.recur-rendered:empty { display: none; }
+.recur-error {
+  padding: 3px 12px 5px 28px;
+  font-family: var(--code-font); font-size: 10px;
+  color: var(--accent2); opacity: 0.85;
+}
+.recur-row.dragging { opacity: 0.35; }
+.recur-row.drag-over-top { border-top: 2px solid var(--accent2) !important; }
+.recur-row.drag-over-bot { border-bottom: 2px solid var(--accent2) !important; }
+
+/* ── DATA TABLES ── */
+.table-row {
+  border: 1px solid rgba(124,111,247,0.4);
+  border-radius: 10px;
+  background: rgba(124,111,247,0.03);
+  flex-shrink: 0;
+  transition: border-color .15s, box-shadow .15s;
+}
+.table-row:focus-within {
+  border-color: rgba(124,111,247,0.65);
+  box-shadow: 0 0 0 2px rgba(124,111,247,0.08);
+}
+.table-header {
+  display: flex; align-items: center; gap: 7px;
+  padding: 7px 8px 7px 10px;
+}
+.table-drag-handle {
+  color: var(--muted); cursor: grab; font-size: 14px;
+  padding: 0 3px 0 0; flex-shrink: 0; user-select: none;
+  opacity: 0; transition: opacity .12s; line-height: 1;
+}
+.table-row:hover .table-drag-handle { opacity: 1; }
+.table-drag-handle:active { cursor: grabbing; }
+.table-toggle {
+  font-size: 9px; color: var(--accent);
+  cursor: pointer; flex-shrink: 0;
+  width: 15px; height: 15px;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 3px; transition: background .12s, transform .18s;
+  transform-origin: center;
+}
+.table-toggle:hover { background: rgba(124,111,247,0.15); }
+.table-row.open .table-toggle { transform: rotate(90deg); }
+.table-swatch {
+  width: 11px; height: 11px; border-radius: 50%; flex-shrink: 0;
+  cursor: pointer; border: 2px solid rgba(255,255,255,0.12);
+  transition: transform .15s, box-shadow .15s;
+}
+.table-swatch:hover { transform: scale(1.25); }
+.table-name-inp {
+  flex: 1; min-width: 0; background: transparent; border: none; outline: none;
+  font-family: var(--code-font); font-size: 12px;
+  color: var(--accent); cursor: text; letter-spacing: 0.02em;
+}
+.table-name-inp::placeholder { color: rgba(124,111,247,0.3); }
+.table-badge {
+  font-size: 9px; border-radius: 3px; padding: 1px 5px;
+  letter-spacing: 0.5px; font-family: var(--code-font); pointer-events: none;
+  background: rgba(124,111,247,0.12); color: var(--accent);
+  border: 1px solid rgba(124,111,247,0.3);
+}
+.table-del {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 15px; opacity: 0;
+  transition: opacity .12s, color .12s;
+  padding: 2px 4px; flex-shrink: 0;
+}
+.table-row:hover .table-del { opacity: 1; }
+.table-del:hover { color: var(--accent2); }
+.table-body {
+  padding: 0 8px 8px 10px;
+}
+.table-body.hidden { display: none; }
+.table-cols-hdr {
+  display: flex; gap: 2px; margin-bottom: 3px;
+}
+.table-col-name {
+  flex: 1; min-width: 0;
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 3px 6px;
+  font-family: var(--code-font); font-size: 10px;
+  color: var(--accent); outline: none;
+  text-align: center;
+}
+.table-col-name:focus { border-color: var(--accent); }
+.table-grid {
+  display: flex; flex-direction: column; gap: 2px;
+}
+.table-data-row {
+  display: flex; gap: 2px; align-items: center;
+}
+.table-cell {
+  flex: 1; min-width: 0;
+  background: var(--bg); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 3px 6px;
+  font-family: var(--code-font); font-size: 11px;
+  color: var(--text); outline: none;
+  text-align: center;
+}
+.table-cell:focus { border-color: var(--accent); background: var(--panel2); }
+.table-del-row {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 12px; opacity: 0;
+  transition: opacity .12s, color .12s;
+  padding: 1px 3px; flex-shrink: 0; line-height: 1;
+}
+.table-data-row:hover .table-del-row { opacity: 1; }
+.table-del-row:hover { color: var(--accent2); }
+.table-hidden-rows { display: none; }
+.table-hidden-rows.shown { display: flex; flex-direction: column; gap: 2px; }
+.table-footer {
+  display: flex; align-items: center; gap: 5px;
+  margin-top: 5px; flex-wrap: wrap;
+}
+.table-add-row-btn {
+  background: transparent; border: 1px dashed var(--border2);
+  border-radius: 5px; color: var(--muted2);
+  font-size: 10px; cursor: pointer; padding: 3px 8px;
+  font-family: var(--code-font); transition: all .12s;
+}
+.table-add-row-btn:hover { border-color: var(--accent); color: var(--accent); }
+.table-row-count-wrap {
+  display: flex; align-items: center; gap: 3px;
+  font-size: 10px; color: var(--muted2); font-family: var(--code-font);
+}
+.table-row-count-inp {
+  width: 42px; background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 2px 4px;
+  font-size: 10px; font-family: var(--code-font); color: var(--text);
+  outline: none; text-align: center;
+}
+.table-row-count-inp:focus { border-color: var(--accent); }
+.table-more-btn, .table-less-btn {
+  background: transparent; border: 1px solid var(--border2);
+  border-radius: 5px; color: var(--muted2);
+  font-size: 10px; cursor: pointer; padding: 3px 8px;
+  font-family: var(--code-font); transition: all .12s; margin-left: auto;
+}
+.table-more-btn:hover, .table-less-btn:hover { border-color: var(--accent); color: var(--accent); }
+.table-opts {
+  display: flex; align-items: center; gap: 6px;
+  padding: 4px 0 2px;
+  font-size: 10px; color: var(--muted2); font-family: var(--code-font);
+}
+.table-opts label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
+.table-opts input[type=checkbox] { accent-color: var(--accent); width: 11px; height: 11px; }
+.table-row.dragging { opacity: 0.35; }
+.table-row.drag-over-top { border-top: 2px solid var(--accent) !important; }
+.table-row.drag-over-bot { border-bottom: 2px solid var(--accent) !important; }
 </style>
 </head>
 <body>
@@ -617,7 +829,7 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.5.1</span>
+    <span class="logo-version">v5.3</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
@@ -634,6 +846,7 @@ input::-webkit-inner-spin-button {
         <div class="add-dropdown" id="addDropdown">
           <button class="add-dropdown-item" onclick="addNote();closeAddDropdown()">Note</button>
           <button class="add-dropdown-item" onclick="addFolder();closeAddDropdown()">Folder</button>
+          <button class="add-dropdown-item" onclick="addTable();closeAddDropdown()">Table</button>
         </div>
       </div>
     </div>
@@ -667,6 +880,10 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('5!')" title="Factorial" style="font-size:11px;font-family:var(--code-font)">n!</button>
       <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" title="Greatest Common Divisor" style="font-size:11px;font-family:var(--code-font)">gcd</button>
       <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" title="Least Common Multiple" style="font-size:11px;font-family:var(--code-font)">lcm</button>
+      <button class="qi-btn" onclick="insertSnippet('y <= x^2')" title="Shaded inequality (≤)" style="font-size:11px;font-family:var(--code-font)">y≤f(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('y >= sin(x)')" title="Shaded inequality (≥)" style="font-size:11px;font-family:var(--code-font)">y≥f(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('x <= 3')" title="Vertical inequality" style="font-size:11px;font-family:var(--code-font)">x≤c</button>
+      <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 <= 25')" title="Filled circle (implicit ineq)" style="font-size:11px;font-family:var(--code-font)">x²+y²≤r²</button>
     </div>
 
     <div class="ref-panel">
@@ -681,6 +898,14 @@ input::-webkit-inner-spin-button {
       <div class="ref-row"><span class="ref-key">(x(t), y(t))</span><span>parametric curve</span></div>
       <div class="ref-row"><span class="ref-key">(cos(t), sin(t))</span><span>inline expressions</span></div>
       <div class="ref-row"><span class="ref-key">n!</span><span>factorial (Γ(n+1))</span></div>
+      <div class="ref-row"><span class="ref-key">F(n)=F(n-1)+1</span><span>recurrence rule</span></div>
+      <div class="ref-row"><span class="ref-key">F(1)=1</span><span>initial value</span></div>
+      <div class="ref-row"><span class="ref-key">F(5)</span><span>call recurrence</span></div>
+      <div class="ref-row"><span class="ref-key">sum(F(k),k,1,n)</span><span>use in expr</span></div>
+      <div class="ref-row"><span class="ref-key">y &lt;= f(x)</span><span>shade below curve</span></div>
+      <div class="ref-row"><span class="ref-key">y &gt;= f(x)</span><span>shade above curve</span></div>
+      <div class="ref-row"><span class="ref-key">x &lt;= 3</span><span>shade left of x=3</span></div>
+      <div class="ref-row"><span class="ref-key">x²+y²&lt;=r²</span><span>implicit inequality</span></div>
     </div>
 
     <div class="view-ctrl">
@@ -708,7 +933,7 @@ input::-webkit-inner-spin-button {
   </div>
 </div>
 
-  <!-- Google tag (gtag.js) -->
+<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -717,11 +942,11 @@ input::-webkit-inner-spin-button {
 
   gtag('config', 'G-ZKM2E40YW4');
 </script>
-
+  
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v5.1
+//  MATH ENGINE v5.3
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -1063,6 +1288,7 @@ function evalN(node, x, env={}) {
         default: {
           const _fdef1 = definedFns[node.name];
           if (_fdef1) {
+            if (_fdef1.isRecurrence) return _fdef1.evalFn(v);
             if (_fdef1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdef1.arity} args, got 1`);
             return evalN(_fdef1.bodyAst, v, env);
           }
@@ -1297,6 +1523,7 @@ function evalXY(node, xv, yv, env={}) {
         default: {
           const _fdefXY1 = definedFns[node.name];
           if (_fdefXY1) {
+            if (_fdefXY1.isRecurrence) return _fdefXY1.evalFn(v);
             if (_fdefXY1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdefXY1.arity} args`);
             return evalXY(_fdefXY1.bodyAst, v, yv, env);
           }
@@ -1352,6 +1579,49 @@ function usesY(node) {
   }
 }
 
+
+// ────────────────────────────────────────────────────
+//  RECURRENCE HELPERS  (used by compile + compileEq)
+// ────────────────────────────────────────────────────
+function _registerRecurrenceFn(fname) {
+  const _fn = fname;
+  definedFns[_fn] = {
+    params: ['n'],
+    bodyAst: null,
+    arity: 1,
+    isRecurrence: true,
+    evalFn: (n) => evalRecurrence(_fn, Math.round(n))
+  };
+}
+
+function _removeRecurrenceContrib(eq) {
+  if (!eq.fname || !eq.isRecurrenceDef) return;
+  const grp = recurrenceGroups[eq.fname];
+  if (!grp) return;
+  if (eq.isRecurInit) {
+    grp.initialValues.delete(eq.recurN);
+  } else if (eq.isRecurRule) {
+    grp.rhsRaw = null;
+  }
+  grp.cache.clear();
+  if (!grp.rhsRaw && grp.initialValues.size === 0) {
+    delete recurrenceGroups[eq.fname];
+    if (definedFns[eq.fname] && definedFns[eq.fname].isRecurrence) {
+      delete definedFns[eq.fname];
+    }
+  }
+  _refreshRecurrenceTables(eq.fname);
+}
+
+function _refreshRecurrenceTables(fname) {
+  tables.forEach(tbl => {
+    const m = tbl.yCol.trim().match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)$/i);
+    if (m && m[1] === fname && tbl.xCol.trim().toLowerCase() === 'n') {
+      if (typeof tbl._rebuildBody === 'function') tbl._rebuildBody();
+    }
+  });
+}
+
 // ────────────────────────────────────────────────────
 //  COMPILER
 // ────────────────────────────────────────────────────
@@ -1359,6 +1629,86 @@ const RESERVED_VARS = new Set(['x','y','t','pi','e','tau','phi','inf']);
 
 function compile(raw) {
   const trimmed = raw.trim();
+
+  // -1. Inequality detection: y <= f(x), x >= 3, expr1 <= expr2, etc.
+  {
+    if (trimmed.length > 0) {
+    // Match <=, >=, <, > (but not inside function calls — find first top-level one)
+    let depth = 0, ineqIdx = -1, ineqLen = 0;
+    for (let i = 0; i < trimmed.length; i++) {
+      const c = trimmed[i];
+      if (c === '(') depth++;
+      else if (c === ')') depth--;
+      else if (depth === 0) {
+        if ((c === '<' || c === '>') && trimmed[i+1] === '=') {
+          ineqIdx = i; ineqLen = 2; break;
+        } else if ((c === '<' || c === '>') && trimmed[i+1] !== '=') {
+          ineqIdx = i; ineqLen = 1; break;
+        }
+      }
+    }
+    if (ineqIdx !== -1) {
+      const ineqOp = trimmed.slice(ineqIdx, ineqIdx + ineqLen); // '<', '>', '<=', '>='
+      const lhsRaw = trimmed.slice(0, ineqIdx).trim();
+      const rhsRaw = trimmed.slice(ineqIdx + ineqLen).trim();
+
+      // Check if this is a pure "x OP constant" (vertical boundary)
+      const xOnly = /^x$/i.test(lhsRaw) || /^x$/i.test(rhsRaw);
+      // Check if LHS is just 'y' — common y <= f(x) form
+      const lhsIsY = /^y$/i.test(lhsRaw);
+      const rhsIsY = /^y$/i.test(rhsRaw);
+
+      const lhsProc = preproc(lhsRaw);
+      const rhsProc = preproc(rhsRaw);
+      const lhsAst = new Parser(tokenize(lhsProc)).parse();
+      const rhsAst = new Parser(tokenize(rhsProc)).parse();
+
+      // Build inequality test function: returns true if point (xv,yv) satisfies the inequality
+      const strict = ineqLen === 1; // < or >
+      const isGt = ineqOp[0] === '>';
+
+      // ineqFn(xv, yv) → signed distance: positive = inside region
+      // For shading: shade where ineqFn >= 0 (or > 0 for strict, handled identically visually)
+      const ineqFn = (xv, yv) => {
+        const lv = evalXY(lhsAst, xv, yv, getVarsEnv());
+        const rv = evalXY(rhsAst, xv, yv, getVarsEnv());
+        return isGt ? lv - rv : rv - lv; // positive = satisfies inequality
+      };
+
+      // Boundary function: for y <= f(x) → boundary is y = f(x) = RHS
+      // For implicit: boundary is LHS - RHS = 0
+      let boundaryFn = null;
+      if (lhsIsY) {
+        // y OP f(x): boundary is y = f(x)
+        boundaryFn = (x) => evalN(rhsAst, x, getVarsEnv());
+      } else if (rhsIsY) {
+        // f(x) OP y: boundary is y = f(x)
+        boundaryFn = (x) => evalN(lhsAst, x, getVarsEnv());
+      } else if (/^x$/i.test(lhsRaw)) {
+        // x OP constant: vertical line
+        boundaryFn = null; // handled specially
+      } else if (/^x$/i.test(rhsRaw)) {
+        boundaryFn = null;
+      } else if (!usesY(lhsAst) && !usesY(rhsAst)) {
+        // No y → treat as x inequality: f(x) OP g(x)
+        // Shade region where condition holds (no y dependency, shade full vertical strip)
+        boundaryFn = (x) => evalN(rhsAst, x, getVarsEnv()) - evalN(lhsAst, x, getVarsEnv()); // not used for y
+      }
+
+      const hasY = usesY(lhsAst) || usesY(rhsAst);
+      const isVertical = /^x$/i.test(lhsRaw.trim()) || /^x$/i.test(rhsRaw.trim());
+
+      return {
+        fn: null, ast: lhsAst, ast2: rhsAst,
+        funcDef: false, varDef: false,
+        inequality: true, ineqOp, strict, isGt,
+        ineqFn, boundaryFn,
+        lhsAst, rhsAst, lhsRaw, rhsRaw,
+        hasY, lhsIsY, rhsIsY, isVertical
+      };
+    }
+    } // end if (trimmed.length > 0)
+  }
 
   // 0. Parametric: ( expr_x(t), expr_y(t) )
   const paramParsed = parseParametric(trimmed);
@@ -1372,6 +1722,54 @@ function compile(raw) {
     const yFn = (t) => evalN(yAst, t, getVarsEnv());
     return { fn: null, ast: xAst, ast2: yAst, parametric: true, xFn, yFn,
              xRaw, yRaw, funcDef: false, varDef: false };
+  }
+
+
+  // 0.5. Recurrence initial value  —  F(1) = 5
+  {
+    const _rInitM = trimmed.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*(-?\d+)\s*\)\s*=\s*(.+)$/);
+    if (_rInitM) {
+      const [, _rfname, _rnStr, _rvalRaw] = _rInitM;
+      const _rn = parseInt(_rnStr, 10);
+      const _rProc = preproc(_rvalRaw);
+      const _rAst  = new Parser(tokenize(_rProc)).parse();
+      const _rVal  = evalN(_rAst, 0, getVarsEnv());
+      if (!isFinite(_rVal)) throw new Error('Recurrence initial value must be finite');
+      if (!recurrenceGroups[_rfname]) {
+        recurrenceGroups[_rfname] = { cache: new Map(), initialValues: new Map(), rhsRaw: null };
+      }
+      recurrenceGroups[_rfname].initialValues.set(_rn, _rVal);
+      recurrenceGroups[_rfname].cache.clear();
+      _registerRecurrenceFn(_rfname);
+      return { fn: null, ast: _rAst, funcDef: false, varDef: false,
+               isRecurrenceDef: true, isRecurInit: true, isRecurRule: false,
+               fname: _rfname, recurN: _rn, val: _rVal };
+    }
+  }
+
+  // 0.6. Recurrence rule  —  F(n) = F(n-1) + F(n-2)  (self-referencing)
+  {
+    const _rRuleM = trimmed.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)\s*=\s*(.+)$/i);
+    if (_rRuleM) {
+      const [, _rfname, _rrhsRaw] = _rRuleM;
+      const _rrhsProc = preproc(_rrhsRaw);
+      const _rrhsToks = tokenize(_rrhsProc);
+      // Self-reference check: does the RHS call the function by name?
+      const _isSelf = _rrhsToks.some(t => t.t === 'FN' && t.v.toLowerCase() === _rfname.toLowerCase());
+      if (_isSelf) {
+        let _rrhsAst = null;
+        try { _rrhsAst = new Parser(tokenize(_rrhsProc)).parse(); } catch(_) {}
+        if (!recurrenceGroups[_rfname]) {
+          recurrenceGroups[_rfname] = { cache: new Map(), initialValues: new Map(), rhsRaw: null };
+        }
+        recurrenceGroups[_rfname].rhsRaw = _rrhsRaw;
+        recurrenceGroups[_rfname].cache.clear();
+        _registerRecurrenceFn(_rfname);
+        return { fn: null, ast: _rrhsAst, funcDef: false, varDef: false,
+                 isRecurrenceDef: true, isRecurInit: false, isRecurRule: true,
+                 fname: _rfname, rhsRaw: _rrhsRaw };
+      }
+    }
   }
 
   // 1. Function definition
@@ -1782,6 +2180,200 @@ function drawImplicit(implicitFn, color) {
   ctx.shadowBlur = 0;
 }
 
+// ── INEQUALITY SHADING ──
+function drawInequality(eq) {
+  const color = eq.color;
+  const xMin = vx - W / (2 * sc), xMax = vx + W / (2 * sc);
+  const yMin = vy - H / (2 * sc), yMax = vy + H / (2 * sc);
+
+  // Parse a hex/rgb color into rgba components for manual pixel ops
+  // We'll use the simpler canvas fill approach with transparency
+  ctx.save();
+
+  // ── SHADE THE REGION ──
+  // Strategy: scanline per pixel row, test the ineqFn sign
+  // For y <= f(x) and y >= f(x): shade entire columns above/below boundary
+  // For implicit: sample a grid and fill rectangles
+
+  const alpha = 0.18;
+
+  if (eq.lhsIsY || eq.rhsIsY) {
+    // y OP f(x): shade above or below a curve
+    // isGt=true and lhsIsY → y > f(x) → shade above
+    // isGt=false and lhsIsY → y < f(x) → shade below
+    // isGt=true and rhsIsY → f(x) > y → shade below
+    // isGt=false and rhsIsY → f(x) < y → shade above
+    const shadeAbove = (eq.lhsIsY && eq.isGt) || (eq.rhsIsY && !eq.isGt);
+    const N = W;
+    ctx.fillStyle = hexToRgba(color, alpha);
+    ctx.beginPath();
+
+    // Build a polygon: boundary curve + screen edge
+    const pts = [];
+    for (let px = 0; px <= N; px++) {
+      const mx = xMin + (px / N) * (xMax - xMin);
+      let my;
+      try { my = eq.boundaryFn(mx); } catch { my = NaN; }
+      if (!isFinite(my)) continue;
+      const { x: sx, y: sy } = toScr(mx, my);
+      pts.push({ sx, sy });
+    }
+
+    if (pts.length > 1) {
+      ctx.beginPath();
+      if (shadeAbove) {
+        // Fill from curve up to top of canvas
+        ctx.moveTo(pts[0].sx, 0);
+        ctx.lineTo(pts[0].sx, pts[0].sy);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+        ctx.lineTo(pts[pts.length - 1].sx, 0);
+      } else {
+        // Fill from curve down to bottom of canvas
+        ctx.moveTo(pts[0].sx, H);
+        ctx.lineTo(pts[0].sx, pts[0].sy);
+        for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
+        ctx.lineTo(pts[pts.length - 1].sx, H);
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // ── BOUNDARY LINE ──
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.lineJoin = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    if (eq.strict) ctx.setLineDash([6, 5]);
+    else ctx.setLineDash([]);
+
+    ctx.beginPath();
+    let pen = false;
+    let prevY = null;
+    const yRange = H / sc;
+    for (let px = 0; px <= N; px++) {
+      const mx = xMin + (px / N) * (xMax - xMin);
+      let my;
+      try { my = eq.boundaryFn(mx); } catch { pen = false; prevY = null; continue; }
+      if (!isFinite(my) || isNaN(my)) { pen = false; prevY = null; continue; }
+      if (prevY !== null && Math.abs(my - prevY) > yRange * 4) { pen = false; }
+      prevY = my;
+      const { x: sx, y: sy } = toScr(mx, my);
+      if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+
+  } else if (eq.isVertical) {
+    // x OP constant: shade left or right of a vertical line
+    // Determine the boundary x value
+    const isXonLeft = /^x$/i.test(eq.lhsRaw.trim());
+    // x <= c → shade left; x >= c → shade right
+    // isGt=false and lhsIsX → x < c → shade left
+    // isGt=true and lhsIsX → x > c → shade right
+    let boundX;
+    try {
+      const ast = isXonLeft ? eq.rhsAst : eq.lhsAst;
+      boundX = evalN(ast, 0, getVarsEnv());
+    } catch { ctx.restore(); return; }
+    if (!isFinite(boundX)) { ctx.restore(); return; }
+
+    const shadeLeft = (isXonLeft && !eq.isGt) || (!isXonLeft && eq.isGt);
+    const { x: bsx } = toScr(boundX, 0);
+
+    ctx.fillStyle = hexToRgba(color, alpha);
+    ctx.fillRect(shadeLeft ? 0 : bsx, 0, shadeLeft ? bsx : W - bsx, H);
+
+    // Boundary line (vertical)
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.2;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 10;
+    if (eq.strict) ctx.setLineDash([6, 5]);
+    else ctx.setLineDash([]);
+    ctx.beginPath();
+    ctx.moveTo(bsx, 0); ctx.lineTo(bsx, H);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+
+  } else if (!eq.hasY) {
+    // f(x) OP g(x): shade columns where condition holds
+    const N = W;
+    ctx.fillStyle = hexToRgba(color, alpha);
+    for (let px = 0; px <= N; px++) {
+      const mx = xMin + (px / N) * (xMax - xMin);
+      let lv, rv;
+      try {
+        lv = evalN(eq.lhsAst, mx, getVarsEnv());
+        rv = evalN(eq.rhsAst, mx, getVarsEnv());
+      } catch { continue; }
+      if (!isFinite(lv) || !isFinite(rv)) continue;
+      const satisfies = eq.isGt ? (eq.strict ? lv > rv : lv >= rv) : (eq.strict ? lv < rv : lv <= rv);
+      if (satisfies) {
+        const { x: sx } = toScr(mx, 0);
+        ctx.fillRect(sx - 1, 0, 2, H);
+      }
+    }
+
+    // Boundary: where lv === rv → draw curve of lhs - rhs = 0
+    const diffFn = (x) => {
+      const lv = evalN(eq.lhsAst, x, getVarsEnv());
+      const rv = evalN(eq.rhsAst, x, getVarsEnv());
+      return lv - rv; // zero crossing is boundary
+    };
+    // We draw the y=0 of diffFn which doesn't directly map to canvas y,
+    // so instead draw the two boundary curves as reference
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+    ctx.shadowColor = color; ctx.shadowBlur = 10;
+    if (eq.strict) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
+    // Draw boundary as vertical markers (crossings)
+    ctx.setLineDash([]); ctx.shadowBlur = 0;
+
+  } else {
+    // Implicit inequality: f(x,y) OP g(x,y) — use grid sampling
+    const CELLS = Math.min(Math.floor(W * 1.0), 400);
+    const cellW = (xMax - xMin) / CELLS;
+    const cellH = (yMax - yMin) / Math.ceil((yMax - yMin) / cellW);
+    const NY = Math.ceil((yMax - yMin) / cellH);
+
+    ctx.fillStyle = hexToRgba(color, alpha);
+    for (let j = 0; j <= NY; j++) {
+      for (let i = 0; i <= CELLS; i++) {
+        const mx = xMin + i * cellW;
+        const my = yMin + j * cellH;
+        let val;
+        try { val = eq.ineqFn(mx, my); } catch { continue; }
+        if (!isFinite(val)) continue;
+        if (val >= 0) {
+          const { x: sx, y: sy } = toScr(mx, my);
+          ctx.fillRect(sx, sy - cellH * sc, cellW * sc + 1, cellH * sc + 1);
+        }
+      }
+    }
+
+    // Boundary via marching squares (reuse drawImplicit logic)
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+    ctx.shadowColor = color; ctx.shadowBlur = 10;
+    if (eq.strict) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
+    drawImplicit((xv, yv) => eq.ineqFn(xv, yv), color);
+    ctx.setLineDash([]);
+    ctx.shadowBlur = 0;
+  }
+
+  ctx.restore();
+}
+
+// Helper: convert hex color to rgba string
+function hexToRgba(hex, alpha) {
+  // Handle #rrggbb
+  const r = parseInt(hex.slice(1, 3), 16);
+  const g = parseInt(hex.slice(3, 5), 16);
+  const b = parseInt(hex.slice(5, 7), 16);
+  return `rgba(${r},${g},${b},${alpha})`;
+}
+
 function render() {
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#09090f'; ctx.fillRect(0,0,W,H);
@@ -1802,6 +2394,316 @@ function render() {
 let equations   = [];
 let focusedEqId = null;
 
+// ── RECURRENCE RELATIONS ──
+// recurrences: array of { id, raw, fname, error, cache: Map<n,value>, plotColor }
+let recurrences = [];
+// recurrenceGroups: { fname: { recurrenceIds: Set, initialValues: Map<n,value>, generalFn: null|function } }
+const recurrenceGroups = {};
+
+function parseRecurrence(raw) {
+  const trimmed = raw.trim();
+  // Pattern 1: initial value — F(1) = 5  or  F(2) = 1
+  const initMatch = trimmed.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*(-?\d+(?:\.\d+)?)\s*\)\s*=\s*(.+)$/);
+  if (initMatch) {
+    const [, fname, nStr, valRaw] = initMatch;
+    const n = parseFloat(nStr);
+    if (!Number.isInteger(n)) return null;
+    const processed = preproc(valRaw);
+    const ast = new Parser(tokenize(processed)).parse();
+    const val = evalN(ast, 0, getVarsEnv());
+    if (!isFinite(val)) throw new Error(`Initial value must be finite`);
+    return { type: 'initial', fname, n, val };
+  }
+  // Pattern 2: recurrence — F(n) = F(n-1) + F(n-2)  or  F(n) = 2*F(n-1) + n
+  const recurMatch = trimmed.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)\s*=\s*(.+)$/i);
+  if (recurMatch) {
+    const [, fname, rhsRaw] = recurMatch;
+    return { type: 'recurrence', fname, rhsRaw };
+  }
+  return null;
+}
+
+// Evaluate recurrence F(n) using cache
+function evalRecurrence(fname, n, depth=0) {
+  if (depth > 2000) throw new Error('Recurrence too deep (possible infinite loop)');
+  const grp = recurrenceGroups[fname];
+  if (!grp) return NaN;
+  if (grp.cache.has(n)) return grp.cache.get(n);
+  if (grp.initialValues.has(n)) {
+    const v = grp.initialValues.get(n);
+    grp.cache.set(n, v);
+    return v;
+  }
+  if (!grp.rhsRaw) return NaN;
+  // Build env where F references this recurrence
+  const env = getVarsEnv();
+  env['n'] = n;
+  // Patch: evaluate rhsRaw with a proxy for F(n-k)
+  // We replace F(expr) calls by evaluating them recursively
+  const result = evalRecurrenceExpr(grp.rhsRaw, fname, n, env, depth);
+  grp.cache.set(n, result);
+  return result;
+}
+
+function evalRecurrenceExpr(rhsRaw, fname, n, env, depth) {
+  // Tokenize and parse the rhs, then evaluate with a special function for fname
+  const processed = preproc(rhsRaw);
+  const ast = new Parser(tokenize(processed)).parse();
+  return evalRecurNode(ast, fname, n, env, depth);
+}
+
+function evalRecurNode(node, fname, n, env, depth) {
+  switch (node.k) {
+    case 'NUM': return node.v;
+    case 'VAR': {
+      if (node.v === 'n') return n;
+      if (Object.prototype.hasOwnProperty.call(env, node.v)) return env[node.v];
+      if (Object.prototype.hasOwnProperty.call(variables, node.v)) return variables[node.v].value;
+      if (node.v==='pi'||node.v==='π') return Math.PI;
+      if (node.v==='e') return Math.E;
+      if (node.v==='tau') return 2*Math.PI;
+      if (node.v==='phi') return (1+Math.sqrt(5))/2;
+      if (node.v==='inf') return Infinity;
+      return NaN;
+    }
+    case 'NEG': return -evalRecurNode(node.c, fname, n, env, depth);
+    case 'BIN': {
+      const l = evalRecurNode(node.L, fname, n, env, depth);
+      const r = evalRecurNode(node.R, fname, n, env, depth);
+      switch (node.op) {
+        case '+': return l+r; case '-': return l-r;
+        case '*': return l*r; case '/': return r===0?NaN:l/r;
+        case '%': return l%r; case '^': return Math.pow(l,r);
+      }
+      break;
+    }
+    case 'FN1': {
+      if (node.name === fname) {
+        const argVal = evalRecurNode(node.a, fname, n, env, depth);
+        const argN = Math.round(argVal);
+        return evalRecurrence(fname, argN, depth + 1);
+      }
+      const v = evalRecurNode(node.a, fname, n, env, depth);
+      return evalN({ k:'FN1', name:node.name, a:{ k:'NUM', v } }, 0, env);
+    }
+    case 'FN2': {
+      if (node.name === fname) {
+        const av = evalRecurNode(node.a, fname, n, env, depth);
+        const bv = evalRecurNode(node.b, fname, n, env, depth);
+        // Treat as FN2 with 2 args — not typical for recurrences, skip
+        return NaN;
+      }
+      const a = evalRecurNode(node.a, fname, n, env, depth);
+      const b = evalRecurNode(node.b, fname, n, env, depth);
+      return evalN({ k:'FN2', name:node.name, a:{ k:'NUM', v:a }, b:{ k:'NUM', v:b } }, 0, env);
+    }
+    default: return evalN(node, n, env);
+  }
+}
+
+function rebuildRecurrenceGroups() {
+  // Clear existing
+  for (const k in recurrenceGroups) delete recurrenceGroups[k];
+
+  // Gather all recurrence lines
+  recurrences.forEach(r => {
+    if (r.error || !r.parsed) return;
+    const p = r.parsed;
+    if (!recurrenceGroups[p.fname]) {
+      recurrenceGroups[p.fname] = {
+        cache: new Map(),
+        initialValues: new Map(),
+        rhsRaw: null,
+        color: r.color
+      };
+    }
+    const grp = recurrenceGroups[p.fname];
+    if (p.type === 'initial') {
+      grp.initialValues.set(p.n, p.val);
+    } else if (p.type === 'recurrence') {
+      grp.rhsRaw = p.rhsRaw;
+      grp.color = r.color;
+    }
+    grp.cache.clear(); // clear cache whenever group changes
+  });
+}
+
+function compileRecurrence(rec) {
+  rec.error = null;
+  rec.parsed = null;
+  if (!rec.raw.trim()) { updateRecurrenceRow(rec); return; }
+  try {
+    const p = parseRecurrence(rec.raw);
+    if (!p) throw new Error('Expected F(n) = … or F(1) = value');
+    rec.parsed = p;
+    rec.fname = p.fname;
+  } catch(e) {
+    rec.error = e.message;
+  }
+  rebuildRecurrenceGroups();
+  render();
+  updateRecurrenceRow(rec);
+}
+
+// ── DATA TABLES ──
+// tables: array of { id, name, color, xCol, yCol, rows: [{x,y}], connectLines, open, showAll }
+let tables = [];
+
+function addTable() {
+  const id = ++itemIdCtr;
+  const color = COLORS[colorIdx++ % COLORS.length];
+  const tbl = {
+    id, name: 'Table', color,
+    xCol: 'x', yCol: 'y',
+    rows: [{ x:'', y:'' }, { x:'', y:'' }, { x:'', y:'' }],
+    connectLines: false,
+    open: true,
+    showAll: false,
+    targetRowCount: 3
+  };
+  tables.push(tbl);
+  items.push({ type: 'table', id });
+  rebuildUI();
+  setTimeout(() => {
+    const el = document.getElementById('tname-'+id);
+    if (el) { el.focus(); el.select(); }
+  }, 40);
+}
+
+function removeTable(id) {
+  tables = tables.filter(t => t.id !== id);
+  items = items.filter(it => !(it.type==='table' && it.id===id));
+  items.forEach(it => {
+    if (it.type==='folder') it.children = it.children.filter(c => !(c.type==='table' && c.id===id));
+  });
+  rebuildUI();
+  render();
+}
+
+function addRecurrence() {
+  const id = ++itemIdCtr;
+  const color = COLORS[colorIdx++ % COLORS.length];
+  const rec = { id, raw: '', color, fname: null, error: null, parsed: null };
+  recurrences.push(rec);
+  items.push({ type: 'recurrence', id });
+  rebuildUI();
+  setTimeout(() => { const el = document.getElementById('ri-'+id); if (el) el.focus(); }, 40);
+}
+
+function removeRecurrence(id) {
+  recurrences = recurrences.filter(r => r.id !== id);
+  items = items.filter(it => !(it.type==='recurrence' && it.id===id));
+  items.forEach(it => {
+    if (it.type==='folder') it.children = it.children.filter(c => !(c.type==='recurrence' && c.id===id));
+  });
+  rebuildRecurrenceGroups();
+  rebuildUI();
+  render();
+}
+
+// Parse table columns: if xCol is 'n' and yCol matches a known recurrence name like 'F(n)',
+// auto-populate y from recurrence
+function getTablePlotData(tbl) {
+  const pts = [];
+  const recurFnMatch = tbl.yCol.trim().match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)$/i);
+  const isRecurMode = tbl.xCol.trim().toLowerCase() === 'n' && recurFnMatch;
+  const fname = isRecurMode ? recurFnMatch[1] : null;
+
+  tbl.rows.forEach((row, idx) => {
+    let xv, yv;
+    if (isRecurMode && fname && recurrenceGroups[fname]) {
+      xv = idx + 1; // n = 1-based index
+      try { yv = evalRecurrence(fname, xv); } catch { yv = NaN; }
+    } else {
+      xv = parseFloat(row.x);
+      yv = parseFloat(row.y);
+    }
+    if (isFinite(xv) && isFinite(yv)) pts.push({ x: xv, y: yv });
+  });
+  return { pts, isRecurMode, fname };
+}
+
+function drawTablePoints(tbl) {
+  const { pts, isRecurMode } = getTablePlotData(tbl);
+  if (pts.length === 0) return;
+  const color = tbl.color;
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+
+  if (tbl.connectLines && pts.length > 1) {
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const { x: sx, y: sy } = toScr(p.x, p.y);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    });
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.shadowColor = color; ctx.shadowBlur = 8;
+  }
+
+  // Draw dots
+  pts.forEach(p => {
+    const { x: sx, y: sy } = toScr(p.x, p.y);
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4, 0, 2 * Math.PI);
+    ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+}
+
+function drawRecurrencePoints(fname, color) {
+  const grp = recurrenceGroups[fname];
+  if (!grp || !grp.rhsRaw) return;
+
+  // Determine reasonable range
+  const xMin = Math.floor(vx - W / (2 * sc));
+  const xMax = Math.ceil(vx + W / (2 * sc));
+  // Clamp to avoid huge loops
+  const nMin = Math.max(1, xMin);
+  const nMax = Math.min(xMax, nMin + 200);
+  if (nMin > nMax) return;
+
+  const pts = [];
+  for (let n = nMin; n <= nMax; n++) {
+    try {
+      const v = evalRecurrence(fname, n);
+      if (isFinite(v)) pts.push({ x: n, y: v });
+    } catch { break; }
+  }
+  if (pts.length === 0) return;
+
+  ctx.fillStyle = color;
+  ctx.strokeStyle = color;
+  ctx.shadowColor = color;
+  ctx.shadowBlur = 8;
+
+  // Connect with lines
+  if (pts.length > 1) {
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([3, 4]);
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const { x: sx, y: sy } = toScr(p.x, p.y);
+      if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    });
+    ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  pts.forEach(p => {
+    const { x: sx, y: sy } = toScr(p.x, p.y);
+    ctx.beginPath();
+    ctx.arc(sx, sy, 4, 0, 2 * Math.PI);
+    ctx.fill();
+  });
+  ctx.shadowBlur = 0;
+}
+
 function addEq(expr='') {
   const id    = ++eqIdCtr;
   const color = COLORS[colorIdx++ % COLORS.length];
@@ -1810,7 +2712,12 @@ function addEq(expr='') {
                   multiVar:false, fparams:null, arity:0,
                   implicit:false, implicitFn:null, implicitLHS:null, implicitRHS:null,
                   parametric:false, xFn:null, yFn:null,
-                  tMin:0, tMax: 2 * Math.PI
+                  tMin:0, tMax: 2 * Math.PI,
+                  isRecurrenceDef:false, isRecurInit:false, isRecurRule:false, recurN:null,
+                  inequality:false, ineqOp:null, ineqFn:null, boundaryFn:null,
+                  lhsAst:null, rhsAst:null, lhsRaw:null, rhsRaw:null,
+                  hasY:false, lhsIsY:false, rhsIsY:false, isVertical:false,
+                  strict:false, isGt:false
                 };
   equations.push(eq);
   items.push({ type: 'eq', eqId: id });
@@ -1821,7 +2728,9 @@ function addEq(expr='') {
 
 function removeEq(id) {
   const eq = equations.find(e=>e.id===id);
-  if (eq?.varDef && eq.vname) {
+  if (eq?.isRecurrenceDef) {
+    _removeRecurrenceContrib(eq);
+  } else if (eq?.varDef && eq.vname) {
     delete variables[eq.vname];
     if (eq.fname) delete definedFns[eq.fname];
   }
@@ -1849,7 +2758,6 @@ function removeNote(id) {
   });
   rebuildUI();
 }
-
 // ── FOLDERS ──
 function addFolder() {
   const id = ++itemIdCtr;
@@ -1873,8 +2781,7 @@ function removeFolder(id) {
 function getItemKey(item) {
   if (item.type === 'eq') return 'eq:' + item.eqId;
   return item.type + ':' + item.id;
-}
-function matchesKey(item, key) { return getItemKey(item) === key; }
+}function matchesKey(item, key) { return getItemKey(item) === key; }
 
 // Pull an item out of its current location (top-level or inside folder), return it
 function extractItem(key) {
@@ -1946,10 +2853,14 @@ function autoResizeTA(ta) {
 }
 
 function compileEq(eq) {
+  // Clean up old recurrence contribution before recompiling
+  if (eq.isRecurrenceDef) { _removeRecurrenceContrib(eq); }
+  eq.isRecurrenceDef=false; eq.isRecurInit=false; eq.isRecurRule=false; eq.recurN=null;
   if (eq.funcDef && eq.fname) { delete definedFns[eq.fname]; eq.funcDef=false; eq.fname=null; }
   eq.multiVar=false; eq.fparams=null; eq.arity=0;
   eq.implicit=false; eq.implicitFn=null; eq.implicitLHS=null; eq.implicitRHS=null;
   eq.parametric=false; eq.xFn=null; eq.yFn=null;
+  eq.inequality=false; eq.ineqOp=null; eq.ineqFn=null; eq.boundaryFn=null;
 
   if (!eq.raw.trim()) {
     eq.fn=null; eq.ast=null; eq.error=null; eq.isNumeric=false;
@@ -1962,6 +2873,10 @@ function compileEq(eq) {
     eq.error   = null;
     eq.funcDef = res.funcDef || false;
     eq.fname   = res.fname   || null;
+    eq.isRecurrenceDef = res.isRecurrenceDef || false;
+    eq.isRecurInit     = res.isRecurInit     || false;
+    eq.isRecurRule     = res.isRecurRule     || false;
+    eq.recurN          = res.recurN !== undefined ? res.recurN : null;
     eq.multiVar = res.multiVar || false;
     eq.fparams  = res.fparams  || null;
     eq.arity    = res.arity    || 0;
@@ -1975,6 +2890,21 @@ function compileEq(eq) {
     eq.parametric  = res.parametric  || false;
     eq.xFn         = res.xFn         || null;
     eq.yFn         = res.yFn         || null;
+    // Inequality
+    eq.inequality  = res.inequality  || false;
+    eq.ineqOp      = res.ineqOp      || null;
+    eq.strict      = res.strict      || false;
+    eq.isGt        = res.isGt        || false;
+    eq.ineqFn      = res.ineqFn      || null;
+    eq.boundaryFn  = res.boundaryFn  || null;
+    eq.lhsAst      = res.lhsAst      || null;
+    eq.rhsAst      = res.rhsAst      || null;
+    eq.lhsRaw      = res.lhsRaw      || null;
+    eq.rhsRaw      = res.rhsRaw      || null;
+    eq.hasY        = res.hasY        || false;
+    eq.lhsIsY      = res.lhsIsY      || false;
+    eq.rhsIsY      = res.rhsIsY      || false;
+    eq.isVertical  = res.isVertical  || false;
     // Preserve tMin/tMax (user may have already set them)
     if (res.parametric && !('tMin' in eq)) {
       eq.tMin = 0;
@@ -1998,6 +2928,26 @@ function compileEq(eq) {
         _varCascading = false;
       }
     }
+    // Function def: cascade so any equation calling this fn (e.g. iint(f(t,u),...))
+    // recompiles now that definedFns has been updated.
+    if (res.funcDef && !_varCascading) {
+      _varCascading = true;
+      equations.forEach(other => { if (other.id !== eq.id) compileEq(other); });
+      _varCascading = false;
+    }
+    // Recurrence def: propagate to other equations + tables
+    if (res.isRecurrenceDef) {
+      const _rGrp = recurrenceGroups[res.fname];
+      if (_rGrp) {
+        if (res.isRecurRule || !_rGrp.color) _rGrp.color = eq.color;
+      }
+      _refreshRecurrenceTables(res.fname);
+      if (!_varCascading) {
+        _varCascading = true;
+        equations.forEach(other => { if (other.id !== eq.id) compileEq(other); });
+        _varCascading = false;
+      }
+    }
   } catch(e) {
     eq.fn=null; eq.ast=null; eq.error=e.message;
     eq.funcDef=false; eq.varDef=false; eq.isNumeric=false;
@@ -2015,9 +2965,11 @@ function updateRow(eq) {
   row.classList.toggle('is-funcdef',   eq.funcDef);
   row.classList.toggle('is-vardef',    eq.varDef);
   row.classList.toggle('is-parametric', eq.parametric);
-  row.classList.toggle('is-implicit', eq.implicit)
+  row.classList.toggle('is-implicit', eq.implicit);
+  row.classList.toggle('is-inequality', eq.inequality && !!eq.raw.trim());
+  row.classList.toggle('is-recurrence', eq.isRecurrenceDef)
 
-  const _isNoColor = eq.varDef || eq.isNumeric || (eq.funcDef && eq.multiVar);
+  const _isNoColor = eq.varDef || eq.isNumeric || (eq.funcDef && eq.multiVar) || eq.isRecurInit;
   if (!_isNoColor) row.style.setProperty('--eq-color', eq.color);
   else row.style.removeProperty('--eq-color');
 
@@ -2043,7 +2995,17 @@ function updateRow(eq) {
   rDiv.innerHTML = '';
   if (eq.ast && !eq.error) {
     const w = document.createElement('div'); w.className='math-view';
-    if (eq.parametric) {
+    if (eq.inequality) {
+      const opSymbols = { '<=': '≤', '>=': '≥', '<': '<', '>': '>' };
+      const sym = opSymbols[eq.ineqOp] || eq.ineqOp;
+      w.innerHTML = `${toHTML(eq.lhsAst)}<span class="mop">${sym}</span>${toHTML(eq.rhsAst)}`;
+    } else if (eq.isRecurrenceDef) {
+      if (eq.isRecurInit) {
+        w.innerHTML = `${renderName(eq.fname)}<span class="mparen">(</span><span class="mn">${eq.recurN}</span><span class="mparen">)</span><span class="mop">=</span>${toHTML(eq.ast)}`;
+      } else {
+        w.innerHTML = `${renderName(eq.fname)}<span class="mparen">(</span><i class="mi">n</i><span class="mparen">)</span><span class="mop">=</span>${toHTML(eq.ast)}`;
+      }
+    } else if (eq.parametric) {
       // Show as (x(t), y(t)) with t in orange
       w.innerHTML = `<span class="mparen" style="color:var(--orange)">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2 || eq.ast)}<span class="mparen" style="color:var(--orange)">)</span>`;
     } else if (eq.funcDef) {
@@ -2085,12 +3047,14 @@ function updateRow(eq) {
 
   // Badge
   let badge = row.querySelector('.eq-badge');
-  if (eq.funcDef || eq.varDef || eq.implicit || eq.parametric) {
+  if (eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.isRecurrenceDef || eq.inequality) {
     if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
-    if (eq.funcDef)        { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
-    else if (eq.varDef)    { badge.className='eq-badge badge-var';        badge.textContent='var'; }
-    else if (eq.parametric){ badge.className='eq-badge badge-parametric'; badge.textContent='param'; }
-    else if (eq.implicit)  { badge.className='eq-badge badge-implicit';   badge.textContent='impl'; }
+    if (eq.funcDef)             { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
+    else if (eq.varDef)         { badge.className='eq-badge badge-var';        badge.textContent='var'; }
+    else if (eq.parametric)     { badge.className='eq-badge badge-parametric'; badge.textContent='param'; }
+    else if (eq.implicit)       { badge.className='eq-badge badge-implicit';   badge.textContent='impl'; }
+    else if (eq.isRecurrenceDef){ badge.className='eq-badge badge-rec'; badge.textContent = eq.isRecurInit ? 'init' : 'rec'; }
+    else if (eq.inequality)     { badge.className='eq-badge badge-ineq'; badge.textContent = eq.strict ? 'strict' : 'ineq'; }
   } else if (badge) badge.remove();
 
   // Slider (variable)
@@ -2312,6 +3276,17 @@ function buildSlider(eq) {
   return wrap;
 }
 
+function fmtTableVal(v) {
+  if (!isFinite(v)) return '';
+  if (Math.abs(v) >= 1e15) return v.toExponential(6);
+  // Preserve exact integers (Fibonacci, etc.) without rounding
+  if (Number.isInteger(v)) return String(v);
+  // Near-integer (floating point artifact)?
+  const rounded = Math.round(v);
+  if (Math.abs(v - rounded) < Math.abs(v) * 1e-10) return String(rounded);
+  return String(parseFloat(v.toPrecision(12)));
+}
+
 function fmtSliderVal(val, step) {
   if (Math.abs(val) >= 1e13) return val.toExponential(3);
   const s = step.toString();
@@ -2354,13 +3329,366 @@ function render() {
   ctx.fillStyle='#09090f'; ctx.fillRect(0,0,W,H);
   drawGrid();
   equations.forEach(eq => {
+    if (eq.inequality) { drawInequality(eq); return; }
     if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
     if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
     if (eq.parametric && eq.xFn && eq.yFn) drawParametricEq(eq);
   });
+  // Draw recurrence groups
+  for (const [fname, grp] of Object.entries(recurrenceGroups)) {
+    grp.cache.clear(); // fresh each render so variables update
+    if (grp.rhsRaw) drawRecurrencePoints(fname, grp.color || '#f76f9b');
+  }
+  // Draw data tables
+  tables.forEach(tbl => drawTablePoints(tbl));
   document.getElementById('hudR').textContent = `zoom: ${(sc/80).toFixed(2)}×`;
 }
 
+function updateRecurrenceRow(rec) {
+  const row = document.getElementById('rr-'+rec.id);
+  if (!row) return;
+  row.classList.toggle('has-error', !!rec.error);
+
+  // Update rendered preview
+  let rDiv = row.querySelector('.recur-rendered');
+  if (!rDiv) { rDiv = document.createElement('div'); rDiv.className='recur-rendered'; row.appendChild(rDiv); }
+  rDiv.textContent = '';
+  if (rec.parsed && !rec.error) {
+    const p = rec.parsed;
+    if (p.type === 'initial') {
+      rDiv.textContent = `${p.fname}(${p.n}) = ${p.val}`;
+    } else {
+      rDiv.textContent = `${p.fname}(n) = ${p.rhsRaw}`;
+    }
+  }
+
+  // Error
+  let errEl = row.querySelector('.recur-error');
+  if (rec.error) {
+    if (!errEl) { errEl = document.createElement('div'); errEl.className='recur-error'; row.appendChild(errEl); }
+    errEl.textContent = '⚠ ' + rec.error;
+  } else if (errEl) errEl.remove();
+}
+
+function renderRecurrenceRow(rec, container) {
+  const row = document.createElement('div');
+  row.className = 'recur-row'; row.id = 'rr-' + rec.id;
+
+  const top = document.createElement('div'); top.className = 'recur-top';
+
+  const handle = document.createElement('div');
+  handle.className = 'recur-drag-handle'; handle.textContent = '⠿';
+  handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
+
+  const icon = document.createElement('div'); icon.className = 'recur-icon';
+
+  const inp = document.createElement('input');
+  inp.type = 'text'; inp.className = 'recur-input'; inp.id = 'ri-' + rec.id;
+  inp.value = rec.raw; inp.spellcheck = false; inp.autocomplete = 'off';
+  inp.placeholder = 'F(n)=F(n-1)+F(n-2)  or  F(1)=1';
+  let timer;
+  inp.oninput = () => {
+    rec.raw = inp.value;
+    clearTimeout(timer);
+    timer = setTimeout(() => compileRecurrence(rec), 350);
+  };
+  inp.onkeydown = e => {
+    if (e.key === 'Enter') { e.preventDefault(); clearTimeout(timer); compileRecurrence(rec); addRecurrence(); }
+    if (e.key === 'Backspace' && inp.value === '') { e.preventDefault(); removeRecurrence(rec.id); }
+  };
+  inp.addEventListener('mousedown', () => row.setAttribute('draggable', 'false'));
+
+  const badge = document.createElement('span'); badge.className = 'recur-badge';
+  badge.textContent = 'rec';
+
+  const del = document.createElement('button');
+  del.className = 'recur-del'; del.textContent = '×';
+  del.onclick = () => removeRecurrence(rec.id);
+
+  top.appendChild(handle); top.appendChild(icon); top.appendChild(inp);
+  top.appendChild(badge); top.appendChild(del);
+
+  const rDiv = document.createElement('div'); rDiv.className = 'recur-rendered';
+  row.appendChild(top); row.appendChild(rDiv);
+
+  // drag-drop
+  row.setAttribute('draggable', 'false');
+  row.addEventListener('dragstart', e => {
+    dragSrc = { key: 'recurrence:' + rec.id };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', 'recurrence:' + rec.id);
+    e.stopPropagation();
+    setTimeout(() => row.classList.add('dragging'), 0);
+  });
+  row.addEventListener('dragend', e => {
+    e.stopPropagation(); row.classList.remove('dragging');
+    document.querySelectorAll('.eq-row,.note-row,.folder-row,.recur-row,.table-row').forEach(r =>
+      r.classList.remove('drag-over-top','drag-over-bot'));
+    dragSrc = null;
+  });
+  row.addEventListener('dragover', e => {
+    if (!dragSrc || dragSrc.key === 'recurrence:'+rec.id) return;
+    e.preventDefault(); e.stopPropagation();
+    document.querySelectorAll('.eq-row,.note-row,.folder-row,.recur-row,.table-row').forEach(r =>
+      r.classList.remove('drag-over-top','drag-over-bot'));
+    const rect = row.getBoundingClientRect();
+    row.classList.add(e.clientY < rect.top + rect.height/2 ? 'drag-over-top' : 'drag-over-bot');
+  });
+  row.addEventListener('dragleave', e => {
+    if (!row.contains(e.relatedTarget)) row.classList.remove('drag-over-top','drag-over-bot');
+  });
+  row.addEventListener('drop', e => {
+    e.preventDefault(); e.stopPropagation();
+    row.classList.remove('drag-over-top','drag-over-bot');
+    if (!dragSrc || dragSrc.key === 'recurrence:'+rec.id) return;
+    const rect = row.getBoundingClientRect();
+    moveItem(dragSrc.key, 'recurrence:'+rec.id, e.clientY < rect.top + rect.height/2);
+  });
+
+  container.appendChild(row);
+  updateRecurrenceRow(rec);
+}
+
+function renderTableRow(tbl, container) {
+  const MAX_VISIBLE = 10;
+  const row = document.createElement('div');
+  row.className = 'table-row' + (tbl.open ? ' open' : ''); row.id = 'tr-' + tbl.id;
+
+  // ── HEADER ──
+  const header = document.createElement('div'); header.className = 'table-header';
+
+  const handle = document.createElement('div');
+  handle.className = 'table-drag-handle'; handle.textContent = '⠿';
+  handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
+
+  const toggle = document.createElement('span');
+  toggle.className = 'table-toggle'; toggle.textContent = '▶';
+
+  const swatch = document.createElement('div');
+  swatch.className = 'table-swatch';
+  swatch.style.background = tbl.color;
+  swatch.title = 'Click to change color';
+  swatch.onclick = e => openColorPickerGeneric(tbl, e, (c) => {
+    tbl.color = c; swatch.style.background = c; render();
+  });
+
+  const nameInp = document.createElement('input');
+  nameInp.type = 'text'; nameInp.className = 'table-name-inp'; nameInp.id = 'tname-'+tbl.id;
+  nameInp.value = tbl.name; nameInp.placeholder = 'Table name'; nameInp.spellcheck = false;
+  nameInp.oninput = () => { tbl.name = nameInp.value; };
+  nameInp.addEventListener('mousedown', e => { e.stopPropagation(); row.setAttribute('draggable', 'false'); });
+
+  const badge = document.createElement('span'); badge.className = 'table-badge'; badge.textContent = 'tbl';
+
+  const del = document.createElement('button');
+  del.className = 'table-del'; del.textContent = '×';
+  del.onclick = e => { e.stopPropagation(); removeTable(tbl.id); };
+
+  header.appendChild(handle); header.appendChild(toggle); header.appendChild(swatch);
+  header.appendChild(nameInp); header.appendChild(badge); header.appendChild(del);
+
+  // ── BODY ──
+  const body = document.createElement('div');
+  body.className = 'table-body' + (tbl.open ? '' : ' hidden');
+
+  function rebuildTableBody() {
+    body.innerHTML = '';
+
+    // Options row (connect lines)
+    const opts = document.createElement('div'); opts.className = 'table-opts';
+    const connLabel = document.createElement('label');
+    const connChk = document.createElement('input');
+    connChk.type = 'checkbox'; connChk.checked = tbl.connectLines;
+    connChk.onchange = () => { tbl.connectLines = connChk.checked; render(); };
+    connLabel.appendChild(connChk);
+    connLabel.appendChild(document.createTextNode(' Connect points'));
+    opts.appendChild(connLabel);
+    body.appendChild(opts);
+
+    // Column headers
+    const colsHdr = document.createElement('div'); colsHdr.className = 'table-cols-hdr';
+    const xColInp = document.createElement('input');
+    xColInp.type = 'text'; xColInp.className = 'table-col-name';
+    xColInp.value = tbl.xCol; xColInp.placeholder = 'x';
+    xColInp.oninput = () => { tbl.xCol = xColInp.value; render(); };
+    const yColInp = document.createElement('input');
+    yColInp.type = 'text'; yColInp.className = 'table-col-name';
+    yColInp.value = tbl.yCol; yColInp.placeholder = 'y';
+    yColInp.oninput = () => { tbl.yCol = yColInp.value; render(); };
+    const spacer = document.createElement('div'); spacer.style.width = '18px'; spacer.style.flexShrink = '0';
+    colsHdr.appendChild(xColInp); colsHdr.appendChild(yColInp); colsHdr.appendChild(spacer);
+    body.appendChild(colsHdr);
+
+    // Detect recurrence mode
+    const recurFnMatch = tbl.yCol.trim().match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)$/i);
+    const isRecurMode = tbl.xCol.trim().toLowerCase() === 'n' && recurFnMatch;
+    const fname = isRecurMode ? recurFnMatch[1] : null;
+
+    // Sync rows to targetRowCount (if recurrence mode, auto-populate)
+    if (isRecurMode && fname && recurrenceGroups[fname]) {
+      // Ensure rows array has enough entries
+      while (tbl.rows.length < tbl.targetRowCount) tbl.rows.push({ x:'', y:'' });
+      // Auto-fill from recurrence
+      tbl.rows.forEach((r, i) => { const n = i + 1; r.x = String(n); r.y = ''; });
+    }
+    while (tbl.rows.length < tbl.targetRowCount) tbl.rows.push({ x:'', y:'' });
+
+    // Grid
+    const grid = document.createElement('div'); grid.className = 'table-grid';
+
+    function makeDataRow(rowObj, idx) {
+      const dr = document.createElement('div'); dr.className = 'table-data-row';
+      const xCell = document.createElement('input');
+      xCell.type = 'text'; xCell.className = 'table-cell';
+      xCell.value = isRecurMode ? String(idx + 1) : rowObj.x;
+      if (isRecurMode) xCell.readOnly = true;
+      xCell.oninput = () => { rowObj.x = xCell.value; render(); };
+      const yCell = document.createElement('input');
+      yCell.type = 'text'; yCell.className = 'table-cell';
+      if (isRecurMode && fname && recurrenceGroups[fname]) {
+        try { const v = evalRecurrence(fname, idx + 1); yCell.value = fmtTableVal(v); }
+        catch { yCell.value = ''; }
+        yCell.readOnly = true;
+      } else {
+        yCell.value = rowObj.y;
+        yCell.oninput = () => { rowObj.y = yCell.value; render(); };
+      }
+      const delR = document.createElement('button'); delR.className = 'table-del-row'; delR.textContent = '×';
+      delR.onclick = () => { tbl.rows.splice(idx, 1); tbl.targetRowCount = Math.max(1, tbl.targetRowCount - 1); rebuildTableBody(); render(); };
+      dr.appendChild(xCell); dr.appendChild(yCell); dr.appendChild(delR);
+      return dr;
+    }
+
+    const visible = tbl.rows.slice(0, MAX_VISIBLE);
+    const hidden = tbl.rows.slice(MAX_VISIBLE);
+
+    visible.forEach((r, i) => grid.appendChild(makeDataRow(r, i)));
+
+    // Hidden rows container
+    const hiddenWrap = document.createElement('div');
+    hiddenWrap.className = 'table-hidden-rows' + (tbl.showAll ? ' shown' : '');
+    hidden.forEach((r, i) => hiddenWrap.appendChild(makeDataRow(r, MAX_VISIBLE + i)));
+
+    grid.appendChild(hiddenWrap);
+    body.appendChild(grid);
+
+    // Footer
+    const footer = document.createElement('div'); footer.className = 'table-footer';
+
+    const addRowBtn = document.createElement('button'); addRowBtn.className = 'table-add-row-btn';
+    addRowBtn.textContent = '+ row';
+    addRowBtn.onclick = () => { tbl.rows.push({ x:'', y:'' }); tbl.targetRowCount++; rebuildTableBody(); render(); };
+
+    const rowCountWrap = document.createElement('div'); rowCountWrap.className = 'table-row-count-wrap';
+    rowCountWrap.appendChild(document.createTextNode('rows:'));
+    const rowCountInp = document.createElement('input');
+    rowCountInp.type = 'number'; rowCountInp.className = 'table-row-count-inp';
+    rowCountInp.value = tbl.targetRowCount; rowCountInp.min = 1; rowCountInp.max = 9999;
+    rowCountInp.onchange = () => {
+      const n = Math.max(1, parseInt(rowCountInp.value) || 1);
+      tbl.targetRowCount = n;
+      while (tbl.rows.length < n) tbl.rows.push({ x:'', y:'' });
+      if (tbl.rows.length > n) tbl.rows.length = n;
+      rebuildTableBody(); render();
+    };
+    rowCountWrap.appendChild(rowCountInp);
+
+    footer.appendChild(addRowBtn);
+    footer.appendChild(rowCountWrap);
+
+    if (tbl.rows.length > MAX_VISIBLE) {
+      const moreBtn = document.createElement('button');
+      moreBtn.className = tbl.showAll ? 'table-less-btn' : 'table-more-btn';
+      moreBtn.textContent = tbl.showAll ? 'Display less' : `Display more (${tbl.rows.length - MAX_VISIBLE})`;
+      moreBtn.onclick = () => { tbl.showAll = !tbl.showAll; rebuildTableBody(); };
+      footer.appendChild(moreBtn);
+    }
+
+    body.appendChild(footer);
+  }
+
+  tbl._rebuildBody = rebuildTableBody;
+  rebuildTableBody();
+
+  // Toggle
+  const doToggle = () => {
+    tbl.open = !tbl.open;
+    row.classList.toggle('open', tbl.open);
+    body.classList.toggle('hidden', !tbl.open);
+  };
+  toggle.onclick = e => { e.stopPropagation(); doToggle(); };
+  header.addEventListener('click', e => { if (e.target === header) doToggle(); });
+
+  row.appendChild(header); row.appendChild(body);
+
+  // drag-drop
+  row.setAttribute('draggable', 'false');
+  row.addEventListener('dragstart', e => {
+    dragSrc = { key: 'table:' + tbl.id };
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', 'table:' + tbl.id);
+    e.stopPropagation();
+    setTimeout(() => row.classList.add('dragging'), 0);
+  });
+  row.addEventListener('dragend', e => {
+    e.stopPropagation(); row.classList.remove('dragging');
+    document.querySelectorAll('.eq-row,.note-row,.folder-row,.recur-row,.table-row').forEach(r =>
+      r.classList.remove('drag-over-top','drag-over-bot'));
+    dragSrc = null;
+  });
+  row.addEventListener('dragover', e => {
+    if (!dragSrc || dragSrc.key === 'table:'+tbl.id) return;
+    if (dragSrc.key.startsWith('folder:')) return;
+    e.preventDefault(); e.stopPropagation();
+    document.querySelectorAll('.eq-row,.note-row,.folder-row,.recur-row,.table-row').forEach(r =>
+      r.classList.remove('drag-over-top','drag-over-bot'));
+    const rect = row.getBoundingClientRect();
+    row.classList.add(e.clientY < rect.top + rect.height/2 ? 'drag-over-top' : 'drag-over-bot');
+  });
+  row.addEventListener('dragleave', e => {
+    if (!row.contains(e.relatedTarget)) row.classList.remove('drag-over-top','drag-over-bot');
+  });
+  row.addEventListener('drop', e => {
+    e.preventDefault(); e.stopPropagation();
+    row.classList.remove('drag-over-top','drag-over-bot');
+    if (!dragSrc || dragSrc.key === 'table:'+tbl.id) return;
+    const rect = row.getBoundingClientRect();
+    moveItem(dragSrc.key, 'table:'+tbl.id, e.clientY < rect.top + rect.height/2);
+  });
+
+  container.appendChild(row);
+}
+
+// Generic color picker for non-equation items (tables, etc.)
+let _genericColorTarget = null, _genericColorCb = null;
+function openColorPickerGeneric(obj, event, cb) {
+  event.stopPropagation();
+  _genericColorTarget = obj;
+  _genericColorCb = cb;
+  colorPickerEq = { color: obj.color, id: '__generic__' };
+  const popup = document.getElementById('colorPopup');
+  const rect  = event.target.getBoundingClientRect();
+  const grid = document.getElementById('cpGrid');
+  grid.innerHTML = '';
+  COLORS.forEach(c => {
+    const s = document.createElement('div'); s.className='cp-swatch-item';
+    s.style.background=c;
+    if (c===obj.color) s.classList.add('active');
+    s.onclick = ev => {
+      ev.stopPropagation();
+      if (_genericColorCb) _genericColorCb(c);
+      closeColorPicker();
+    };
+    grid.appendChild(s);
+  });
+  document.getElementById('cpInput').value = obj.color;
+  popup.style.display='flex';
+  popup.classList.add('open');
+  const popH = popup.offsetHeight;
+  const top  = rect.bottom + 6;
+  popup.style.left = `${Math.min(rect.left, window.innerWidth - 165)}px`;
+  popup.style.top  = top + popH > window.innerHeight ? `${rect.top - popH - 4}px` : `${top}px`;
+}
 function rebuildUI() {
   const list = document.getElementById('eqList');
   list.innerHTML = '';
@@ -2580,6 +3908,12 @@ function rebuildUI() {
           if (eq) renderEqRow(eq, childrenDiv);
         } else if (child.type === 'note') {
           childrenDiv.appendChild(renderNoteRow(child, childrenDiv));
+        } else if (child.type === 'recurrence') {
+          const rec = recurrences.find(r => r.id === child.id);
+          if (rec) renderRecurrenceRow(rec, childrenDiv);
+        } else if (child.type === 'table') {
+          const tbl = tables.find(t => t.id === child.id);
+          if (tbl) renderTableRow(tbl, childrenDiv);
         }
       });
     }
@@ -2621,12 +3955,22 @@ function rebuildUI() {
       list.appendChild(renderNoteRow(item, list));
     } else if (item.type === 'folder') {
       list.appendChild(renderFolderRow(item));
+    } else if (item.type === 'recurrence') {
+      const rec = recurrences.find(r => r.id === item.id);
+      if (rec) renderRecurrenceRow(rec, list);
+    } else if (item.type === 'table') {
+      const tbl = tables.find(t => t.id === item.id);
+      if (tbl) renderTableRow(tbl, list);
     }
   });
 }
 
 function cycleColor(eq, color) {
   eq.color = color;
+  // Propagate to recurrence group so dots repaint immediately
+  if (eq.isRecurrenceDef && eq.fname && recurrenceGroups[eq.fname]) {
+    recurrenceGroups[eq.fname].color = color;
+  }
   const swatch = document.querySelector(`#er-${eq.id} .eq-swatch`);
   if (swatch) swatch.style.background=color;
   const row = document.getElementById('er-'+eq.id);
@@ -2741,6 +4085,13 @@ document.addEventListener('click', () => { closeColorPicker(); closeAddDropdown(
 let cpDebounceTimer;
 document.getElementById('cpInput').addEventListener('input', e => {
   if (!colorPickerEq) return;
+  if (colorPickerEq.id === '__generic__') {
+    if (_genericColorCb) _genericColorCb(e.target.value);
+    document.querySelectorAll('.cp-swatch-item').forEach(s => s.classList.remove('active'));
+    clearTimeout(cpDebounceTimer);
+    cpDebounceTimer = setTimeout(() => render(), 80);
+    return;
+  }
   const eq = colorPickerEq;
   eq.color = e.target.value;
   const swatch = document.querySelector(`#er-${eq.id} .eq-swatch`);
