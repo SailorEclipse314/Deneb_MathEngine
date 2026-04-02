@@ -8,7 +8,7 @@
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&family=Crimson+Pro:ital,wght@0,400;0,600;1,400;1,600&family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #09090f;
+  --bg: #09090f; 
   --panel: #0f1018;
   --panel2: #13141e;
   --border: #1c1e2e;
@@ -818,6 +818,17 @@ input::-webkit-inner-spin-button {
 }
 .table-opts label { display: flex; align-items: center; gap: 4px; cursor: pointer; }
 .table-opts input[type=checkbox] { accent-color: var(--accent); width: 11px; height: 11px; }
+.table-connect-btn {
+  background: transparent; border: 1px solid var(--border2);
+  border-radius: 5px; color: var(--muted2);
+  font-size: 10px; cursor: pointer; padding: 3px 9px;
+  font-family: var(--code-font); transition: all .12s;
+  letter-spacing: 0.03em; line-height: 1.5;
+}
+.table-connect-btn:hover:not(.active) { border-color: var(--muted2); color: var(--text); }
+.table-connect-btn.active {
+  border-color: var(--accent); color: var(--accent); background: var(--accent-dim);
+}
 .table-row.dragging { opacity: 0.35; }
 .table-row.drag-over-top { border-top: 2px solid var(--accent) !important; }
 .table-row.drag-over-bot { border-bottom: 2px solid var(--accent) !important; }
@@ -899,12 +910,6 @@ input::-webkit-inner-spin-button {
       <div class="ref-row"><span class="ref-key">(cos(t), sin(t))</span><span>inline expressions</span></div>
       <div class="ref-row"><span class="ref-key">n!</span><span>factorial (Γ(n+1))</span></div>
       <div class="ref-row"><span class="ref-key">F(n)=F(n-1)+1</span><span>recurrence rule</span></div>
-      <div class="ref-row"><span class="ref-key">F(1)=1</span><span>initial value</span></div>
-      <div class="ref-row"><span class="ref-key">F(5)</span><span>call recurrence</span></div>
-      <div class="ref-row"><span class="ref-key">sum(F(k),k,1,n)</span><span>use in expr</span></div>
-      <div class="ref-row"><span class="ref-key">y &lt;= f(x)</span><span>shade below curve</span></div>
-      <div class="ref-row"><span class="ref-key">y &gt;= f(x)</span><span>shade above curve</span></div>
-      <div class="ref-row"><span class="ref-key">x &lt;= 3</span><span>shade left of x=3</span></div>
       <div class="ref-row"><span class="ref-key">x²+y²&lt;=r²</span><span>implicit inequality</span></div>
     </div>
 
@@ -1696,7 +1701,8 @@ function compile(raw) {
       }
 
       const hasY = usesY(lhsAst) || usesY(rhsAst);
-      const isVertical = /^x$/i.test(lhsRaw.trim()) || /^x$/i.test(rhsRaw.trim());
+      // isVertical only when EXACTLY "x" (no y involved) on one side and a constant on the other
+      const isVertical = !hasY && (/^x$/i.test(lhsRaw.trim()) || /^x$/i.test(rhsRaw.trim()));
 
       return {
         fn: null, ast: lhsAst, ast2: rhsAst,
@@ -2104,7 +2110,7 @@ function drawParametric(xFn, yFn, color, tMin, tMax) {
 }
 
 // ── MARCHING SQUARES for implicit curves ──
-function drawImplicit(implicitFn, color) {
+function drawImplicit(implicitFn, color, lineDash) {
   const CELLS = Math.min(Math.floor(W * 1.2), 600);
   const xMin = vx - W/(2*sc), xMax = vx + W/(2*sc);
   const yMin = vy - H/(2*sc), yMax = vy + H/(2*sc);
@@ -2137,47 +2143,121 @@ function drawImplicit(implicitFn, color) {
   ctx.lineJoin    = 'round';
   ctx.shadowColor = color;
   ctx.shadowBlur  = 10;
-  ctx.beginPath();
+  if (lineDash) ctx.setLineDash(lineDash); else ctx.setLineDash([]);
 
-  for (let j = 0; j < NY; j++) {
-    const y0 = yMin + j * dy, y1 = y0 + dy;
-    for (let i = 0; i < CELLS; i++) {
-      const x0 = xMin + i * dx, x1 = x0 + dx;
-      const vbl = vals[j*(CELLS+1)+i];
-      const vbr = vals[j*(CELLS+1)+(i+1)];
-      const vtr = vals[(j+1)*(CELLS+1)+(i+1)];
-      const vtl = vals[(j+1)*(CELLS+1)+i];
-      if (isNaN(vbl)||isNaN(vbr)||isNaN(vtr)||isNaN(vtl)) continue;
-      const idx = (vbl<0?1:0)|(vbr<0?2:0)|(vtr<0?4:0)|(vtl<0?8:0);
-      if (idx===0 || idx===15) continue;
-      const eB = lerp(vbl,vbr, x0,y0, x1,y0);
-      const eR = lerp(vbr,vtr, x1,y0, x1,y1);
-      const eT = lerp(vtl,vtr, x0,y1, x1,y1);
-      const eL = lerp(vbl,vtl, x0,y0, x0,y1);
-      function seg(a, b) {
-        const sa = toScrPt(a.x,a.y), sb = toScrPt(b.x,b.y);
-        ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y);
-      }
-      switch(idx) {
-        case  1: seg(eB,eL); break;
-        case  2: seg(eB,eR); break;
-        case  3: seg(eL,eR); break;
-        case  4: seg(eT,eR); break;
-        case  5: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eR);seg(eT,eL);}else{seg(eB,eL);seg(eT,eR);} break; }
-        case  6: seg(eB,eT); break;
-        case  7: seg(eT,eL); break;
-        case  8: seg(eT,eL); break;
-        case  9: seg(eB,eT); break;
-        case 10: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eL);seg(eT,eR);}else{seg(eB,eR);seg(eT,eL);} break; }
-        case 11: seg(eT,eR); break;
-        case 12: seg(eL,eR); break;
-        case 13: seg(eB,eR); break;
-        case 14: seg(eB,eL); break;
+  if (lineDash) {
+    // For dashed lines: collect all segments and chain them so the dash pattern
+    // flows continuously across the curve rather than resetting on each tiny segment
+    const segs = [];
+    for (let j = 0; j < NY; j++) {
+      const y0 = yMin + j * dy, y1 = y0 + dy;
+      for (let i = 0; i < CELLS; i++) {
+        const x0 = xMin + i * dx, x1 = x0 + dx;
+        const vbl = vals[j*(CELLS+1)+i];
+        const vbr = vals[j*(CELLS+1)+(i+1)];
+        const vtr = vals[(j+1)*(CELLS+1)+(i+1)];
+        const vtl = vals[(j+1)*(CELLS+1)+i];
+        if (isNaN(vbl)||isNaN(vbr)||isNaN(vtr)||isNaN(vtl)) continue;
+        const idx = (vbl<0?1:0)|(vbr<0?2:0)|(vtr<0?4:0)|(vtl<0?8:0);
+        if (idx===0 || idx===15) continue;
+        const eB = lerp(vbl,vbr, x0,y0, x1,y0);
+        const eR = lerp(vbr,vtr, x1,y0, x1,y1);
+        const eT = lerp(vtl,vtr, x0,y1, x1,y1);
+        const eL = lerp(vbl,vtl, x0,y0, x0,y1);
+        function pushSeg(a, b) { segs.push([toScrPt(a.x,a.y), toScrPt(b.x,b.y)]); }
+        switch(idx) {
+          case  1: pushSeg(eB,eL); break;
+          case  2: pushSeg(eB,eR); break;
+          case  3: pushSeg(eL,eR); break;
+          case  4: pushSeg(eT,eR); break;
+          case  5: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){pushSeg(eB,eR);pushSeg(eT,eL);}else{pushSeg(eB,eL);pushSeg(eT,eR);} break; }
+          case  6: pushSeg(eB,eT); break;
+          case  7: pushSeg(eT,eL); break;
+          case  8: pushSeg(eT,eL); break;
+          case  9: pushSeg(eB,eT); break;
+          case 10: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){pushSeg(eB,eL);pushSeg(eT,eR);}else{pushSeg(eB,eR);pushSeg(eT,eL);} break; }
+          case 11: pushSeg(eT,eR); break;
+          case 12: pushSeg(eL,eR); break;
+          case 13: pushSeg(eB,eR); break;
+          case 14: pushSeg(eB,eL); break;
+        }
       }
     }
+    // Chain segments into polylines by matching endpoints (within tolerance)
+    const EPS = 1.5; // pixel tolerance for endpoint matching
+    const used = new Uint8Array(segs.length);
+    const chains = [];
+    for (let s = 0; s < segs.length; s++) {
+      if (used[s]) continue;
+      used[s] = 1;
+      const chain = [segs[s][0], segs[s][1]];
+      // Try to extend chain at the end
+      let extended = true;
+      while (extended) {
+        extended = false;
+        const tail = chain[chain.length - 1];
+        for (let t = 0; t < segs.length; t++) {
+          if (used[t]) continue;
+          const [p0, p1] = segs[t];
+          const d0 = Math.hypot(tail.x - p0.x, tail.y - p0.y);
+          const d1 = Math.hypot(tail.x - p1.x, tail.y - p1.y);
+          if (d0 < EPS) { used[t] = 1; chain.push(p1); extended = true; break; }
+          if (d1 < EPS) { used[t] = 1; chain.push(p0); extended = true; break; }
+        }
+      }
+      chains.push(chain);
+    }
+    // Stroke each chain as one continuous path → dash flows naturally
+    for (const chain of chains) {
+      ctx.beginPath();
+      ctx.moveTo(chain[0].x, chain[0].y);
+      for (let k = 1; k < chain.length; k++) ctx.lineTo(chain[k].x, chain[k].y);
+      ctx.stroke();
+    }
+  } else {
+    // Solid line: single path for performance
+    ctx.beginPath();
+    for (let j = 0; j < NY; j++) {
+      const y0 = yMin + j * dy, y1 = y0 + dy;
+      for (let i = 0; i < CELLS; i++) {
+        const x0 = xMin + i * dx, x1 = x0 + dx;
+        const vbl = vals[j*(CELLS+1)+i];
+        const vbr = vals[j*(CELLS+1)+(i+1)];
+        const vtr = vals[(j+1)*(CELLS+1)+(i+1)];
+        const vtl = vals[(j+1)*(CELLS+1)+i];
+        if (isNaN(vbl)||isNaN(vbr)||isNaN(vtr)||isNaN(vtl)) continue;
+        const idx = (vbl<0?1:0)|(vbr<0?2:0)|(vtr<0?4:0)|(vtl<0?8:0);
+        if (idx===0 || idx===15) continue;
+        const eB = lerp(vbl,vbr, x0,y0, x1,y0);
+        const eR = lerp(vbr,vtr, x1,y0, x1,y1);
+        const eT = lerp(vtl,vtr, x0,y1, x1,y1);
+        const eL = lerp(vbl,vtl, x0,y0, x0,y1);
+        function seg(a, b) {
+          const sa = toScrPt(a.x,a.y), sb = toScrPt(b.x,b.y);
+          ctx.moveTo(sa.x,sa.y); ctx.lineTo(sb.x,sb.y);
+        }
+        switch(idx) {
+          case  1: seg(eB,eL); break;
+          case  2: seg(eB,eR); break;
+          case  3: seg(eL,eR); break;
+          case  4: seg(eT,eR); break;
+          case  5: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eR);seg(eT,eL);}else{seg(eB,eL);seg(eT,eR);} break; }
+          case  6: seg(eB,eT); break;
+          case  7: seg(eT,eL); break;
+          case  8: seg(eT,eL); break;
+          case  9: seg(eB,eT); break;
+          case 10: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eL);seg(eT,eR);}else{seg(eB,eR);seg(eT,eL);} break; }
+          case 11: seg(eT,eR); break;
+          case 12: seg(eL,eR); break;
+          case 13: seg(eB,eR); break;
+          case 14: seg(eB,eL); break;
+        }
+      }
+    }
+    ctx.stroke();
   }
-  ctx.stroke();
   ctx.shadowBlur = 0;
+  ctx.setLineDash([]);
 }
 
 // ── INEQUALITY SHADING ──
@@ -2317,49 +2397,74 @@ function drawInequality(eq) {
       }
     }
 
-    // Boundary: where lv === rv → draw curve of lhs - rhs = 0
-    const diffFn = (x) => {
-      const lv = evalN(eq.lhsAst, x, getVarsEnv());
-      const rv = evalN(eq.rhsAst, x, getVarsEnv());
-      return lv - rv; // zero crossing is boundary
-    };
-    // We draw the y=0 of diffFn which doesn't directly map to canvas y,
-    // so instead draw the two boundary curves as reference
+    // Boundary: draw y = lhs - rhs = 0 as a vertical line or curve
+    // Draw lhs and rhs as curves; their intersection is the boundary
+    // We find where lhs(x) = rhs(x) and draw a vertical line there,
+    // OR if one side is a constant (like 0), draw the curve of the other side at y=0 projected as a vertical.
+    // Simplest robust approach: scan for sign changes and draw a vertical dashed line at each crossing.
     ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
     ctx.shadowColor = color; ctx.shadowBlur = 10;
     if (eq.strict) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
-    // Draw boundary as vertical markers (crossings)
+
+    // Sample the difference lhs(x) - rhs(x) and draw vertical lines at zero crossings
+    const NBND = W * 2;
+    let prevDiff = null, prevMx = null;
+    for (let px = 0; px <= NBND; px++) {
+      const mx = xMin + (px / NBND) * (xMax - xMin);
+      let lv, rv;
+      try { lv = evalN(eq.lhsAst, mx, getVarsEnv()); rv = evalN(eq.rhsAst, mx, getVarsEnv()); } catch { prevDiff = null; continue; }
+      if (!isFinite(lv) || !isFinite(rv)) { prevDiff = null; continue; }
+      const diff = lv - rv;
+      if (prevDiff !== null && ((prevDiff < 0 && diff >= 0) || (prevDiff >= 0 && diff < 0))) {
+        // Linear interpolation to find crossing x
+        const t = prevDiff / (prevDiff - diff);
+        const crossX = prevMx + t * (mx - prevMx);
+        const { x: bsx } = toScr(crossX, 0);
+        ctx.beginPath(); ctx.moveTo(bsx, 0); ctx.lineTo(bsx, H); ctx.stroke();
+      }
+      prevDiff = diff; prevMx = mx;
+    }
+
     ctx.setLineDash([]); ctx.shadowBlur = 0;
 
   } else {
-    // Implicit inequality: f(x,y) OP g(x,y) — use grid sampling
-    const CELLS = Math.min(Math.floor(W * 1.0), 400);
+    // Implicit inequality: f(x,y) OP g(x,y) — cell-center grid sampling
+    // Use an offscreen canvas so adjacent cells don't stack alpha and blow out brightness
+    const CELLS = Math.min(Math.floor(W * 1.3), 520);
     const cellW = (xMax - xMin) / CELLS;
-    const cellH = (yMax - yMin) / Math.ceil((yMax - yMin) / cellW);
-    const NY = Math.ceil((yMax - yMin) / cellH);
+    const NY = Math.max(1, Math.round((yMax - yMin) / cellW));
+    const cellH = (yMax - yMin) / NY;
+    const swPx = Math.ceil(cellW * sc) + 1, shPx = Math.ceil(cellH * sc) + 1;
 
-    ctx.fillStyle = hexToRgba(color, alpha);
-    for (let j = 0; j <= NY; j++) {
-      for (let i = 0; i <= CELLS; i++) {
-        const mx = xMin + i * cellW;
-        const my = yMin + j * cellH;
+    const offscreen = document.createElement('canvas');
+    offscreen.width = W; offscreen.height = H;
+    const octx = offscreen.getContext('2d');
+    const cr = parseInt(color.slice(1, 3), 16);
+    const cg = parseInt(color.slice(3, 5), 16);
+    const cb = parseInt(color.slice(5, 7), 16);
+    octx.fillStyle = `rgb(${cr},${cg},${cb})`;
+    for (let j = 0; j < NY; j++) {
+      const myCen = yMin + (j + 0.5) * cellH;
+      const syTop = Math.floor(H / 2 - (yMin + (j + 1) * cellH - vy) * sc);
+      for (let i = 0; i < CELLS; i++) {
+        const mxCen = xMin + (i + 0.5) * cellW;
         let val;
-        try { val = eq.ineqFn(mx, my); } catch { continue; }
+        try { val = eq.ineqFn(mxCen, myCen); } catch { continue; }
         if (!isFinite(val)) continue;
         if (val >= 0) {
-          const { x: sx, y: sy } = toScr(mx, my);
-          ctx.fillRect(sx, sy - cellH * sc, cellW * sc + 1, cellH * sc + 1);
+          const sxLeft = Math.floor(W / 2 + (xMin + i * cellW - vx) * sc);
+          octx.fillRect(sxLeft, syTop, swPx, shPx);
         }
       }
     }
+    // Composite the fully-opaque offscreen at the desired alpha — no stacking
+    ctx.globalAlpha = alpha;
+    ctx.drawImage(offscreen, 0, 0);
+    ctx.globalAlpha = 1;
 
-    // Boundary via marching squares (reuse drawImplicit logic)
-    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
-    ctx.shadowColor = color; ctx.shadowBlur = 10;
-    if (eq.strict) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
-    drawImplicit((xv, yv) => eq.ineqFn(xv, yv), color);
-    ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
+    // Boundary via marching squares with dashed line for strict inequalities
+    // Use a tighter dash pattern since marching-squares segments are short
+    drawImplicit((xv, yv) => eq.ineqFn(xv, yv), color, eq.strict ? [4, 3] : null);
   }
 
   ctx.restore();
@@ -2624,8 +2729,10 @@ function getTablePlotData(tbl) {
 }
 
 function drawTablePoints(tbl) {
-  const { pts, isRecurMode } = getTablePlotData(tbl);
-  if (pts.length === 0) return;
+  const { pts: unsortedPts, isRecurMode } = getTablePlotData(tbl);
+  if (unsortedPts.length === 0) return;
+  // Sort by x value ascending so connections always go left→right
+  const pts = [...unsortedPts].sort((a, b) => a.x - b.x);
   const color = tbl.color;
   ctx.fillStyle = color;
   ctx.strokeStyle = color;
@@ -2635,12 +2742,14 @@ function drawTablePoints(tbl) {
   if (tbl.connectLines && pts.length > 1) {
     ctx.lineWidth = 2;
     ctx.lineJoin = 'round';
+    ctx.setLineDash([4, 5]);
     ctx.beginPath();
     pts.forEach((p, i) => {
       const { x: sx, y: sy } = toScr(p.x, p.y);
       if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
     });
     ctx.stroke();
+    ctx.setLineDash([]);
     ctx.shadowBlur = 0;
     ctx.shadowColor = color; ctx.shadowBlur = 8;
   }
@@ -3496,13 +3605,17 @@ function renderTableRow(tbl, container) {
 
     // Options row (connect lines)
     const opts = document.createElement('div'); opts.className = 'table-opts';
-    const connLabel = document.createElement('label');
-    const connChk = document.createElement('input');
-    connChk.type = 'checkbox'; connChk.checked = tbl.connectLines;
-    connChk.onchange = () => { tbl.connectLines = connChk.checked; render(); };
-    connLabel.appendChild(connChk);
-    connLabel.appendChild(document.createTextNode(' Connect points'));
-    opts.appendChild(connLabel);
+    const connBtn = document.createElement('button');
+    connBtn.className = 'table-connect-btn' + (tbl.connectLines ? ' active' : '');
+    connBtn.textContent = tbl.connectLines ? '⟋ Connected' : '⟋ Connect';
+    connBtn.title = 'Toggle dotted line connecting points (sorted by x)';
+    connBtn.onclick = () => {
+      tbl.connectLines = !tbl.connectLines;
+      connBtn.classList.toggle('active', tbl.connectLines);
+      connBtn.textContent = tbl.connectLines ? '⟋ Connected' : '⟋ Connect';
+      render();
+    };
+    opts.appendChild(connBtn);
     body.appendChild(opts);
 
     // Column headers
