@@ -72,6 +72,95 @@ header {
 }
 .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
 
+/* ── SETTINGS PANEL ── */
+.settings-overlay {
+  position: fixed; inset: 0; z-index: 500;
+  display: none;
+}
+.settings-overlay.open { display: block; }
+.settings-panel {
+  position: fixed; top: 48px; right: 14px; z-index: 501;
+  width: 280px;
+  background: var(--panel2);
+  border: 1px solid var(--border2);
+  border-radius: 13px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.7);
+  padding: 0;
+  overflow: hidden;
+  display: none;
+  flex-direction: column;
+}
+.settings-panel.open { display: flex; }
+.settings-panel-hdr {
+  padding: 12px 15px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 10px; letter-spacing: 1.8px; text-transform: uppercase;
+  color: var(--muted); font-weight: 600; font-family: var(--code-font);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.settings-close-btn {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 16px; line-height: 1;
+  padding: 0 2px; transition: color .12s;
+}
+.settings-close-btn:hover { color: var(--text); }
+.settings-body { padding: 12px 15px 15px; display: flex; flex-direction: column; gap: 14px; }
+.settings-section-label {
+  font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--muted); font-family: var(--code-font); margin-bottom: 8px;
+  display: flex; align-items: center; gap: 7px;
+}
+.settings-section-label::after {
+  content: ''; flex: 1; height: 1px; background: var(--border);
+}
+.settings-row {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 11.5px; color: var(--muted2); font-family: var(--code-font);
+}
+.settings-row-label {
+  min-width: 52px; font-size: 11px; color: var(--muted2);
+  letter-spacing: 0.02em;
+}
+.settings-seg {
+  display: flex; border: 1px solid var(--border2); border-radius: 6px; overflow: hidden;
+  flex: 1;
+}
+.settings-seg-btn {
+  flex: 1; background: transparent; border: none;
+  color: var(--muted2); font-size: 10.5px; padding: 4px 0;
+  cursor: pointer; font-family: var(--code-font); transition: all .12s;
+  letter-spacing: 0.02em;
+}
+.settings-seg-btn:not(:last-child) { border-right: 1px solid var(--border2); }
+.settings-seg-btn.active {
+  background: var(--accent-dim); color: var(--accent);
+}
+.settings-seg-btn:hover:not(.active) { background: rgba(255,255,255,0.04); color: var(--text); }
+.settings-num-inp {
+  flex: 1;
+  background: var(--bg); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 4px 8px;
+  font-size: 11px; font-family: var(--code-font); color: var(--text);
+  outline: none; text-align: center; min-width: 0;
+}
+.settings-num-inp:focus { border-color: var(--accent); }
+.settings-reset-btn {
+  background: transparent; border: 1px solid var(--border2);
+  border-radius: 5px; color: var(--muted); font-size: 10px;
+  cursor: pointer; padding: 3px 8px; font-family: var(--code-font);
+  transition: all .12s; white-space: nowrap;
+}
+.settings-reset-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.btn-settings {
+  background: transparent; border: 1px solid var(--border2);
+  color: var(--muted2); width: 28px; height: 28px;
+  border-radius: 6px; font-size: 14px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .15s;
+}
+.btn-settings:hover { border-color: var(--accent); color: var(--accent); }
+.btn-settings.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
+
 /* ── LAYOUT ── */
 .main { display: flex; flex: 1; overflow: hidden; }
 
@@ -109,7 +198,7 @@ header {
   position: relative;
   flex-shrink: 0;
 }
-.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality):not(.is-piecewise) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
 .eq-row.has-error { border-color: var(--accent2); }
 .eq-row.is-funcdef { border-color: rgba(93,255,160,0.4); }
 .eq-row.is-vardef  { border-color: rgba(91,200,245,0.35); }
@@ -455,6 +544,55 @@ input::-webkit-inner-spin-button {
 .cp-input::-webkit-color-swatch-wrapper { padding: 0; border-radius: 3px; }
 .cp-input::-webkit-color-swatch { border: none; border-radius: 3px; }
 
+/* ── VISIBILITY TOGGLE ── */
+.cp-visibility-btn {
+  width: 100%;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--muted2);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 11px;
+  cursor: pointer;
+  font-family: var(--code-font);
+  letter-spacing: 0.03em;
+  transition: all .15s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.cp-visibility-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-dim);
+}
+.cp-visibility-btn.is-hidden {
+  border-color: rgba(247,111,155,0.4);
+  color: var(--accent2);
+  background: rgba(247,111,155,0.08);
+}
+.cp-visibility-btn.is-hidden:hover {
+  border-color: var(--accent2);
+  background: rgba(247,111,155,0.15);
+}
+
+/* Hidden equation row styling — only the swatch changes */
+.eq-swatch.invisible-swatch::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 50%;
+  background: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.6) 2px,
+    rgba(0,0,0,0.6) 3px
+  );
+  pointer-events: none;
+}
+
 /* ── DRAG TO REORDER ── */
 .eq-drag-handle {
   color: var(--muted);
@@ -643,7 +781,9 @@ input::-webkit-inner-spin-button {
   background: rgba(247,111,155,0.6);
   border: 2px solid rgba(247,111,155,0.3);
   flex-shrink: 0;
+  transition: transform .15s, box-shadow .15s;
 }
+.recur-icon:hover { transform: scale(1.25); box-shadow: 0 0 6px currentColor; }
 .recur-input {
   flex: 1; min-width: 0;
   background: transparent; border: none; outline: none;
@@ -832,6 +972,60 @@ input::-webkit-inner-spin-button {
 .table-row.dragging { opacity: 0.35; }
 .table-row.drag-over-top { border-top: 2px solid var(--accent) !important; }
 .table-row.drag-over-bot { border-bottom: 2px solid var(--accent) !important; }
+
+/* ── SIDEBAR RESIZE HANDLE ── */
+.sidebar-resize-handle {
+  width: 5px;
+  flex-shrink: 0;
+  background: var(--border);
+  cursor: col-resize;
+  transition: background .15s;
+  z-index: 5;
+  position: relative;
+}
+.sidebar-resize-handle::after {
+  content: '';
+  position: absolute;
+  inset: 0 -4px;
+}
+.sidebar-resize-handle:hover,
+.sidebar-resize-handle.active {
+  background: var(--accent);
+}
+
+/* ── PIECEWISE DISPLAY ── */
+.mpiecewise {
+  display: inline-flex;
+  flex-direction: column;
+  vertical-align: middle;
+  border-left: 2px solid rgba(221,224,245,0.28);
+  padding-left: 9px;
+  margin-left: 3px;
+  gap: 0;
+}
+.mpiecewise-case {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.85;
+  white-space: nowrap;
+}
+.mpiecewise-expr { min-width: 24px; }
+.mpiecewise-kw {
+  font-size: 0.78em;
+  color: var(--muted);
+  font-style: italic;
+  font-family: var(--math-font);
+  letter-spacing: 0.03em;
+}
+.mpiecewise-cond { color: var(--muted2); font-size: 0.92em; }
+.eq-badge.badge-pw {
+  background: rgba(255,159,94,0.1);
+  color: var(--orange);
+  border: 1px solid rgba(255,159,94,0.28);
+}
+.eq-row.is-piecewise { border-color: rgba(255,159,94,0.42); }
+.eq-row.is-piecewise:focus-within { border-color: rgba(255,159,94,0.42); box-shadow: 0 0 0 2px rgba(255,159,94,0.12); }
 </style>
 </head>
 <body>
@@ -840,13 +1034,55 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.5.3</span>
+    <span class="logo-version">v0.5.7</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
     <button class="btn-ghost" onclick="exportPNG()">Export PNG</button>
+    <button class="btn-settings" id="settingsBtn" onclick="toggleSettings(event)" title="Graph Settings">⚙</button>
   </div>
 </header>
+
+<!-- Settings Panel -->
+<div class="settings-overlay" id="settingsOverlay" onclick="closeSettings()"></div>
+<div class="settings-panel" id="settingsPanel">
+  <div class="settings-panel-hdr">
+    Graph Settings
+    <button class="settings-close-btn" onclick="closeSettings()">×</button>
+  </div>
+  <div class="settings-body">
+    <div>
+      <div class="settings-section-label">X Axis</div>
+      <div class="settings-row" style="margin-bottom:8px">
+        <span class="settings-row-label">Scale</span>
+        <div class="settings-seg" id="xScaleSeg">
+          <button class="settings-seg-btn active" onclick="setAxisScale('x','linear',this)">Linear</button>
+          <button class="settings-seg-btn" onclick="setAxisScale('x','log',this)">Log</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">Multiply</span>
+        <input type="number" class="settings-num-inp" id="xMultiplyInp" value="1" step="any" min="0.0001" title="Multiply all x values by this factor">
+        <button class="settings-reset-btn" onclick="resetAxisMultiply('x')">Reset</button>
+      </div>
+    </div>
+    <div>
+      <div class="settings-section-label">Y Axis</div>
+      <div class="settings-row" style="margin-bottom:8px">
+        <span class="settings-row-label">Scale</span>
+        <div class="settings-seg" id="yScaleSeg">
+          <button class="settings-seg-btn active" onclick="setAxisScale('y','linear',this)">Linear</button>
+          <button class="settings-seg-btn" onclick="setAxisScale('y','log',this)">Log</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">Multiply</span>
+        <input type="number" class="settings-num-inp" id="yMultiplyInp" value="1" step="any" min="0.0001" title="Multiply all y values by this factor">
+        <button class="settings-reset-btn" onclick="resetAxisMultiply('y')">Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="main">
   <div class="sidebar">
@@ -891,10 +1127,13 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('5!')" title="Factorial" style="font-size:11px;font-family:var(--code-font)">n!</button>
       <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" title="Greatest Common Divisor" style="font-size:11px;font-family:var(--code-font)">gcd</button>
       <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" title="Least Common Multiple" style="font-size:11px;font-family:var(--code-font)">lcm</button>
+      <button class="qi-btn" onclick="insertSnippet('prime(x)')" title="nth prime number" style="font-size:11px;font-family:var(--code-font)">prime</button>
       <button class="qi-btn" onclick="insertSnippet('y <= x^2')" title="Shaded inequality (≤)" style="font-size:11px;font-family:var(--code-font)">y≤f(x)</button>
       <button class="qi-btn" onclick="insertSnippet('y >= sin(x)')" title="Shaded inequality (≥)" style="font-size:11px;font-family:var(--code-font)">y≥f(x)</button>
       <button class="qi-btn" onclick="insertSnippet('x <= 3')" title="Vertical inequality" style="font-size:11px;font-family:var(--code-font)">x≤c</button>
       <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 <= 25')" title="Filled circle (implicit ineq)" style="font-size:11px;font-family:var(--code-font)">x²+y²≤r²</button>
+      <button class="qi-btn" onclick="insertSnippet('f(x) = { x^2 if x >= 0; -x if x < 0')" title="Piecewise function" style="font-size:11px;font-family:var(--code-font)">{pw}</button>
+      <button class="qi-btn" onclick="insertSnippet('f(x) = { x if x < 0; x^2 if 0 <= x <= 2; x^3 if x > 2')" title="3-piece piecewise" style="font-size:11px;font-family:var(--code-font)">{pw×3}</button>
     </div>
 
     <div class="ref-panel">
@@ -909,8 +1148,11 @@ input::-webkit-inner-spin-button {
       <div class="ref-row"><span class="ref-key">(x(t), y(t))</span><span>parametric curve</span></div>
       <div class="ref-row"><span class="ref-key">(cos(t), sin(t))</span><span>inline expressions</span></div>
       <div class="ref-row"><span class="ref-key">n!</span><span>factorial (Γ(n+1))</span></div>
+      <div class="ref-row"><span class="ref-key">prime(n)</span><span>nth prime number</span></div>
       <div class="ref-row"><span class="ref-key">F(n)=F(n-1)+1</span><span>recurrence rule</span></div>
       <div class="ref-row"><span class="ref-key">x²+y²&lt;=r²</span><span>implicit inequality</span></div>
+      <div class="ref-row"><span class="ref-key">{expr if c</span><span>piecewise fn</span></div>
+      <div class="ref-row"><span class="ref-key">0&lt;=x&lt;=3</span><span>compound cond.</span></div>
     </div>
 
     <div class="view-ctrl">
@@ -919,6 +1161,8 @@ input::-webkit-inner-spin-button {
       <button class="ctrl-btn" onclick="resetView()">⌂</button>
     </div>
   </div>
+
+  <div class="sidebar-resize-handle" id="sidebarResizeHandle"></div>
 
   <div class="canvas-wrap" id="cWrap">
     <canvas id="gc"></canvas>
@@ -936,6 +1180,11 @@ input::-webkit-inner-spin-button {
     <span class="cp-label">Custom</span>
     <input type="color" id="cpInput" class="cp-input">
   </div>
+  <div class="cp-divider"></div>
+  <button class="cp-visibility-btn" id="cpVisibilityBtn" onclick="toggleEqVisibility()">
+    <span id="cpVisibilityIcon">◎</span>
+    <span id="cpVisibilityLabel">Hide</span>
+  </button>
 </div>
 
 <!-- Google tag (gtag.js) -->
@@ -951,7 +1200,7 @@ input::-webkit-inner-spin-button {
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v5.3
+//  MATH ENGINE v5.7
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -971,7 +1220,7 @@ const BUILTIN_FNS = new Set([
   'floor','ceil','round','sign','sec','csc','cot','gamma',
   'arcsin','arccos','arctan','arcsec','arccsc','arccot',
   'atan2','pow','max','min','mod','nrt',
-  'factorial','gcd','lcm',
+  'factorial','gcd','lcm','prime',
   'deriv','derivative','diff','sum','prod','int','integral',
   'iint','iiint','iiiint','iiiiint','iiiiiint','iiiiiiint','iiiiiiiint'
 ]);
@@ -1290,10 +1539,12 @@ function evalN(node, x, env={}) {
         case 'cot':    return 1/Math.tan(v);
         case 'gamma':  return gammaApprox(v);
         case 'factorial': return gammaApprox(v + 1);
+        case 'prime':  return nthPrime(v);
         default: {
           const _fdef1 = definedFns[node.name];
           if (_fdef1) {
             if (_fdef1.isRecurrence) return _fdef1.evalFn(v);
+            if (_fdef1.isPiecewise)  return _fdef1.evalFn(v);
             if (_fdef1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdef1.arity} args, got 1`);
             return evalN(_fdef1.bodyAst, v, env);
           }
@@ -1404,6 +1655,23 @@ function evalN(node, x, env={}) {
   }
   throw new Error('Unknown AST node: ' + node.k);
 }
+
+function nthPrime(n) {
+  n = Math.round(n);
+  if (!isFinite(n) || n < 1) return NaN;
+  if (n > 100000) throw new Error('prime(n): n too large (max 100 000)');
+  let count = 0, candidate = 1;
+  while (count < n) {
+    candidate++;
+    let isPrime = true;
+    for (let d = 2, lim = Math.sqrt(candidate); d <= lim; d++) {
+      if (candidate % d === 0) { isPrime = false; break; }
+    }
+    if (isPrime) count++;
+  }
+  return candidate;
+}
+
 
 function gammaApprox(n) {
   if (n < 0.5) return Math.PI / (Math.sin(Math.PI*n) * gammaApprox(1-n));
@@ -1523,12 +1791,14 @@ function evalXY(node, xv, yv, env={}) {
         case 'sech':return 1/Math.cosh(v); case 'csch':return 1/Math.sinh(v); case 'coth':return Math.cosh(v)/Math.sinh(v);
         case 'gamma':return gammaApprox(v);
         case 'factorial':return gammaApprox(v+1);
+        case 'prime':return nthPrime(v);
         case 'arcsec':return Math.acos(1/v); case 'arccsc':return Math.asin(1/v);
         case 'arccot':return Math.atan(1/v)+(v<0?Math.PI:0);
         default: {
           const _fdefXY1 = definedFns[node.name];
           if (_fdefXY1) {
             if (_fdefXY1.isRecurrence) return _fdefXY1.evalFn(v);
+            if (_fdefXY1.isPiecewise)  return _fdefXY1.evalFn(v);
             if (_fdefXY1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdefXY1.arity} args`);
             return evalXY(_fdefXY1.bodyAst, v, yv, env);
           }
@@ -1628,12 +1898,186 @@ function _refreshRecurrenceTables(fname) {
 }
 
 // ────────────────────────────────────────────────────
+//  PIECEWISE PARSER
+//  Syntax: f(x) = { expr1 if cond1; expr2 if cond2; ...
+//          or just: { expr1 if cond1; expr2 if cond2; ...
+//  Conditions: x > 3  |  x <= 0  |  0 <= x < 3  |  x = 2
+// ────────────────────────────────────────────────────
+function parsePiecewiseRaw(trimmed) {
+  let fname = null, fvar = 'x', piecesStr = null;
+  // Named function: f(x) = { ...
+  const fnM = trimmed.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*\(\s*([a-zA-Z]\w*)\s*\)\s*=\s*\{([\s\S]*)$/);
+  if (fnM) {
+    fname = fnM[1]; fvar = fnM[2]; piecesStr = fnM[3];
+  } else if (trimmed.startsWith('{')) {
+    piecesStr = trimmed.slice(1);
+  }
+  if (piecesStr === null) return null;
+  // Strip optional trailing }
+  piecesStr = piecesStr.replace(/\}\s*$/, '').trim();
+  const parts = piecesStr.split(';').map(s => s.trim()).filter(Boolean);
+  if (parts.length === 0) return null;
+  const rawPieces = [];
+  for (const part of parts) {
+    // Split on first standalone " if " (word-boundary, space-padded)
+    const ifM = part.match(/^([\s\S]+?)\s+if\s+([\s\S]+)$/i);
+    if (ifM) {
+      rawPieces.push({ exprRaw: ifM[1].trim(), condRaw: ifM[2].trim(), isDefault: false });
+    } else {
+      rawPieces.push({ exprRaw: part.trim(), condRaw: null, isDefault: true });
+    }
+  }
+  return { fname, fvar, rawPieces };
+}
+
+// Parse a condition string into a structured AST object
+// Returns { type:'simple'|'compound', lhsAst, op, rhsAst, ... } or null
+function parseCondAST(condRaw, fvar) {
+  const s = condRaw.trim();
+  // Try compound: c1 op1 fvar op2 c2  e.g. 0 <= x <= 3
+  const varEsc = fvar.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const compRe = new RegExp(`^([\\s\\S]+?)\\s*(<=|>=|<|>)\\s*${varEsc}\\s*(<=|>=|<|>)\\s*([\\s\\S]+)$`);
+  const cm = s.match(compRe);
+  if (cm) {
+    try {
+      return {
+        type: 'compound',
+        lhsAst: new Parser(tokenize(preproc(cm[1].trim()))).parse(),
+        op1: cm[2], fvar,
+        op2: cm[3],
+        rhsAst: new Parser(tokenize(preproc(cm[4].trim()))).parse()
+      };
+    } catch(_) {}
+  }
+  // Simple: find first top-level comparison operator
+  let depth = 0;
+  const ops = ['<=', '>=', '==', '<', '>', '='];
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (c === '(') { depth++; continue; }
+    if (c === ')') { depth--; continue; }
+    if (depth !== 0) continue;
+    for (const op of ops) {
+      if (s.slice(i, i + op.length) !== op) continue;
+      const before = i > 0 ? s[i - 1] : '';
+      const after = s[i + op.length] || '';
+      // Skip if part of a longer operator
+      if (op === '=' && ('<>=!'.includes(before) || after === '=')) continue;
+      if ((op === '<' || op === '>') && after === '=') continue;
+      const lhsRaw = s.slice(0, i).trim();
+      const rhsRaw = s.slice(i + op.length).trim();
+      if (!lhsRaw || !rhsRaw) continue;
+      try {
+        return {
+          type: 'simple',
+          lhsAst: new Parser(tokenize(preproc(lhsRaw))).parse(),
+          op: op === '==' ? '=' : op,
+          rhsAst: new Parser(tokenize(preproc(rhsRaw))).parse()
+        };
+      } catch(_) {}
+    }
+  }
+  return null;
+}
+
+// Evaluate a parsed condition against a specific variable value
+function evalCondAST(cond, xVal, fvar, env) {
+  if (!cond) return true; // no condition = default/else
+  const fullEnv = { ...env, [fvar]: xVal };
+  const EPS = 1e-10;
+  function cmp(a, op, b) {
+    switch (op) {
+      case '<':  return a < b;
+      case '>':  return a > b;
+      case '<=': return a <= b;
+      case '>=': return a >= b;
+      case '=':  return Math.abs(a - b) <= EPS;
+      default:   return false;
+    }
+  }
+  if (cond.type === 'compound') {
+    const lv = evalN(cond.lhsAst, xVal, fullEnv);
+    const rv = evalN(cond.rhsAst, xVal, fullEnv);
+    return cmp(lv, cond.op1, xVal) && cmp(xVal, cond.op2, rv);
+  }
+  if (cond.type === 'simple') {
+    const lv = evalN(cond.lhsAst, xVal, fullEnv);
+    const rv = evalN(cond.rhsAst, xVal, fullEnv);
+    return cmp(lv, cond.op, rv);
+  }
+  return false;
+}
+
+// Evaluate a piecewise function: walk pieces in order, return first matching
+function evalPiecewise(pieces, xVal, fvar, extraEnv) {
+  const env = { ...getVarsEnv(), ...extraEnv, [fvar]: xVal };
+  for (const piece of pieces) {
+    if (piece.isDefault || evalCondAST(piece.condAST, xVal, fvar, env)) {
+      return evalN(piece.exprAst, xVal, env);
+    }
+  }
+  return NaN; // no matching piece
+}
+
+// Render a condition AST to HTML for the math view
+function condToHTML(cond, condRaw) {
+  if (!cond) return condRaw ? `<span class="muted2">${condRaw}</span>` : '';
+  const opMap = { '<=': '≤', '>=': '≥', '<': '&lt;', '>': '&gt;', '=': '=' };
+  const opH = op => `<span class="mop">${opMap[op] || op}</span>`;
+  if (cond.type === 'compound') {
+    const varH = `<i class="mi">${cond.fvar}</i>`;
+    return `${toHTML(cond.lhsAst)}${opH(cond.op1)}${varH}${opH(cond.op2)}${toHTML(cond.rhsAst)}`;
+  }
+  if (cond.type === 'simple') {
+    return `${toHTML(cond.lhsAst)}${opH(cond.op)}${toHTML(cond.rhsAst)}`;
+  }
+  return condRaw || '';
+}
+
+// ────────────────────────────────────────────────────
 //  COMPILER
 // ────────────────────────────────────────────────────
 const RESERVED_VARS = new Set(['x','y','t','pi','e','tau','phi','inf']);
 
 function compile(raw) {
   const trimmed = raw.trim();
+
+  // -2. Piecewise: f(x) = { expr if cond; ...  OR  { expr if cond; ...
+  {
+    const _pw = parsePiecewiseRaw(trimmed);
+    if (_pw) {
+      const { fname, fvar, rawPieces } = _pw;
+      const parsedPieces = [];
+      for (const rp of rawPieces) {
+        const exprProc = preproc(rp.exprRaw);
+        const exprAst  = new Parser(tokenize(exprProc)).parse();
+        const condAST  = rp.isDefault ? null : parseCondAST(rp.condRaw, fvar);
+        parsedPieces.push({
+          exprAst, condAST,
+          exprRaw: rp.exprRaw, condRaw: rp.condRaw,
+          isDefault: rp.isDefault
+        });
+      }
+      const evalFn = (xVal) => evalPiecewise(parsedPieces, xVal, fvar, {});
+      if (fname) {
+        definedFns[fname] = {
+          params: [fvar], bodyAst: null, arity: 1,
+          isPiecewise: true, pieces: parsedPieces, fvar, evalFn
+        };
+        return {
+          fn: evalFn, ast: null, funcDef: true, fname, fvar, arity: 1,
+          isPiecewise: true, pieces: parsedPieces,
+          varDef: false, multiVar: false
+        };
+      } else {
+        // Anonymous piecewise — plot directly
+        return {
+          fn: evalFn, ast: null, funcDef: false, varDef: false,
+          isPiecewise: true, pieces: parsedPieces, fvar
+        };
+      }
+    }
+  }
 
   // -1. Inequality detection: y <= f(x), x >= 3, expr1 <= expr2, etc.
   {
@@ -1783,6 +2227,24 @@ function compile(raw) {
   if (defMatch) {
     const [, fname, paramsStr, bodyRaw] = defMatch;
     const params = paramsStr.split(',').map(p => p.trim());
+    // If this function name is already defined with the same arity, treat as an
+    // implicit equation f(args) = rhs rather than redefining the function.
+    const _existing = definedFns[fname];
+    const _isBuiltin = BUILTIN_FNS.has(fname.toLowerCase());
+    if (_isBuiltin || (_existing && !_existing.isRecurrence && _existing.arity === params.length)) {
+      // Fall through to implicit handling below by skipping this block.
+      // We parse lhs as a function call and rhs as an expression.
+      const _lhsProc = preproc(`${fname}(${paramsStr})`);
+      const _rhsProc = preproc(bodyRaw);
+      try {
+        const _lhsAst = new Parser(tokenize(_lhsProc)).parse();
+        const _rhsAst = new Parser(tokenize(_rhsProc)).parse();
+        const _implicitFn = (xv, yv) =>
+          evalXY(_lhsAst, xv, yv, getVarsEnv()) - evalXY(_rhsAst, xv, yv, getVarsEnv());
+        return { fn:null, ast:_lhsAst, ast2:_rhsAst, funcDef:false, implicit:true, implicitFn:_implicitFn,
+                 implicitLHS:_lhsAst, implicitRHS:_rhsAst };
+      } catch(_e) { /* fall through to normal definition */ }
+    }
     if (params.length > 6) throw new Error('Functions support up to 6 parameters');
     if (params.length === 1) {
       // Single-variable function (existing behaviour, body normalised to use x)
@@ -1835,8 +2297,11 @@ function compile(raw) {
         } else {
           implicitFn = (xv,yv) => evalXY(ast2, xv, yv, getVarsEnv());
         }
+        // Build LHS/RHS AST nodes for the pretty printer
+        const lhsAst2 = hasYPrefix ? { k:'VAR', v:'y' } : null;
+        const rhsAst2 = hasYPrefix ? ast2 : null;
         return { fn:null, ast:ast2, funcDef:false, implicit:true, implicitFn,
-                 implicitLHS:null, implicitRHS:null };
+                 implicitLHS:lhsAst2, implicitRHS:rhsAst2 };
       }
     } catch(_) {}
   }
@@ -2013,47 +2478,171 @@ function resize() {
   render();
 }
 
-const toScr  = (mx,my) => ({ x: W/2+(mx-vx)*sc, y: H/2-(my-vy)*sc });
-const toMath = (cx,cy) => ({ x: vx+(cx-W/2)/sc, y: vy-(cy-H/2)/sc });
+// ══════════════════════════════════════════════════════
+//  AXIS SETTINGS
+// ══════════════════════════════════════════════════════
+const axisSettings = {
+  xScale: 'linear',  // 'linear' | 'log'
+  yScale: 'linear',
+  xMultiply: 1,
+  yMultiply: 1
+};
+
+// Apply axis transforms: math coords → display coords
+function mathToDisplay(mx, my) {
+  const dx = mx * axisSettings.xMultiply;
+  const dy = my * axisSettings.yMultiply;
+  const fx = axisSettings.xScale === 'log' ? (dx > 0 ? Math.log10(dx) : NaN) : dx;
+  const fy = axisSettings.yScale === 'log' ? (dy > 0 ? Math.log10(dy) : NaN) : dy;
+  return { x: fx, y: fy };
+}
+
+// Inverse: display coords → math coords
+function displayToMath(fx, fy) {
+  const dx = axisSettings.xScale === 'log' ? Math.pow(10, fx) : fx;
+  const dy = axisSettings.yScale === 'log' ? Math.pow(10, fy) : fy;
+  return { x: dx / axisSettings.xMultiply, y: dy / axisSettings.yMultiply };
+}
+
+const toScr  = (mx, my) => {
+  const { x: fx, y: fy } = mathToDisplay(mx, my);
+  return { x: W/2 + (fx - vx)*sc, y: H/2 - (fy - vy)*sc };
+};
+const toMath = (cx, cy) => {
+  const fx = vx + (cx - W/2) / sc;
+  const fy = vy - (cy - H/2) / sc;
+  return displayToMath(fx, fy);
+};
 
 function drawGrid() {
-  const raw=80/sc, mag=Math.pow(10,Math.floor(Math.log10(raw)));
-  let step=mag;
-  if (raw/mag>5) step=mag*5; else if (raw/mag>2) step=mag*2;
-  const minor=step/5;
-  const xMin=vx-W/(2*sc), xMax=vx+W/(2*sc);
-  const yMin=vy-H/(2*sc), yMax=vy+H/(2*sc);
+  const xLog = axisSettings.xScale === 'log';
+  const yLog = axisSettings.yScale === 'log';
 
-  ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=0.5;
-  for (let mx=Math.ceil(xMin/minor)*minor; mx<=xMax; mx+=minor) {
-    const sx=toScr(mx,0).x; ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,H); ctx.stroke();
+  // Display-space viewport bounds
+  const fxMin = vx - W/(2*sc), fxMax = vx + W/(2*sc);
+  const fyMin = vy - H/(2*sc), fyMax = vy + H/(2*sc);
+
+  // ── Grid lines ──
+  function drawLinearGridX(fxMn, fxMx) {
+    const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    let step = mag;
+    if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
+    const minor = step/5;
+    ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=0.5;
+    for (let fx=Math.ceil(fxMn/minor)*minor; fx<=fxMx; fx+=minor) {
+      const sx=W/2+(fx-vx)*sc; ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,H); ctx.stroke();
+    }
+    ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.lineWidth=1;
+    for (let fx=Math.ceil(fxMn/step)*step; fx<=fxMx; fx+=step) {
+      const sx=W/2+(fx-vx)*sc; ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,H); ctx.stroke();
+    }
+    return { step, minor };
   }
-  for (let my=Math.ceil(yMin/minor)*minor; my<=yMax; my+=minor) {
-    const sy=toScr(0,my).y; ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(W,sy); ctx.stroke();
+  function drawLinearGridY(fyMn, fyMx) {
+    const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    let step = mag;
+    if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
+    const minor = step/5;
+    ctx.strokeStyle='rgba(255,255,255,0.03)'; ctx.lineWidth=0.5;
+    for (let fy=Math.ceil(fyMn/minor)*minor; fy<=fyMx; fy+=minor) {
+      const sy=H/2-(fy-vy)*sc; ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(W,sy); ctx.stroke();
+    }
+    ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.lineWidth=1;
+    for (let fy=Math.ceil(fyMn/step)*step; fy<=fyMx; fy+=step) {
+      const sy=H/2-(fy-vy)*sc; ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(W,sy); ctx.stroke();
+    }
+    return { step };
   }
-  ctx.strokeStyle='rgba(255,255,255,0.08)'; ctx.lineWidth=1;
-  for (let mx=Math.ceil(xMin/step)*step; mx<=xMax; mx+=step) {
-    const sx=toScr(mx,0).x; ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,H); ctx.stroke();
+  function drawLogGridX(fxMn, fxMx) {
+    // fxMn/fxMx are log10 values; draw vertical lines at each decade and sub-decade
+    const decMin = Math.floor(fxMn), decMax = Math.ceil(fxMx);
+    for (let d = decMin; d <= decMax; d++) {
+      for (let m = 1; m <= 9; m++) {
+        const fx = d + Math.log10(m);
+        if (fx < fxMn || fx > fxMx) continue;
+        const sx = W/2+(fx-vx)*sc;
+        ctx.strokeStyle = m === 1 ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = m === 1 ? 1 : 0.5;
+        ctx.beginPath(); ctx.moveTo(sx,0); ctx.lineTo(sx,H); ctx.stroke();
+      }
+    }
   }
-  for (let my=Math.ceil(yMin/step)*step; my<=yMax; my+=step) {
-    const sy=toScr(0,my).y; ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(W,sy); ctx.stroke();
+  function drawLogGridY(fyMn, fyMx) {
+    const decMin = Math.floor(fyMn), decMax = Math.ceil(fyMx);
+    for (let d = decMin; d <= decMax; d++) {
+      for (let m = 1; m <= 9; m++) {
+        const fy = d + Math.log10(m);
+        if (fy < fyMn || fy > fyMx) continue;
+        const sy = H/2-(fy-vy)*sc;
+        ctx.strokeStyle = m === 1 ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.04)';
+        ctx.lineWidth = m === 1 ? 1 : 0.5;
+        ctx.beginPath(); ctx.moveTo(0,sy); ctx.lineTo(W,sy); ctx.stroke();
+      }
+    }
   }
+
+  // Draw grid lines
+  if (xLog) drawLogGridX(fxMin, fxMax); else drawLinearGridX(fxMin, fxMax);
+  if (yLog) drawLogGridY(fyMin, fyMax); else drawLinearGridY(fyMin, fyMax);
+
+  // ── Axes ──
   ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1.5;
-  const O=toScr(0,0);
-  ctx.beginPath(); ctx.moveTo(0,O.y); ctx.lineTo(W,O.y); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(O.x,0); ctx.lineTo(O.x,H); ctx.stroke();
+  const Ox = W/2 + (0 - vx)*sc; // display x=0
+  const Oy = H/2 - (0 - vy)*sc; // display y=0
+  ctx.beginPath(); ctx.moveTo(0,Oy); ctx.lineTo(W,Oy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(Ox,0); ctx.lineTo(Ox,H); ctx.stroke();
+
+  // ── Labels ──
   ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='10px JetBrains Mono, monospace';
+
+  // X labels
   ctx.textAlign='center';
-  for (let mx=Math.ceil(xMin/step)*step; mx<=xMax; mx+=step) {
-    if (Math.abs(mx)<step*0.01) continue;
-    const sx=toScr(mx,0).x, sy=Math.min(Math.max(O.y+13,14),H-6);
-    ctx.fillText(fmtN(mx),sx,sy);
+  if (xLog) {
+    const decMin = Math.floor(fxMin), decMax = Math.ceil(fxMax);
+    for (let d = decMin; d <= decMax; d++) {
+      const fx = d;
+      if (fx < fxMin || fx > fxMax) continue;
+      const sx = W/2+(fx-vx)*sc;
+      const sy = Math.min(Math.max(Oy+13, 14), H-6);
+      const realVal = Math.pow(10, d) / axisSettings.xMultiply;
+      ctx.fillText(fmtN(realVal), sx, sy);
+    }
+  } else {
+    const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    let step = mag;
+    if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
+    for (let fx=Math.ceil(fxMin/step)*step; fx<=fxMax; fx+=step) {
+      if (Math.abs(fx) < step*0.01) continue;
+      const sx = W/2+(fx-vx)*sc;
+      const sy = Math.min(Math.max(Oy+13, 14), H-6);
+      const realVal = fx / axisSettings.xMultiply;
+      ctx.fillText(fmtN(realVal), sx, sy);
+    }
   }
+
+  // Y labels
   ctx.textAlign='right';
-  for (let my=Math.ceil(yMin/step)*step; my<=yMax; my+=step) {
-    if (Math.abs(my)<step*0.01) continue;
-    const sy=toScr(0,my).y, sx=Math.min(Math.max(O.x-7,32),W-6);
-    ctx.fillText(fmtN(my),sx,sy+4);
+  if (yLog) {
+    const decMin = Math.floor(fyMin), decMax = Math.ceil(fyMax);
+    for (let d = decMin; d <= decMax; d++) {
+      const fy = d;
+      if (fy < fyMin || fy > fyMax) continue;
+      const sy = H/2-(fy-vy)*sc;
+      const sx = Math.min(Math.max(Ox-7, 32), W-6);
+      const realVal = Math.pow(10, d) / axisSettings.yMultiply;
+      ctx.fillText(fmtN(realVal), sx, sy+4);
+    }
+  } else {
+    const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+    let step = mag;
+    if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
+    for (let fy=Math.ceil(fyMin/step)*step; fy<=fyMax; fy+=step) {
+      if (Math.abs(fy) < step*0.01) continue;
+      const sy = H/2-(fy-vy)*sc;
+      const sx = Math.min(Math.max(Ox-7, 32), W-6);
+      const realVal = fy / axisSettings.yMultiply;
+      ctx.fillText(fmtN(realVal), sx, sy+4);
+    }
   }
 }
 
@@ -2063,19 +2652,29 @@ function fmtN(n) {
 }
 
 function drawCurve(fn, color) {
-  const N=W*2, xMin=vx-W/(2*sc), xMax=vx+W/(2*sc);
-  const dx=(xMax-xMin)/N, yRange=H/sc;
+  const N = W*2;
+  // Sample uniformly in display space so log axes get proper exponential x sampling
+  const fxMin = vx - W/(2*sc), fxMax = vx + W/(2*sc);
+  const dfx = (fxMax - fxMin) / N;
   ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.lineJoin='round';
   ctx.shadowColor=color; ctx.shadowBlur=10;
   ctx.beginPath();
-  let pen=false, prevY=null;
+  let pen=false, prevSy=null;
   for (let i=0; i<=N; i++) {
-    const mx=xMin+i*dx;
-    let my; try { my=fn(mx); } catch { pen=false; prevY=null; continue; }
-    if (!isFinite(my)||isNaN(my)) { pen=false; prevY=null; continue; }
-    if (prevY!==null && Math.abs(my-prevY)>yRange*4) { pen=false; }
-    prevY=my;
-    const {x:sx,y:sy}=toScr(mx,my);
+    const fx = fxMin + i*dfx;
+    // Convert display-space fx back to math x
+    const mx = axisSettings.xScale === 'log'
+      ? Math.pow(10, fx) / axisSettings.xMultiply
+      : fx / axisSettings.xMultiply;
+    if (!isFinite(mx) || isNaN(mx)) { pen=false; prevSy=null; continue; }
+    let my;
+    try { my = fn(mx); } catch { pen=false; prevSy=null; continue; }
+    if (!isFinite(my) || isNaN(my)) { pen=false; prevSy=null; continue; }
+    const { x: sx, y: sy } = toScr(mx, my);
+    if (!isFinite(sy) || isNaN(sy)) { pen=false; prevSy=null; continue; }
+    // Discontinuity detection in pixel space
+    if (prevSy !== null && Math.abs(sy - prevSy) > H*4) { pen=false; }
+    prevSy = sy;
     if (!pen) { ctx.moveTo(sx,sy); pen=true; } else ctx.lineTo(sx,sy);
   }
   ctx.stroke(); ctx.shadowBlur=0;
@@ -2112,19 +2711,22 @@ function drawParametric(xFn, yFn, color, tMin, tMax) {
 // ── MARCHING SQUARES for implicit curves ──
 function drawImplicit(implicitFn, color, lineDash) {
   const CELLS = Math.min(Math.floor(W * 1.2), 600);
-  const xMin = vx - W/(2*sc), xMax = vx + W/(2*sc);
-  const yMin = vy - H/(2*sc), yMax = vy + H/(2*sc);
-  const dx = (xMax - xMin) / CELLS;
-  const dy = (yMax - yMin) / CELLS;
-  const NY = Math.ceil((yMax - yMin) / dy) + 1;
+  // Work in display space (fx, fy) — uniform grid regardless of log/linear
+  const fxMin = vx - W/(2*sc), fxMax = vx + W/(2*sc);
+  const fyMin = vy - H/(2*sc), fyMax = vy + H/(2*sc);
+  const dx = (fxMax - fxMin) / CELLS;
+  const dy = (fyMax - fyMin) / CELLS;
+  const NY = Math.ceil((fyMax - fyMin) / dy) + 1;
 
   const vals = new Float64Array((CELLS+1) * (NY+1));
   for (let j = 0; j <= NY; j++) {
-    const yv = yMin + j * dy;
+    const fy = fyMin + j * dy;
     for (let i = 0; i <= CELLS; i++) {
-      const xv = xMin + i * dx;
+      const fx = fxMin + i * dx;
+      // Convert display coords to math coords for evaluation
+      const { x: mx, y: my } = displayToMath(fx, fy);
       let v;
-      try { v = implicitFn(xv, yv); } catch { v = NaN; }
+      try { v = implicitFn(mx, my); } catch { v = NaN; }
       vals[j*(CELLS+1)+i] = isFinite(v) ? v : NaN;
     }
   }
@@ -2136,7 +2738,8 @@ function drawImplicit(implicitFn, color, lineDash) {
     return { x: p0x + t*(p1x-p0x), y: p0y + t*(p1y-p0y) };
   }
 
-  function toScrPt(mx, my) { return { x: W/2+(mx-vx)*sc, y: H/2-(my-vy)*sc }; }
+  // toScrPt operates on display-space coords (fx, fy) directly
+  function toScrPt(fx, fy) { return { x: W/2+(fx-vx)*sc, y: H/2-(fy-vy)*sc }; }
 
   ctx.strokeStyle = color;
   ctx.lineWidth   = 2.2;
@@ -2150,9 +2753,9 @@ function drawImplicit(implicitFn, color, lineDash) {
     // flows continuously across the curve rather than resetting on each tiny segment
     const segs = [];
     for (let j = 0; j < NY; j++) {
-      const y0 = yMin + j * dy, y1 = y0 + dy;
+      const y0 = fyMin + j * dy, y1 = y0 + dy;
       for (let i = 0; i < CELLS; i++) {
-        const x0 = xMin + i * dx, x1 = x0 + dx;
+        const x0 = fxMin + i * dx, x1 = x0 + dx;
         const vbl = vals[j*(CELLS+1)+i];
         const vbr = vals[j*(CELLS+1)+(i+1)];
         const vtr = vals[(j+1)*(CELLS+1)+(i+1)];
@@ -2170,12 +2773,12 @@ function drawImplicit(implicitFn, color, lineDash) {
           case  2: pushSeg(eB,eR); break;
           case  3: pushSeg(eL,eR); break;
           case  4: pushSeg(eT,eR); break;
-          case  5: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){pushSeg(eB,eR);pushSeg(eT,eL);}else{pushSeg(eB,eL);pushSeg(eT,eR);} break; }
+          case  5: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){pushSeg(eB,eR);pushSeg(eT,eL);}else{pushSeg(eB,eL);pushSeg(eT,eR);} break; }
           case  6: pushSeg(eB,eT); break;
           case  7: pushSeg(eT,eL); break;
           case  8: pushSeg(eT,eL); break;
           case  9: pushSeg(eB,eT); break;
-          case 10: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){pushSeg(eB,eL);pushSeg(eT,eR);}else{pushSeg(eB,eR);pushSeg(eT,eL);} break; }
+          case 10: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){pushSeg(eB,eL);pushSeg(eT,eR);}else{pushSeg(eB,eR);pushSeg(eT,eL);} break; }
           case 11: pushSeg(eT,eR); break;
           case 12: pushSeg(eL,eR); break;
           case 13: pushSeg(eB,eR); break;
@@ -2218,9 +2821,9 @@ function drawImplicit(implicitFn, color, lineDash) {
     // Solid line: single path for performance
     ctx.beginPath();
     for (let j = 0; j < NY; j++) {
-      const y0 = yMin + j * dy, y1 = y0 + dy;
+      const y0 = fyMin + j * dy, y1 = y0 + dy;
       for (let i = 0; i < CELLS; i++) {
-        const x0 = xMin + i * dx, x1 = x0 + dx;
+        const x0 = fxMin + i * dx, x1 = x0 + dx;
         const vbl = vals[j*(CELLS+1)+i];
         const vbr = vals[j*(CELLS+1)+(i+1)];
         const vtr = vals[(j+1)*(CELLS+1)+(i+1)];
@@ -2241,12 +2844,12 @@ function drawImplicit(implicitFn, color, lineDash) {
           case  2: seg(eB,eR); break;
           case  3: seg(eL,eR); break;
           case  4: seg(eT,eR); break;
-          case  5: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eR);seg(eT,eL);}else{seg(eB,eL);seg(eT,eR);} break; }
+          case  5: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){seg(eB,eR);seg(eT,eL);}else{seg(eB,eL);seg(eT,eR);} break; }
           case  6: seg(eB,eT); break;
           case  7: seg(eT,eL); break;
           case  8: seg(eT,eL); break;
           case  9: seg(eB,eT); break;
-          case 10: { const vc=implicitFn((x0+x1)/2,(y0+y1)/2); if(vc<0){seg(eB,eL);seg(eT,eR);}else{seg(eB,eR);seg(eT,eL);} break; }
+          case 10: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){seg(eB,eL);seg(eT,eR);}else{seg(eB,eR);seg(eT,eL);} break; }
           case 11: seg(eT,eR); break;
           case 12: seg(eL,eR); break;
           case 13: seg(eB,eR); break;
@@ -2263,52 +2866,40 @@ function drawImplicit(implicitFn, color, lineDash) {
 // ── INEQUALITY SHADING ──
 function drawInequality(eq) {
   const color = eq.color;
-  const xMin = vx - W / (2 * sc), xMax = vx + W / (2 * sc);
-  const yMin = vy - H / (2 * sc), yMax = vy + H / (2 * sc);
+  // Work in display space
+  const fxMin = vx - W/(2*sc), fxMax = vx + W/(2*sc);
+  const fyMin = vy - H/(2*sc), fyMax = vy + H/(2*sc);
 
-  // Parse a hex/rgb color into rgba components for manual pixel ops
-  // We'll use the simpler canvas fill approach with transparency
   ctx.save();
-
-  // ── SHADE THE REGION ──
-  // Strategy: scanline per pixel row, test the ineqFn sign
-  // For y <= f(x) and y >= f(x): shade entire columns above/below boundary
-  // For implicit: sample a grid and fill rectangles
 
   const alpha = 0.18;
 
   if (eq.lhsIsY || eq.rhsIsY) {
-    // y OP f(x): shade above or below a curve
-    // isGt=true and lhsIsY → y > f(x) → shade above
-    // isGt=false and lhsIsY → y < f(x) → shade below
-    // isGt=true and rhsIsY → f(x) > y → shade below
-    // isGt=false and rhsIsY → f(x) < y → shade above
     const shadeAbove = (eq.lhsIsY && eq.isGt) || (eq.rhsIsY && !eq.isGt);
     const N = W;
     ctx.fillStyle = hexToRgba(color, alpha);
-    ctx.beginPath();
 
-    // Build a polygon: boundary curve + screen edge
     const pts = [];
     for (let px = 0; px <= N; px++) {
-      const mx = xMin + (px / N) * (xMax - xMin);
+      const fx = fxMin + (px / N) * (fxMax - fxMin);
+      const mx = axisSettings.xScale === 'log' ? Math.pow(10, fx) / axisSettings.xMultiply : fx / axisSettings.xMultiply;
+      if (!isFinite(mx)) continue;
       let my;
       try { my = eq.boundaryFn(mx); } catch { my = NaN; }
       if (!isFinite(my)) continue;
       const { x: sx, y: sy } = toScr(mx, my);
+      if (!isFinite(sx) || !isFinite(sy)) continue;
       pts.push({ sx, sy });
     }
 
     if (pts.length > 1) {
       ctx.beginPath();
       if (shadeAbove) {
-        // Fill from curve up to top of canvas
         ctx.moveTo(pts[0].sx, 0);
         ctx.lineTo(pts[0].sx, pts[0].sy);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
         ctx.lineTo(pts[pts.length - 1].sx, 0);
       } else {
-        // Fill from curve down to bottom of canvas
         ctx.moveTo(pts[0].sx, H);
         ctx.lineTo(pts[0].sx, pts[0].sy);
         for (let i = 1; i < pts.length; i++) ctx.lineTo(pts[i].sx, pts[i].sy);
@@ -2318,40 +2909,30 @@ function drawInequality(eq) {
       ctx.fill();
     }
 
-    // ── BOUNDARY LINE ──
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.2;
-    ctx.lineJoin = 'round';
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
-    if (eq.strict) ctx.setLineDash([6, 5]);
-    else ctx.setLineDash([]);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+    ctx.shadowColor = color; ctx.shadowBlur = 10;
+    if (eq.strict) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
 
     ctx.beginPath();
-    let pen = false;
-    let prevY = null;
-    const yRange = H / sc;
+    let pen = false, prevSy = null;
     for (let px = 0; px <= N; px++) {
-      const mx = xMin + (px / N) * (xMax - xMin);
+      const fx = fxMin + (px / N) * (fxMax - fxMin);
+      const mx = axisSettings.xScale === 'log' ? Math.pow(10, fx) / axisSettings.xMultiply : fx / axisSettings.xMultiply;
+      if (!isFinite(mx)) { pen = false; prevSy = null; continue; }
       let my;
-      try { my = eq.boundaryFn(mx); } catch { pen = false; prevY = null; continue; }
-      if (!isFinite(my) || isNaN(my)) { pen = false; prevY = null; continue; }
-      if (prevY !== null && Math.abs(my - prevY) > yRange * 4) { pen = false; }
-      prevY = my;
+      try { my = eq.boundaryFn(mx); } catch { pen = false; prevSy = null; continue; }
+      if (!isFinite(my) || isNaN(my)) { pen = false; prevSy = null; continue; }
       const { x: sx, y: sy } = toScr(mx, my);
+      if (!isFinite(sy)) { pen = false; prevSy = null; continue; }
+      if (prevSy !== null && Math.abs(sy - prevSy) > H*4) { pen = false; }
+      prevSy = sy;
       if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
     }
     ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
+    ctx.setLineDash([]); ctx.shadowBlur = 0;
 
   } else if (eq.isVertical) {
-    // x OP constant: shade left or right of a vertical line
-    // Determine the boundary x value
     const isXonLeft = /^x$/i.test(eq.lhsRaw.trim());
-    // x <= c → shade left; x >= c → shade right
-    // isGt=false and lhsIsX → x < c → shade left
-    // isGt=true and lhsIsX → x > c → shade right
     let boundX;
     try {
       const ast = isXonLeft ? eq.rhsAst : eq.lhsAst;
@@ -2365,25 +2946,21 @@ function drawInequality(eq) {
     ctx.fillStyle = hexToRgba(color, alpha);
     ctx.fillRect(shadeLeft ? 0 : bsx, 0, shadeLeft ? bsx : W - bsx, H);
 
-    // Boundary line (vertical)
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.2;
-    ctx.shadowColor = color;
-    ctx.shadowBlur = 10;
-    if (eq.strict) ctx.setLineDash([6, 5]);
-    else ctx.setLineDash([]);
+    ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+    ctx.shadowColor = color; ctx.shadowBlur = 10;
+    if (eq.strict) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
     ctx.beginPath();
     ctx.moveTo(bsx, 0); ctx.lineTo(bsx, H);
     ctx.stroke();
-    ctx.setLineDash([]);
-    ctx.shadowBlur = 0;
+    ctx.setLineDash([]); ctx.shadowBlur = 0;
 
   } else if (!eq.hasY) {
-    // f(x) OP g(x): shade columns where condition holds
     const N = W;
     ctx.fillStyle = hexToRgba(color, alpha);
     for (let px = 0; px <= N; px++) {
-      const mx = xMin + (px / N) * (xMax - xMin);
+      const fx = fxMin + (px / N) * (fxMax - fxMin);
+      const mx = axisSettings.xScale === 'log' ? Math.pow(10, fx) / axisSettings.xMultiply : fx / axisSettings.xMultiply;
+      if (!isFinite(mx)) continue;
       let lv, rv;
       try {
         lv = evalN(eq.lhsAst, mx, getVarsEnv());
@@ -2397,43 +2974,38 @@ function drawInequality(eq) {
       }
     }
 
-    // Boundary: draw y = lhs - rhs = 0 as a vertical line or curve
-    // Draw lhs and rhs as curves; their intersection is the boundary
-    // We find where lhs(x) = rhs(x) and draw a vertical line there,
-    // OR if one side is a constant (like 0), draw the curve of the other side at y=0 projected as a vertical.
-    // Simplest robust approach: scan for sign changes and draw a vertical dashed line at each crossing.
     ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
     ctx.shadowColor = color; ctx.shadowBlur = 10;
     if (eq.strict) ctx.setLineDash([6, 5]); else ctx.setLineDash([]);
 
-    // Sample the difference lhs(x) - rhs(x) and draw vertical lines at zero crossings
     const NBND = W * 2;
-    let prevDiff = null, prevMx = null;
+    let prevDiff = null, prevFx = null;
     for (let px = 0; px <= NBND; px++) {
-      const mx = xMin + (px / NBND) * (xMax - xMin);
+      const fx = fxMin + (px / NBND) * (fxMax - fxMin);
+      const mx = axisSettings.xScale === 'log' ? Math.pow(10, fx) / axisSettings.xMultiply : fx / axisSettings.xMultiply;
+      if (!isFinite(mx)) { prevDiff = null; continue; }
       let lv, rv;
       try { lv = evalN(eq.lhsAst, mx, getVarsEnv()); rv = evalN(eq.rhsAst, mx, getVarsEnv()); } catch { prevDiff = null; continue; }
       if (!isFinite(lv) || !isFinite(rv)) { prevDiff = null; continue; }
       const diff = lv - rv;
       if (prevDiff !== null && ((prevDiff < 0 && diff >= 0) || (prevDiff >= 0 && diff < 0))) {
-        // Linear interpolation to find crossing x
         const t = prevDiff / (prevDiff - diff);
-        const crossX = prevMx + t * (mx - prevMx);
-        const { x: bsx } = toScr(crossX, 0);
+        const crossFx = prevFx + t * (fx - prevFx);
+        const crossMx = axisSettings.xScale === 'log' ? Math.pow(10, crossFx) / axisSettings.xMultiply : crossFx / axisSettings.xMultiply;
+        const { x: bsx } = toScr(crossMx, 0);
         ctx.beginPath(); ctx.moveTo(bsx, 0); ctx.lineTo(bsx, H); ctx.stroke();
       }
-      prevDiff = diff; prevMx = mx;
+      prevDiff = diff; prevFx = fx;
     }
 
     ctx.setLineDash([]); ctx.shadowBlur = 0;
 
   } else {
-    // Implicit inequality: f(x,y) OP g(x,y) — cell-center grid sampling
-    // Use an offscreen canvas so adjacent cells don't stack alpha and blow out brightness
+    // Implicit inequality — sample in display space, convert to math for ineqFn
     const CELLS = Math.min(Math.floor(W * 1.3), 520);
-    const cellW = (xMax - xMin) / CELLS;
-    const NY = Math.max(1, Math.round((yMax - yMin) / cellW));
-    const cellH = (yMax - yMin) / NY;
+    const cellW = (fxMax - fxMin) / CELLS;
+    const NY = Math.max(1, Math.round((fyMax - fyMin) / cellW));
+    const cellH = (fyMax - fyMin) / NY;
     const swPx = Math.ceil(cellW * sc) + 1, shPx = Math.ceil(cellH * sc) + 1;
 
     const offscreen = document.createElement('canvas');
@@ -2444,26 +3016,24 @@ function drawInequality(eq) {
     const cb = parseInt(color.slice(5, 7), 16);
     octx.fillStyle = `rgb(${cr},${cg},${cb})`;
     for (let j = 0; j < NY; j++) {
-      const myCen = yMin + (j + 0.5) * cellH;
-      const syTop = Math.floor(H / 2 - (yMin + (j + 1) * cellH - vy) * sc);
+      const fyCen = fyMin + (j + 0.5) * cellH;
+      const syTop = Math.floor(H / 2 - (fyMin + (j + 1) * cellH - vy) * sc);
       for (let i = 0; i < CELLS; i++) {
-        const mxCen = xMin + (i + 0.5) * cellW;
+        const fxCen = fxMin + (i + 0.5) * cellW;
+        const { x: mxCen, y: myCen } = displayToMath(fxCen, fyCen);
         let val;
         try { val = eq.ineqFn(mxCen, myCen); } catch { continue; }
         if (!isFinite(val)) continue;
         if (val >= 0) {
-          const sxLeft = Math.floor(W / 2 + (xMin + i * cellW - vx) * sc);
+          const sxLeft = Math.floor(W / 2 + (fxMin + i * cellW - vx) * sc);
           octx.fillRect(sxLeft, syTop, swPx, shPx);
         }
       }
     }
-    // Composite the fully-opaque offscreen at the desired alpha — no stacking
     ctx.globalAlpha = alpha;
     ctx.drawImage(offscreen, 0, 0);
     ctx.globalAlpha = 1;
 
-    // Boundary via marching squares with dashed line for strict inequalities
-    // Use a tighter dash pattern since marching-squares segments are short
     drawImplicit((xv, yv) => eq.ineqFn(xv, yv), color, eq.strict ? [4, 3] : null);
   }
 
@@ -2708,6 +3278,21 @@ function removeRecurrence(id) {
 
 // Parse table columns: if xCol is 'n' and yCol matches a known recurrence name like 'F(n)',
 // auto-populate y from recurrence
+function evalTableCell(raw) {
+  const s = (raw || '').trim();
+  if (!s) return NaN;
+  // Fast path: plain number
+  const n = parseFloat(s);
+  if (!isNaN(n) && String(n).length === s.length) return n;
+  // Evaluate as a constant expression (no x/y/t)
+  try {
+    const processed = preproc(s);
+    const ast = new Parser(tokenize(processed)).parse();
+    const v = evalN(ast, 0, getVarsEnv());
+    return isFinite(v) ? v : NaN;
+  } catch { return NaN; }
+}
+
 function getTablePlotData(tbl) {
   const pts = [];
   const recurFnMatch = tbl.yCol.trim().match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)$/i);
@@ -2720,8 +3305,8 @@ function getTablePlotData(tbl) {
       xv = idx + 1; // n = 1-based index
       try { yv = evalRecurrence(fname, xv); } catch { yv = NaN; }
     } else {
-      xv = parseFloat(row.x);
-      yv = parseFloat(row.y);
+      xv = evalTableCell(row.x);
+      yv = evalTableCell(row.y);
     }
     if (isFinite(xv) && isFinite(yv)) pts.push({ x: xv, y: yv });
   });
@@ -2768,12 +3353,11 @@ function drawRecurrencePoints(fname, color) {
   const grp = recurrenceGroups[fname];
   if (!grp || !grp.rhsRaw) return;
 
-  // Determine reasonable range
-  const xMin = Math.floor(vx - W / (2 * sc));
-  const xMax = Math.ceil(vx + W / (2 * sc));
-  // Clamp to avoid huge loops
-  const nMin = Math.max(1, xMin);
-  const nMax = Math.min(xMax, nMin + 200);
+  // Determine reasonable range from the math-space viewport
+  const { x: mxMin } = displayToMath(vx - W/(2*sc), 0);
+  const { x: mxMax } = displayToMath(vx + W/(2*sc), 0);
+  const nMin = Math.max(1, Math.floor(isFinite(mxMin) ? mxMin : 1));
+  const nMax = Math.min(Math.ceil(isFinite(mxMax) ? mxMax : 200), nMin + 200);
   if (nMin > nMax) return;
 
   const pts = [];
@@ -2819,6 +3403,7 @@ function addEq(expr='') {
   const eq    = { id, raw:expr, color, fn:null, ast:null, error:null,
                   funcDef:false, varDef:false, fname:null, vname:null,
                   multiVar:false, fparams:null, arity:0,
+                  isPiecewise:false, pieces:null, fvar:null,
                   implicit:false, implicitFn:null, implicitLHS:null, implicitRHS:null,
                   parametric:false, xFn:null, yFn:null,
                   tMin:0, tMax: 2 * Math.PI,
@@ -2826,7 +3411,8 @@ function addEq(expr='') {
                   inequality:false, ineqOp:null, ineqFn:null, boundaryFn:null,
                   lhsAst:null, rhsAst:null, lhsRaw:null, rhsRaw:null,
                   hasY:false, lhsIsY:false, rhsIsY:false, isVertical:false,
-                  strict:false, isGt:false
+                  strict:false, isGt:false,
+                  hidden:false
                 };
   equations.push(eq);
   items.push({ type: 'eq', eqId: id });
@@ -2967,6 +3553,7 @@ function compileEq(eq) {
   eq.isRecurrenceDef=false; eq.isRecurInit=false; eq.isRecurRule=false; eq.recurN=null;
   if (eq.funcDef && eq.fname) { delete definedFns[eq.fname]; eq.funcDef=false; eq.fname=null; }
   eq.multiVar=false; eq.fparams=null; eq.arity=0;
+  eq.isPiecewise=false; eq.pieces=null; eq.fvar=null;
   eq.implicit=false; eq.implicitFn=null; eq.implicitLHS=null; eq.implicitRHS=null;
   eq.parametric=false; eq.xFn=null; eq.yFn=null;
   eq.inequality=false; eq.ineqOp=null; eq.ineqFn=null; eq.boundaryFn=null;
@@ -2992,6 +3579,9 @@ function compileEq(eq) {
     eq.varDef  = res.varDef  || false;
     eq.vname   = res.vname   || null;
     eq.isNumeric = res.isNumeric || false;
+    eq.isPiecewise = res.isPiecewise || false;
+    eq.pieces      = res.pieces      || null;
+    eq.fvar        = res.fvar        || 'x';
     eq.implicit    = res.implicit    || false;
     eq.implicitFn  = res.implicitFn  || null;
     eq.implicitLHS = res.implicitLHS || null;
@@ -3066,19 +3656,21 @@ function compileEq(eq) {
   updateRow(eq);
 }
 
-function updateRow(eq) {
-  const row = document.getElementById('er-'+eq.id);
+function updateRow(eq, rowEl) {
+  const row = rowEl || document.getElementById('er-'+eq.id);
   if (!row) return;
 
   row.classList.toggle('has-error',    !!eq.error);
-  row.classList.toggle('is-funcdef',   eq.funcDef);
+  row.classList.toggle('is-funcdef',   eq.funcDef && !eq.isPiecewise);
   row.classList.toggle('is-vardef',    eq.varDef);
   row.classList.toggle('is-parametric', eq.parametric);
   row.classList.toggle('is-implicit', eq.implicit);
   row.classList.toggle('is-inequality', eq.inequality && !!eq.raw.trim());
-  row.classList.toggle('is-recurrence', eq.isRecurrenceDef)
+  row.classList.toggle('is-recurrence', eq.isRecurrenceDef);
+  row.classList.toggle('is-piecewise', !!eq.isPiecewise);
+  row.classList.toggle('is-invisible', !!eq.hidden);
 
-  const _isNoColor = eq.varDef || eq.isNumeric || (eq.funcDef && eq.multiVar) || eq.isRecurInit;
+  const _isNoColor = (eq.varDef || eq.isNumeric || (eq.funcDef && eq.multiVar) || eq.isRecurInit) && !eq.isPiecewise;
   if (!_isNoColor) row.style.setProperty('--eq-color', eq.color);
   else row.style.removeProperty('--eq-color');
 
@@ -3086,6 +3678,7 @@ function updateRow(eq) {
   if (swEl) {
     if (_isNoColor) {
       swEl.classList.add('var-swatch');
+      swEl.classList.remove('invisible-swatch');
       swEl.style.background = '';
       swEl.title = (eq.funcDef && eq.multiVar) ? 'Multi-var functions are not plotted directly'
                  : eq.isNumeric ? 'Constant expression — no graph'
@@ -3093,18 +3686,45 @@ function updateRow(eq) {
       swEl.onclick = null;
     } else {
       swEl.classList.remove('var-swatch');
-      swEl.style.background = eq.color;
-      swEl.title = 'Click to change color';
+      swEl.style.background = eq.hidden ? '' : eq.color;
+      swEl.title = eq.hidden ? 'Hidden — click to change' : 'Click to change color';
       swEl.onclick = e => openColorPicker(eq, e);
+      if (eq.hidden) {
+        swEl.classList.add('invisible-swatch');
+      } else {
+        swEl.classList.remove('invisible-swatch');
+      }
     }
   }
 
   // Math render
   const rDiv = row.querySelector('.eq-rendered');
   rDiv.innerHTML = '';
-  if (eq.ast && !eq.error) {
+  if ((eq.ast || eq.isPiecewise) && !eq.error) {
     const w = document.createElement('div'); w.className='math-view';
-    if (eq.inequality) {
+    if (eq.isPiecewise && eq.pieces) {
+      // Render piecewise function
+      let pw = '';
+      if (eq.funcDef && eq.fname) {
+        pw += `${renderName(eq.fname)}<span class="mparen">(</span><i class="mi">${eq.fvar||'x'}</i><span class="mparen">)</span><span class="mop">=</span>`;
+      } else {
+        pw += `<i class="mi">y</i><span class="mop">=</span>`;
+      }
+      pw += `<span class="mpiecewise">`;
+      for (const piece of eq.pieces) {
+        pw += `<span class="mpiecewise-case">`;
+        pw += `<span class="mpiecewise-expr">${toHTML(piece.exprAst)}</span>`;
+        if (!piece.isDefault) {
+          pw += `<span class="mpiecewise-kw">if</span>`;
+          pw += `<span class="mpiecewise-cond">${condToHTML(piece.condAST, piece.condRaw)}</span>`;
+        } else {
+          pw += `<span class="mpiecewise-kw">otherwise</span>`;
+        }
+        pw += `</span>`;
+      }
+      pw += `</span>`;
+      w.innerHTML = pw;
+    } else if (eq.inequality) {
       const opSymbols = { '<=': '≤', '>=': '≥', '<': '<', '>': '>' };
       const sym = opSymbols[eq.ineqOp] || eq.ineqOp;
       w.innerHTML = `${toHTML(eq.lhsAst)}<span class="mop">${sym}</span>${toHTML(eq.rhsAst)}`;
@@ -3156,9 +3776,10 @@ function updateRow(eq) {
 
   // Badge
   let badge = row.querySelector('.eq-badge');
-  if (eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.isRecurrenceDef || eq.inequality) {
+  if (eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.isRecurrenceDef || eq.inequality) {
     if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
-    if (eq.funcDef)             { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
+    if (eq.isPiecewise)         { badge.className='eq-badge badge-pw'; badge.textContent = eq.fname ? `pw` : 'pw'; }
+    else if (eq.funcDef)        { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
     else if (eq.varDef)         { badge.className='eq-badge badge-var';        badge.textContent='var'; }
     else if (eq.parametric)     { badge.className='eq-badge badge-parametric'; badge.textContent='param'; }
     else if (eq.implicit)       { badge.className='eq-badge badge-implicit';   badge.textContent='impl'; }
@@ -3413,20 +4034,23 @@ function drawParametricEq(eq) {
   ctx.shadowColor = color; ctx.shadowBlur = 10;
   ctx.beginPath();
   let pen = false;
-  let prevX = null, prevY = null;
-  const screenRange = Math.max(W, H) / sc * 4;
+  let prevSx = null, prevSy = null;
   for (let i = 0; i <= N; i++) {
     const t = tMin + i * dt;
     let px, py;
-    try { px = eq.xFn(t); py = eq.yFn(t); } catch { pen = false; prevX = null; prevY = null; continue; }
+    try { px = eq.xFn(t); py = eq.yFn(t); } catch { pen = false; prevSx = null; prevSy = null; continue; }
     if (!isFinite(px) || !isFinite(py) || isNaN(px) || isNaN(py)) {
-      pen = false; prevX = null; prevY = null; continue;
+      pen = false; prevSx = null; prevSy = null; continue;
     }
-    if (prevX !== null && (Math.abs(px - prevX) > screenRange || Math.abs(py - prevY) > screenRange)) {
+    const { x: sx, y: sy } = toScr(px, py);
+    if (!isFinite(sx) || !isFinite(sy) || isNaN(sx) || isNaN(sy)) {
+      pen = false; prevSx = null; prevSy = null; continue;
+    }
+    // Discontinuity detection in pixel space
+    if (prevSx !== null && (Math.abs(sx - prevSx) > W*4 || Math.abs(sy - prevSy) > H*4)) {
       pen = false;
     }
-    prevX = px; prevY = py;
-    const { x: sx, y: sy } = toScr(px, py);
+    prevSx = sx; prevSy = sy;
     if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
   }
   ctx.stroke(); ctx.shadowBlur = 0;
@@ -3438,6 +4062,7 @@ function render() {
   ctx.fillStyle='#09090f'; ctx.fillRect(0,0,W,H);
   drawGrid();
   equations.forEach(eq => {
+    if (eq.hidden) return;
     if (eq.inequality) { drawInequality(eq); return; }
     if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
     if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
@@ -3490,6 +4115,21 @@ function renderRecurrenceRow(rec, container) {
   handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
 
   const icon = document.createElement('div'); icon.className = 'recur-icon';
+  icon.style.background = rec.color;
+  icon.style.borderColor = rec.color;
+  icon.style.cursor = 'pointer';
+  icon.title = 'Click to change color';
+  icon.onclick = e => {
+    e.stopPropagation();
+    openColorPickerGeneric(rec, e, (c) => {
+      rec.color = c;
+      icon.style.background = c;
+      icon.style.borderColor = c;
+      const grp = recurrenceGroups[rec.fname];
+      if (grp) grp.color = c;
+      render();
+    });
+  };
 
   const inp = document.createElement('input');
   inp.type = 'text'; inp.className = 'recur-input'; inp.id = 'ri-' + rec.id;
@@ -3795,6 +4435,9 @@ function openColorPickerGeneric(obj, event, cb) {
     grid.appendChild(s);
   });
   document.getElementById('cpInput').value = obj.color;
+  // Hide visibility button for generic (non-equation) color pickers
+  document.getElementById('cpVisibilityBtn').style.display = 'none';
+  document.querySelector('.cp-divider:last-of-type').style.display = 'none';
   popup.style.display='flex';
   popup.classList.add('open');
   const popH = popup.offsetHeight;
@@ -3923,7 +4566,7 @@ function rebuildUI() {
 
     attachDrag(row, 'eq:' + eq.id, container);
     container.appendChild(row);
-    updateRow(eq);
+    updateRow(eq, row);
   }
 
   // ── render a note row ──
@@ -4119,6 +4762,23 @@ function openColorPicker(eq, event) {
     grid.appendChild(s);
   });
   document.getElementById('cpInput').value = eq.color.length===7 ? eq.color : eq.color;
+
+  // Update visibility button state
+  const visBtn = document.getElementById('cpVisibilityBtn');
+  const visIcon = document.getElementById('cpVisibilityIcon');
+  const visLabel = document.getElementById('cpVisibilityLabel');
+  visBtn.style.display = '';
+  document.querySelector('.cp-divider:last-of-type').style.display = '';
+  if (eq.hidden) {
+    visBtn.classList.add('is-hidden');
+    visIcon.textContent = '◉';
+    visLabel.textContent = 'Show';
+  } else {
+    visBtn.classList.remove('is-hidden');
+    visIcon.textContent = '◎';
+    visLabel.textContent = 'Hide';
+  }
+
   popup.style.display='flex';
   popup.classList.add('open');
   const popH = popup.offsetHeight;
@@ -4132,6 +4792,43 @@ function closeColorPicker() {
   popup.classList.remove('open');
   popup.style.display='none';
   colorPickerEq = null;
+}
+
+function toggleEqVisibility() {
+  if (!colorPickerEq || colorPickerEq.id === '__generic__') return;
+  const eq = colorPickerEq;
+  eq.hidden = !eq.hidden;
+
+  // Update the button in real time
+  const visBtn = document.getElementById('cpVisibilityBtn');
+  const visIcon = document.getElementById('cpVisibilityIcon');
+  const visLabel = document.getElementById('cpVisibilityLabel');
+  if (eq.hidden) {
+    visBtn.classList.add('is-hidden');
+    visIcon.textContent = '◉';
+    visLabel.textContent = 'Show';
+  } else {
+    visBtn.classList.remove('is-hidden');
+    visIcon.textContent = '◎';
+    visLabel.textContent = 'Hide';
+  }
+
+  // Update the row visual
+  const row = document.getElementById('er-' + eq.id);
+  if (row) {
+    row.classList.toggle('is-invisible', eq.hidden);
+    const swatch = row.querySelector('.eq-swatch');
+    if (swatch) {
+      if (eq.hidden) {
+        swatch.classList.add('invisible-swatch');
+        swatch.title = 'Hidden — click to change';
+      } else {
+        swatch.classList.remove('invisible-swatch');
+        swatch.title = 'Click to change color';
+      }
+    }
+  }
+  render();
 }
 
 // ══════════════════════════════════════════════════════
@@ -4206,14 +4903,9 @@ document.getElementById('cpInput').addEventListener('input', e => {
     return;
   }
   const eq = colorPickerEq;
-  eq.color = e.target.value;
-  const swatch = document.querySelector(`#er-${eq.id} .eq-swatch`);
-  if (swatch && !eq.varDef) swatch.style.background = e.target.value;
-  const row = document.getElementById('er-' + eq.id);
-  if (row) row.style.setProperty('--eq-color', e.target.value);
   document.querySelectorAll('.cp-swatch-item').forEach(s => s.classList.remove('active'));
   clearTimeout(cpDebounceTimer);
-  cpDebounceTimer = setTimeout(() => render(), 80);
+  cpDebounceTimer = setTimeout(() => cycleColor(eq, e.target.value), 80);
 });
 
 // ── eqList drop zone: drop onto empty board area to eject from folder ──
@@ -4231,6 +4923,121 @@ document.getElementById('eqList').addEventListener('drop', e => {
   // Move item to end of top-level items
   const extracted = extractItem(dragSrc.key);
   if (extracted) { items.push(extracted); rebuildUI(); render(); }
+});
+
+// ══════════════════════════════════════════════════════
+//  SIDEBAR RESIZE
+// ══════════════════════════════════════════════════════
+{
+  const _sidebarEl = document.querySelector('.sidebar');
+  const _rHandle   = document.getElementById('sidebarResizeHandle');
+  let _resizing = false, _resizeStartX = 0, _resizeStartW = 0;
+
+  _rHandle.addEventListener('mousedown', e => {
+    _resizing    = true;
+    _resizeStartX = e.clientX;
+    _resizeStartW = _sidebarEl.offsetWidth;
+    _rHandle.classList.add('active');
+    document.body.style.cursor     = 'col-resize';
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!_resizing) return;
+    const newW = Math.max(200, Math.min(660, _resizeStartW + e.clientX - _resizeStartX));
+    _sidebarEl.style.width = newW + 'px';
+    resize();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!_resizing) return;
+    _resizing = false;
+    _rHandle.classList.remove('active');
+    document.body.style.cursor     = '';
+    document.body.style.userSelect = '';
+  });
+
+  // Touch support
+  _rHandle.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    _resizing    = true;
+    _resizeStartX = e.touches[0].clientX;
+    _resizeStartW = _sidebarEl.offsetWidth;
+    _rHandle.classList.add('active');
+    e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchmove', e => {
+    if (!_resizing || e.touches.length !== 1) return;
+    const newW = Math.max(200, Math.min(660, _resizeStartW + e.touches[0].clientX - _resizeStartX));
+    _sidebarEl.style.width = newW + 'px';
+    resize();
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => {
+    if (!_resizing) return;
+    _resizing = false;
+    _rHandle.classList.remove('active');
+  });
+}
+
+// ══════════════════════════════════════════════════════
+//  SETTINGS PANEL
+// ══════════════════════════════════════════════════════
+function toggleSettings(e) {
+  e.stopPropagation();
+  const panel = document.getElementById('settingsPanel');
+  const overlay = document.getElementById('settingsOverlay');
+  const btn = document.getElementById('settingsBtn');
+  const isOpen = panel.classList.contains('open');
+  if (isOpen) {
+    panel.classList.remove('open');
+    overlay.classList.remove('open');
+    btn.classList.remove('active');
+  } else {
+    panel.classList.add('open');
+    overlay.classList.add('open');
+    btn.classList.add('active');
+  }
+}
+
+function closeSettings() {
+  document.getElementById('settingsPanel').classList.remove('open');
+  document.getElementById('settingsOverlay').classList.remove('open');
+  document.getElementById('settingsBtn').classList.remove('active');
+}
+
+function setAxisScale(axis, scale, btn) {
+  axisSettings[axis + 'Scale'] = scale;
+  // Update segment button active states
+  const seg = document.getElementById(axis + 'ScaleSeg');
+  seg.querySelectorAll('.settings-seg-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  // Reset view center when switching to log (avoid showing negative display coords)
+  if (scale === 'log') {
+    if (axis === 'x') vx = 0;
+    if (axis === 'y') vy = 0;
+  }
+  render();
+}
+
+function resetAxisMultiply(axis) {
+  axisSettings[axis + 'Multiply'] = 1;
+  document.getElementById(axis + 'MultiplyInp').value = '1';
+  render();
+}
+
+// Wire up multiply inputs
+document.getElementById('xMultiplyInp').addEventListener('change', function() {
+  const v = parseFloat(this.value);
+  if (isFinite(v) && v > 0) { axisSettings.xMultiply = v; render(); }
+  else this.value = axisSettings.xMultiply;
+});
+document.getElementById('yMultiplyInp').addEventListener('change', function() {
+  const v = parseFloat(this.value);
+  if (isFinite(v) && v > 0) { axisSettings.yMultiply = v; render(); }
+  else this.value = axisSettings.yMultiply;
 });
 
 // ══════════════════════════════════════════════════════
