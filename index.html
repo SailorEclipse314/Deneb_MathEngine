@@ -198,7 +198,7 @@ header {
   position: relative;
   flex-shrink: 0;
 }
-.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality):not(.is-piecewise) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality):not(.is-piecewise):not(.is-polar):not(.is-cmplx):not(.is-point):not(.is-point-draggable) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
 .eq-row.has-error { border-color: var(--accent2); }
 .eq-row.is-funcdef { border-color: rgba(93,255,160,0.4); }
 .eq-row.is-vardef  { border-color: rgba(91,200,245,0.35); }
@@ -372,13 +372,80 @@ input::-webkit-inner-spin-button {
   margin: 0;
 }
 
+/* ── VARIABLE ANIMATION ── */
+.anim-play-btn {
+  width: 22px; height: 22px; border-radius: 5px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--eq-color, var(--accent));
+  font-size: 10px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .12s; flex-shrink: 0;
+  padding: 0;
+}
+.anim-play-btn:hover { border-color: var(--eq-color, var(--accent)); background: rgba(124,111,247,0.1); }
+.anim-play-btn.playing {
+  border-color: var(--eq-color, var(--accent));
+  background: rgba(124,111,247,0.12);
+}
+.anim-opts-btn {
+  width: 22px; height: 22px; border-radius: 5px;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--muted2);
+  font-size: 9px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: all .12s; flex-shrink: 0;
+  padding: 0; letter-spacing: -1px;
+}
+.anim-opts-btn:hover { border-color: var(--eq-color, var(--accent)); color: var(--eq-color, var(--accent)); }
+.anim-opts-btn.active {
+  border-color: var(--eq-color, var(--accent));
+  color: var(--eq-color, var(--accent));
+  background: rgba(124,111,247,0.1);
+}
+.anim-options-panel {
+  display: none; flex-direction: column; gap: 7px;
+  padding: 8px 10px 10px 10px;
+  border-top: 1px solid var(--border);
+  background: rgba(0,0,0,0.15);
+}
+.anim-options-panel.open { display: flex; }
+.anim-options-row {
+  display: flex; align-items: center; gap: 6px;
+  font-size: 10px; color: var(--muted2); font-family: var(--code-font);
+}
+.anim-options-label {
+  min-width: 36px; flex-shrink: 0;
+}
+.anim-speed-inp {
+  width: 64px; background: var(--bg); border: 1px solid var(--border2);
+  border-radius: 4px; padding: 3px 6px;
+  font-size: 10px; font-family: var(--code-font); color: var(--text);
+  outline: none; text-align: center;
+}
+.anim-speed-inp:focus { border-color: var(--eq-color, var(--accent)); }
+.anim-mode-seg {
+  display: flex; border: 1px solid var(--border2); border-radius: 5px;
+  overflow: hidden;
+}
+.anim-mode-btn {
+  background: transparent; border: none; border-right: 1px solid var(--border2);
+  color: var(--muted2); font-size: 9px; padding: 3px 7px;
+  cursor: pointer; font-family: var(--code-font); transition: all .1s;
+  white-space: nowrap; letter-spacing: 0.02em;
+}
+.anim-mode-btn:last-child { border-right: none; }
+.anim-mode-btn.active { background: rgba(124,111,247,0.15); color: var(--eq-color, var(--accent)); }
+.anim-mode-btn:hover:not(.active) { color: var(--text); background: rgba(255,255,255,0.04); }
+
 /* ── PARAMETRIC T-RANGE CONTROL ── */
 .param-range-wrap {
   padding: 2px 10px 12px 10px;
 }
 .param-range-label {
   font-size: 9px; letter-spacing: 1.2px; text-transform: uppercase;
-  color: var(--orange); opacity: 0.75;
+  color: var(--param-accent, var(--orange)); opacity: 0.75;
   font-family: var(--code-font);
   margin-bottom: 5px;
   display: block;
@@ -401,10 +468,10 @@ input::-webkit-inner-spin-button {
   border-radius: 4px; transition: all .12s; flex-shrink: 0;
   font-family: var(--code-font); line-height: 1.4;
 }
-.param-cfg-btn:hover { border-color: var(--orange); color: var(--orange); }
+.param-cfg-btn:hover { border-color: var(--param-accent, var(--orange)); color: var(--param-accent, var(--orange)); }
 .param-t-lbl {
   font-family: var(--code-font); font-size: 10px;
-  color: var(--orange); opacity: 0.8;
+  color: var(--param-accent, var(--orange)); opacity: 0.8;
   min-width: 80px; text-align: right; flex-shrink: 0;
 }
 .param-cfg-panel {
@@ -1026,6 +1093,44 @@ input::-webkit-inner-spin-button {
 }
 .eq-row.is-piecewise { border-color: rgba(255,159,94,0.42); }
 .eq-row.is-piecewise:focus-within { border-color: rgba(255,159,94,0.42); box-shadow: 0 0 0 2px rgba(255,159,94,0.12); }
+.eq-badge.badge-polar { background: rgba(64,207,207,0.1); color: #40cfcf; border: 1px solid rgba(64,207,207,0.25); }
+.eq-row.is-polar { border-color: rgba(64,207,207,0.4); }
+.eq-row.is-polar:focus-within { border-color: rgba(64,207,207,0.42); box-shadow: 0 0 0 2px rgba(64,207,207,0.12); }
+
+/* ── POINTS ── */
+.eq-badge.badge-point { background: rgba(255,209,102,0.1); color: #ffd166; border: 1px solid rgba(255,209,102,0.28); }
+.eq-row.is-point { border-color: rgba(255,209,102,0.42); }
+.eq-row.is-point:focus-within { border-color: rgba(255,209,102,0.65); box-shadow: 0 0 0 2px rgba(255,209,102,0.08); }
+.eq-row.is-point-draggable { border-color: rgba(93,255,160,0.45); }
+.eq-row.is-point-draggable:focus-within { border-color: rgba(93,255,160,0.65); box-shadow: 0 0 0 2px rgba(93,255,160,0.1); }
+.eq-badge.badge-point-drag { background: rgba(93,255,160,0.1); color: var(--green); border: 1px solid rgba(93,255,160,0.28); }
+
+/* ── COMPLEX MODE SETTINGS ── */
+.complex-select {
+  flex:1; background: var(--bg); border: 1px solid var(--border2);
+  border-radius: 6px; padding: 3px 6px;
+  font-size: 10.5px; font-family: var(--code-font); color: var(--text);
+  outline: none; min-width: 0;
+  text-align: left; cursor: pointer;
+}
+.complex-select:focus { border-color: var(--accent); }
+.complex-select option { background: var(--panel2); color: var(--text); }
+.settings-range {
+  flex:1; height: 3px; -webkit-appearance: none; appearance: none;
+  background: var(--border2); border-radius: 2px; outline: none; cursor: pointer;
+}
+.settings-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent); cursor: pointer;
+}
+.settings-range::-moz-range-thumb {
+  width: 11px; height: 11px; border-radius: 50%;
+  background: var(--accent); border: none; cursor: pointer;
+}
+.cmplx-body { display:flex; flex-direction:column; gap:10px; }
+.eq-badge.badge-cmplx { background:rgba(64,207,207,0.1); color:#40cfcf; border:1px solid rgba(64,207,207,0.25); }
+.eq-row.is-cmplx { border-color: rgba(64,207,207,0.42); }
+.eq-row.is-cmplx:focus-within { border-color: rgba(64,207,207,0.65); box-shadow: 0 0 0 2px rgba(64,207,207,0.12); }
 </style>
 </head>
 <body>
@@ -1034,11 +1139,15 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.5.7</span>
+    <span class="logo-version">v0.6.6</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
     <button class="btn-ghost" onclick="exportPNG()">Export PNG</button>
+    <button class="btn-ghost" onclick="saveSession()" title="Save all equations and settings to a file">Save</button>
+    <label class="btn-ghost" style="cursor:pointer;margin:0" title="Load a previously saved session file">
+      Load<input type="file" accept=".deneb,.json" style="display:none" onchange="loadSession(this)">
+    </label>
     <button class="btn-settings" id="settingsBtn" onclick="toggleSettings(event)" title="Graph Settings">⚙</button>
   </div>
 </header>
@@ -1051,6 +1160,30 @@ input::-webkit-inner-spin-button {
     <button class="settings-close-btn" onclick="closeSettings()">×</button>
   </div>
   <div class="settings-body">
+    <div>
+      <div class="settings-section-label">Display</div>
+      <div class="settings-row" style="margin-bottom:6px">
+        <span class="settings-row-label">X Axis</span>
+        <div class="settings-seg" id="xVisibilitySeg">
+          <button class="settings-seg-btn active" onclick="setAxisVisibility('x','show',this)">Show</button>
+          <button class="settings-seg-btn" onclick="setAxisVisibility('x','hide',this)">Hide</button>
+        </div>
+      </div>
+      <div class="settings-row" style="margin-bottom:6px">
+        <span class="settings-row-label">Y Axis</span>
+        <div class="settings-seg" id="yVisibilitySeg">
+          <button class="settings-seg-btn active" onclick="setAxisVisibility('y','show',this)">Show</button>
+          <button class="settings-seg-btn" onclick="setAxisVisibility('y','hide',this)">Hide</button>
+        </div>
+      </div>
+      <div class="settings-row">
+        <span class="settings-row-label">Grid</span>
+        <div class="settings-seg" id="gridVisibilitySeg">
+          <button class="settings-seg-btn active" onclick="setGridVisibility('show',this)">Show</button>
+          <button class="settings-seg-btn" onclick="setGridVisibility('hide',this)">Hide</button>
+        </div>
+      </div>
+    </div>
     <div>
       <div class="settings-section-label">X Axis</div>
       <div class="settings-row" style="margin-bottom:8px">
@@ -1079,6 +1212,76 @@ input::-webkit-inner-spin-button {
         <span class="settings-row-label">Multiply</span>
         <input type="number" class="settings-num-inp" id="yMultiplyInp" value="1" step="any" min="0.0001" title="Multiply all y values by this factor">
         <button class="settings-reset-btn" onclick="resetAxisMultiply('y')">Reset</button>
+      </div>
+    </div>
+    <div id="complexSettingsSection">
+      <div class="settings-section-label">Complex Mode</div>
+      <div class="settings-row" style="margin-bottom:8px">
+        <span class="settings-row-label">Enable</span>
+        <div class="settings-seg" id="complexEnableSeg">
+          <button class="settings-seg-btn active" onclick="setComplexEnabled(false)">Off</button>
+          <button class="settings-seg-btn" onclick="setComplexEnabled(true)">On</button>
+        </div>
+      </div>
+      <div id="complexModeBody" style="display:none" class="cmplx-body">
+        <div class="settings-row">
+          <span class="settings-row-label">Mode</span>
+          <div class="settings-seg" id="complexModeSeg">
+            <button class="settings-seg-btn active" onclick="setComplexMode('parametric')">ℂ Parametric</button>
+            <button class="settings-seg-btn" onclick="setComplexMode('domain')">Domain Color</button>
+          </div>
+        </div>
+        <div id="complexParamHint" style="font-size:9.5px;color:var(--muted);font-family:var(--code-font);line-height:1.6;padding:2px 0">
+          Write expressions with <span style="color:#40cfcf">i</span> (imaginary unit) + <span style="color:var(--orange)">t</span>.<br>
+          e.g. <span style="color:var(--text)">e^(i*t)</span> → unit circle &nbsp;|&nbsp; <span style="color:var(--text)">t^2+i*t</span> → parabola
+        </div>
+        <div id="domainColorBody" style="display:none" class="cmplx-body">
+          <div class="settings-row">
+            <span class="settings-row-label">Equation</span>
+            <select id="domainEqSelect" class="complex-select" onchange="onDomainEqChange()">
+              <option value="">— auto (first with z) —</option>
+            </select>
+          </div>
+          <div style="font-size:9.5px;color:var(--muted);font-family:var(--code-font);line-height:1.6;padding:2px 0">
+            Use <span style="color:#40cfcf">z</span> as the complex variable.<br>
+            e.g. <span style="color:var(--text)">z^2</span>, <span style="color:var(--text)">sin(z)</span>, <span style="color:var(--text)">1/(z^2+1)</span>
+          </div>
+          <div class="settings-row">
+            <span class="settings-row-label">Hue +</span>
+            <input type="text" class="settings-num-inp" id="complexHueOffsetInp" value="0"
+              placeholder="0  or  2*pi/3" oninput="updateComplexHueOffset()"
+              title="Offset added to arg(z) before mapping to hue. Try 2*pi/3 to make 1 green."
+              style="text-align:left;flex:1">
+          </div>
+          <div class="settings-row" style="gap:7px">
+            <span class="settings-row-label">Saturation</span>
+            <input type="range" class="settings-range" id="domainSatInp" min="0" max="100" value="100"
+              oninput="complexSettings.saturation=+this.value;document.getElementById('domainSatLbl').textContent=this.value+'%';render()">
+            <span id="domainSatLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">100%</span>
+          </div>
+          <div class="settings-row" style="gap:7px">
+            <span class="settings-row-label">Lightness</span>
+            <input type="range" class="settings-range" id="domainLitInp" min="5" max="95" value="50"
+              oninput="complexSettings.lightness=+this.value;document.getElementById('domainLitLbl').textContent=this.value+'%';render()">
+            <span id="domainLitLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">50%</span>
+          </div>
+          <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:5px">
+            <span style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--code-font)">Brightness</span>
+            <div class="settings-seg" style="width:100%">
+              <button class="settings-seg-btn bmode-btn active" onclick="setDomainBrightness('smooth',this)" title="Smooth fade near 0 and poles">Smooth</button>
+              <button class="settings-seg-btn bmode-btn" onclick="setDomainBrightness('log',this)" title="Rings showing magnitude levels">Rings</button>
+              <button class="settings-seg-btn bmode-btn" onclick="setDomainBrightness('flat',this)" title="Constant brightness">Flat</button>
+            </div>
+          </div>
+          <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:5px">
+            <span style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--code-font)">Resolution</span>
+            <div class="settings-seg" style="width:100%">
+              <button class="settings-seg-btn domres-btn" onclick="setDomainRes(1)" title="Full resolution">1× Full</button>
+              <button class="settings-seg-btn domres-btn active" onclick="setDomainRes(2)" title="Half resolution (faster)">½× Fast</button>
+              <button class="settings-seg-btn domres-btn" onclick="setDomainRes(4)" title="Quarter resolution (fastest)">¼× Fastest</button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1119,7 +1322,6 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 = 25')" title="Circle (implicit)" style="font-size:11px;font-family:var(--code-font)">x²+y²</button>
       <button class="qi-btn" onclick="insertSnippet('y^2 = x^3 - x')" title="Elliptic curve (implicit)" style="font-size:11px;font-family:var(--code-font)">y²=x³</button>
       <button class="qi-btn" onclick="insertSnippet('x^2/9 + y^2/4 = 1')" title="Ellipse (implicit)" style="font-size:11px;font-family:var(--code-font)">ellipse</button>
-      <!-- Parametric quick inserts -->
       <button class="qi-btn" onclick="insertSnippet('(cos(t), sin(t))')" title="Parametric circle" style="font-size:11px;font-family:var(--code-font)">(cos t, sin t)</button>
       <button class="qi-btn" onclick="insertSnippet('(t, t^2)')" title="Parametric parabola" style="font-size:11px;font-family:var(--code-font)">(t, t²)</button>
       <button class="qi-btn" onclick="insertSnippet('(cos(t)^3, sin(t)^3)')" title="Astroid" style="font-size:11px;font-family:var(--code-font)">astroid</button>
@@ -1133,33 +1335,15 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('x <= 3')" title="Vertical inequality" style="font-size:11px;font-family:var(--code-font)">x≤c</button>
       <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 <= 25')" title="Filled circle (implicit ineq)" style="font-size:11px;font-family:var(--code-font)">x²+y²≤r²</button>
       <button class="qi-btn" onclick="insertSnippet('f(x) = { x^2 if x >= 0; -x if x < 0')" title="Piecewise function" style="font-size:11px;font-family:var(--code-font)">{pw}</button>
+      <button class="qi-btn" onclick="insertSnippet('r = sin(t)')" title="Polar circle (r=sinθ)" style="font-size:11px;font-family:var(--code-font)">r=sinθ</button>
+      <button class="qi-btn" onclick="insertSnippet('r = 1 + cos(t)')" title="Cardioid" style="font-size:11px;font-family:var(--code-font)">cardioid</button>
+      <button class="qi-btn" onclick="insertSnippet('r = cos(3*t)')" title="3-petal rose" style="font-size:11px;font-family:var(--code-font)">rose</button>
+      <button class="qi-btn" onclick="insertSnippet('r = t')" title="Archimedean spiral" style="font-size:11px;font-family:var(--code-font)">spiral</button>
       <button class="qi-btn" onclick="insertSnippet('f(x) = { x if x < 0; x^2 if 0 <= x <= 2; x^3 if x > 2')" title="3-piece piecewise" style="font-size:11px;font-family:var(--code-font)">{pw×3}</button>
+      <button class="qi-btn" onclick="insertSnippet('(3, 4)')" title="Point at (3,4)" style="font-size:11px;font-family:var(--code-font)">(3,4)</button>
+      <button class="qi-btn" onclick="insertSnippet('(a, b)')" title="Draggable point — define a=… and b=… first" style="font-size:11px;font-family:var(--code-font)">(a,b)</button>    
     </div>
 
-    <div class="ref-panel">
-      <div class="ref-row"><span class="ref-key">int(f,t,a,b)</span><span>∫ₐᵇ f dt</span></div>
-      <div class="ref-row"><span class="ref-key">int(f,t)</span><span>∫ f dt (indef.)</span></div>
-      <div class="ref-row"><span class="ref-key">iint(f,t,u,…)</span><span>∬ f dt du</span></div>
-      <div class="ref-row"><span class="ref-key">sum(f,k,a,b)</span><span>Σ f(k)</span></div>
-      <div class="ref-row"><span class="ref-key">d/dx(f)</span><span>f ′ numerically</span></div>
-      <div class="ref-row"><span class="ref-key">sin^-1(x)</span><span>arcsin(x)</span></div>
-      <div class="ref-row"><span class="ref-key">a = 1</span><span>variable + slider</span></div>
-      <div class="ref-row"><span class="ref-key">x²+y²=r²</span><span>implicit</span></div>
-      <div class="ref-row"><span class="ref-key">(x(t), y(t))</span><span>parametric curve</span></div>
-      <div class="ref-row"><span class="ref-key">(cos(t), sin(t))</span><span>inline expressions</span></div>
-      <div class="ref-row"><span class="ref-key">n!</span><span>factorial (Γ(n+1))</span></div>
-      <div class="ref-row"><span class="ref-key">prime(n)</span><span>nth prime number</span></div>
-      <div class="ref-row"><span class="ref-key">F(n)=F(n-1)+1</span><span>recurrence rule</span></div>
-      <div class="ref-row"><span class="ref-key">x²+y²&lt;=r²</span><span>implicit inequality</span></div>
-      <div class="ref-row"><span class="ref-key">{expr if c</span><span>piecewise fn</span></div>
-      <div class="ref-row"><span class="ref-key">0&lt;=x&lt;=3</span><span>compound cond.</span></div>
-    </div>
-
-    <div class="view-ctrl">
-      <button class="ctrl-btn" onclick="zoom(1.3)">＋ Zoom</button>
-      <button class="ctrl-btn" onclick="zoom(0.77)">－ Zoom</button>
-      <button class="ctrl-btn" onclick="resetView()">⌂</button>
-    </div>
   </div>
 
   <div class="sidebar-resize-handle" id="sidebarResizeHandle"></div>
@@ -1196,11 +1380,12 @@ input::-webkit-inner-spin-button {
 
   gtag('config', 'G-ZKM2E40YW4');
 </script>
+
   
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v5.7
+//  MATH ENGINE v0.6.6
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -1232,6 +1417,27 @@ function getVarsEnv() {
   return env;
 }
 
+// Evaluate a t-bound expression that may reference user-defined variables (e.g. "a", "2*b")
+function evalTBound(raw) {
+  if (raw === null || raw === undefined) return NaN;
+  const s = String(raw).trim();
+  if (!s) return NaN;
+  try {
+    const processed = preproc(s);
+    const ast = new Parser(tokenize(processed)).parse();
+    const v = evalN(ast, 0, getVarsEnv());
+    return isFinite(v) ? v : NaN;
+  } catch { return NaN; }
+}
+
+// Format a t-bound for the label: show raw string when it references variables
+function fmtTLabel(raw, fallback) {
+  if (!raw) return fmtT(fallback);
+  if (/[a-zA-Z]/.test(raw)) return raw.trim();
+  const v = evalTBound(raw);
+  return isFinite(v) ? fmtT(v) : raw.trim();
+}
+
 // ────────────────────────────────────────────────────
 //  PARAMETRIC PARSER
 //  Detects: ( expr1, expr2 )  at top level
@@ -1255,6 +1461,444 @@ function parseParametric(raw) {
   return { xRaw, yRaw };
 }
 
+// ════════════════════════════════════════════════════════
+//  BIG DECIMAL  —  arbitrary-precision decimal arithmetic
+//  Representation: { s: ±1, c: BigInt (unsigned coeff), e: int (base-10 exponent) }
+//  Value = s * c * 10^e
+//  Precision cap: 40 significant decimal digits (more than enough for 1e308 exact integers)
+// ════════════════════════════════════════════════════════
+const BD_PREC = 40; // significant digits kept during division
+
+class BD {
+  constructor(s, c, e) { this.s = s; this.c = c; this.e = e; } // internal
+
+  // ── Factories ──
+  static fromInt(n) {
+    // n is a JS number, assumed integer (safe or not)
+    if (n === 0) return BD.ZERO;
+    const s = n < 0 ? -1 : 1;
+    return new BD(s, BigInt(Math.abs(n)), 0);
+  }
+  static fromBigInt(b) {
+    if (b === 0n) return BD.ZERO;
+    const s = b < 0n ? -1 : 1;
+    return new BD(s, b < 0n ? -b : b, 0);
+  }
+  static fromString(str) {
+    str = str.trim();
+    let s = 1;
+    if (str[0] === '-') { s = -1; str = str.slice(1); }
+    else if (str[0] === '+') { str = str.slice(1); }
+    // Handle scientific notation: 1.23e5
+    let eIdx = str.toLowerCase().indexOf('e');
+    let expPart = 0;
+    if (eIdx !== -1) { expPart = parseInt(str.slice(eIdx + 1), 10); str = str.slice(0, eIdx); }
+    // Split on decimal point
+    let dotIdx = str.indexOf('.');
+    let intPart, fracPart;
+    if (dotIdx === -1) { intPart = str; fracPart = ''; }
+    else { intPart = str.slice(0, dotIdx); fracPart = str.slice(dotIdx + 1); }
+    // Remove leading zeros but keep at least one digit
+    intPart = intPart.replace(/^0+/, '') || '0';
+    const combined = intPart + fracPart;
+    const e = expPart - fracPart.length;
+    const c = BigInt(combined);
+    if (c === 0n) return BD.ZERO;
+    return BD._norm(new BD(s, c, e));
+  }
+  static fromFloat(f) {
+    if (!isFinite(f)) return null; // can't represent inf/NaN exactly
+    if (f === 0) return BD.ZERO;
+    // Use string representation for clean conversion when possible
+    const str = f.toPrecision(17); // 17 digits captures full float64 exactly
+    return BD.fromString(str);
+  }
+
+  // ── Normalize: remove trailing zeros from coefficient ──
+  static _norm(bd) {
+    if (bd.c === 0n) return BD.ZERO;
+    let c = bd.c, e = bd.e;
+    while (c % 10n === 0n) { c /= 10n; e++; }
+    return new BD(bd.s, c, e);
+  }
+
+  // ── Align two BDs to same exponent (the smaller one) ──
+  static _align(a, b) {
+    if (a.e === b.e) return [a.c, b.c, a.e];
+    if (a.e > b.e) {
+      const diff = a.e - b.e;
+      if (diff > 350) return [a.c * (10n ** BigInt(diff)), b.c, b.e];
+      return [a.c * (10n ** BigInt(diff)), b.c, b.e];
+    } else {
+      const diff = b.e - a.e;
+      if (diff > 350) return [a.c, b.c * (10n ** BigInt(diff)), a.e];
+      return [a.c, b.c * (10n ** BigInt(diff)), a.e];
+    }
+  }
+
+  // ── Arithmetic ──
+  add(other) {
+    const [ac, bc, e] = BD._align(this, other);
+    let c, s;
+    const ta = this.s === 1 ? ac : -ac;
+    const tb = other.s === 1 ? bc : -bc;
+    const sum = ta + tb;
+    if (sum === 0n) return BD.ZERO;
+    s = sum < 0n ? -1 : 1;
+    c = sum < 0n ? -sum : sum;
+    return BD._norm(new BD(s, c, e));
+  }
+  sub(other) { return this.add(new BD(-other.s, other.c, other.e)); }
+  mul(other) {
+    if (this.c === 0n || other.c === 0n) return BD.ZERO;
+    return BD._norm(new BD(this.s * other.s, this.c * other.c, this.e + other.e));
+  }
+  div(other) {
+    if (other.c === 0n) return null; // division by zero
+    if (this.c === 0n) return BD.ZERO;
+    // Scale numerator to get BD_PREC digits of precision
+    const prec = BigInt(BD_PREC);
+    const scale = 10n ** prec;
+    const num = this.c * scale;
+    const q = num / other.c;
+    const e = this.e - other.e - BD_PREC;
+    return BD._norm(new BD(this.s * other.s, q, e));
+  }
+  pow(exp) {
+    // exp must be a non-negative integer BD
+    const n = exp.toSafeInt();
+    if (n === null || n < 0 || !Number.isInteger(n)) return null; // can't do fractional/negative exactly
+    if (n === 0) return BD.ONE;
+    if (n > 10000) return null; // too large to be practical
+    return BD._norm(new BD(this.s ** n, this.c ** BigInt(n), this.e * n));
+  }
+  neg() { if (this.c === 0n) return BD.ZERO; return new BD(-this.s, this.c, this.e); }
+  abs() { return new BD(1, this.c, this.e); }
+
+  // ── Comparisons ──
+  eq(other) {
+    const [ac, bc] = BD._align(this, other);
+    return this.s * ac === other.s * bc; // signed
+  }
+  lt(other) { return this.sub(other).s === -1 && this.sub(other).c !== 0n; }
+  gt(other) { return other.lt(this); }
+
+  // ── Conversion ──
+  toFloat() {
+    // Convert to JS float for graphing / transcendental functions
+    if (this.c === 0n) return 0;
+    const str = this.toString();
+    return parseFloat(str);
+  }
+  toSafeInt() {
+    // Return as JS number if this is an integer and safe to do so
+    const f = this.toFloat();
+    if (!isFinite(f)) return null;
+    if (!Number.isInteger(f)) {
+      // Check if it's exactly an integer via our representation
+      if (this.e >= 0) {
+        // c * 10^e is always integer
+        const big = this.c * (10n ** BigInt(this.e));
+        if (big <= BigInt(Number.MAX_SAFE_INTEGER)) return Number(big) * this.s;
+        return null;
+      }
+      return null;
+    }
+    return f;
+  }
+  isZero() { return this.c === 0n; }
+  isInteger() {
+    if (this.e >= 0) return true;
+    // c * 10^e: check if 10^(-e) divides c
+    const negE = BigInt(-this.e);
+    const factor = 10n ** negE;
+    return this.c % factor === 0n;
+  }
+
+  toString() {
+    if (this.c === 0n) return '0';
+    const sign = this.s === -1 ? '-' : '';
+    const digits = this.c.toString(); // decimal string of coefficient
+    const totalExp = this.e + digits.length - 1; // exponent of leading digit
+
+    // Decide whether to use fixed or exponential notation
+    if (totalExp >= -6 && totalExp < 21) {
+      // Fixed notation
+      const dotPos = digits.length + this.e; // position of decimal point from left of digits
+      let result;
+      if (dotPos <= 0) {
+        // e.g. 0.0000123
+        result = '0.' + '0'.repeat(-dotPos) + digits;
+      } else if (dotPos >= digits.length) {
+        // e.g. 12300
+        result = digits + '0'.repeat(dotPos - digits.length);
+      } else {
+        result = digits.slice(0, dotPos) + '.' + digits.slice(dotPos);
+      }
+      // Remove trailing zeros after decimal point
+      if (result.includes('.')) result = result.replace(/\.?0+$/, '');
+      return sign + result;
+    } else {
+      // Exponential notation — truncate to 6 digits after decimal (7 sig figs)
+      if (digits.length === 1) return sign + digits + 'e' + totalExp;
+      const allDecimals = digits.slice(1);
+      const truncated = allDecimals.slice(0, 6).replace(/0+$/, '');
+      const mantissa = truncated.length > 0 ? digits[0] + '.' + truncated : digits[0];
+      const expSign = totalExp >= 0 ? '+' : '';
+      return sign + mantissa + 'e' + expSign + totalExp;
+    }
+  }
+
+  // Trim to BD_PREC significant digits (prevent unbounded growth during long chains)
+  trim() {
+    const d = this.c.toString();
+    if (d.length <= BD_PREC) return this;
+    const drop = d.length - BD_PREC;
+    const divisor = 10n ** BigInt(drop);
+    const c = this.c / divisor; // truncate
+    return BD._norm(new BD(this.s, c, this.e + drop));
+  }
+}
+BD.ZERO = new BD(1, 0n, 0);
+BD.ONE  = new BD(1, 1n, 0);
+BD.TWO  = new BD(1, 2n, 0);
+
+// ── Exact evaluator: walks AST, returns BD or null (fall back to float) ──
+// Returns null if any operation can't be done exactly (trig, sqrt, non-integer pow, etc.)
+function evalExact(node, env) {
+  if (!node) return null;
+  switch (node.k) {
+    case 'NUM': {
+      // node.raw is the original string (added by tokenizer)
+      const raw = node.raw;
+      if (raw !== undefined) return BD.fromString(raw);
+      // Fallback: reconstruct from float (loses precision for large ints, but at least works)
+      if (Number.isInteger(node.v) && Math.abs(node.v) <= Number.MAX_SAFE_INTEGER)
+        return BD.fromBigInt(BigInt(node.v));
+      return BD.fromFloat(node.v);
+    }
+    case 'VAR': {
+      // Look up in env — only use if it has an exact BD value stored
+      const key = node.v;
+      if (env && Object.prototype.hasOwnProperty.call(env, key)) {
+        const val = env[key];
+        if (val instanceof BD) return val;
+        if (typeof val === 'number') return BD.fromFloat(val);
+      }
+      if (Object.prototype.hasOwnProperty.call(variables, key)) {
+        const vv = variables[key];
+        if (vv._exact instanceof BD) return vv._exact;
+        return BD.fromFloat(vv.value);
+      }
+      // Constants — irrational, can't be exact
+      return null;
+    }
+    case 'NEG': {
+      const c = evalExact(node.c, env);
+      return c ? c.neg() : null;
+    }
+    case 'BIN': {
+      const L = evalExact(node.L, env);
+      const R = evalExact(node.R, env);
+      if (!L || !R) return null;
+      switch (node.op) {
+        case '+': return L.add(R).trim();
+        case '-': return L.sub(R).trim();
+        case '*': return L.mul(R).trim();
+        case '/': { const d = L.div(R); return d ? d.trim() : null; }
+        case '^': {
+          // Only exact for integer exponents
+          const expInt = R.toSafeInt();
+          if (expInt !== null && Number.isInteger(expInt) && expInt >= 0) {
+            const p = L.pow(R);
+            return p ? p.trim() : null;
+          }
+          // Negative integer exponent: 2^-3 = 1/8
+          if (expInt !== null && Number.isInteger(expInt) && expInt < 0) {
+            const p = L.pow(new BD(1, BigInt(-expInt), 0));
+            if (!p) return null;
+            return BD.ONE.div(p)?.trim() || null;
+          }
+          return null;
+        }
+        case '%': {
+          // Modulo — only for integers
+          const li = L.toSafeInt(), ri = R.toSafeInt();
+          if (li !== null && ri !== null) return BD.fromInt(li % ri);
+          return null;
+        }
+      }
+      return null;
+    }
+    case 'FN1': {
+      switch (node.name) {
+        case 'abs': { const a = evalExact(node.a, env); return a ? a.abs() : null; }
+        case 'floor': {
+          const a = evalExact(node.a, env);
+          if (!a) return null;
+          if (a.isInteger()) return a;
+          const f = Math.floor(a.toFloat());
+          return isFinite(f) ? BD.fromInt(f) : null;
+        }
+        case 'ceil': {
+          const a = evalExact(node.a, env);
+          if (!a) return null;
+          if (a.isInteger()) return a;
+          const f = Math.ceil(a.toFloat());
+          return isFinite(f) ? BD.fromInt(f) : null;
+        }
+        case 'round': {
+          const a = evalExact(node.a, env);
+          if (!a) return null;
+          if (a.isInteger()) return a;
+          const f = Math.round(a.toFloat());
+          return isFinite(f) ? BD.fromInt(f) : null;
+        }
+        case 'sign': {
+          const a = evalExact(node.a, env);
+          return a ? BD.fromInt(a.isZero() ? 0 : a.s) : null;
+        }
+        case 'factorial': {
+          const a = evalExact(node.a, env);
+          if (!a) return null;
+          const n = a.toSafeInt();
+          if (n === null || n < 0 || !Number.isInteger(n) || n > 10000) return null;
+          let r = 1n;
+          for (let k = 2n; k <= BigInt(n); k++) r *= k;
+          return BD.fromBigInt(r);
+        }
+        case 'sqrt': {
+          const a = evalExact(node.a, env);
+          if (!a) return null;
+          // Only exact for perfect squares
+          if (a.isInteger() && a.s === 1) {
+            const f = a.toFloat();
+            const sq = Math.round(Math.sqrt(f));
+            if (sq * sq === f && isFinite(sq)) return BD.fromInt(sq);
+          }
+          return null;
+        }
+        case 'gcd': return null; // needs 2 args
+        case 'lcm': return null;
+        default: return null; // trig, log, exp — irrational
+      }
+    }
+    case 'FN2': {
+      switch (node.name) {
+        case 'pow': {
+          const a = evalExact(node.a, env), b = evalExact(node.b, env);
+          if (!a || !b) return null;
+          const expInt = b.toSafeInt();
+          if (expInt !== null && Number.isInteger(expInt) && expInt >= 0) return a.pow(b)?.trim() || null;
+          return null;
+        }
+        case 'mod': {
+          const a = evalExact(node.a, env), b = evalExact(node.b, env);
+          if (!a || !b) return null;
+          const ai = a.toSafeInt(), bi = b.toSafeInt();
+          if (ai !== null && bi !== null) return BD.fromInt(ai % bi);
+          return null;
+        }
+        case 'gcd': {
+          const a = evalExact(node.a, env), b = evalExact(node.b, env);
+          if (!a || !b) return null;
+          const ai = a.toSafeInt(), bi = b.toSafeInt();
+          if (ai === null || bi === null) {
+            // Try with BigInt
+            if (!a.isInteger() || !b.isInteger()) return null;
+            let aa = a.c * (a.e >= 0 ? 10n ** BigInt(a.e) : 1n);
+            let bb = b.c * (b.e >= 0 ? 10n ** BigInt(b.e) : 1n);
+            while (bb) { const r = aa % bb; aa = bb; bb = r; }
+            return BD.fromBigInt(aa);
+          }
+          let aa = BigInt(Math.abs(ai)), bb = BigInt(Math.abs(bi));
+          while (bb) { const r = aa % bb; aa = bb; bb = r; }
+          return BD.fromBigInt(aa);
+        }
+        case 'lcm': {
+          const a = evalExact(node.a, env), b = evalExact(node.b, env);
+          if (!a || !b) return null;
+          if (!a.isInteger() || !b.isInteger()) return null;
+          const aB = a.c * (a.e >= 0 ? 10n ** BigInt(a.e) : 1n);
+          const bB = b.c * (b.e >= 0 ? 10n ** BigInt(b.e) : 1n);
+          let g = aB, h = bB;
+          while (h) { const r = g % h; g = h; h = r; }
+          return BD.fromBigInt((aB / g) * bB);
+        }
+        default: return null;
+      }
+    }
+    case 'SUM': {
+      // Only exact if all components are exact
+      const lo = evalExact(node.from, env), hi = evalExact(node.to, env);
+      if (!lo || !hi) return null;
+      const loN = lo.toSafeInt(), hiN = hi.toSafeInt();
+      if (loN === null || hiN === null) return null;
+      if (hiN - loN > 100000) return null;
+      let acc = BD.ZERO;
+      for (let k = loN; k <= hiN; k++) {
+        const kEnv = { ...env, [node.var]: BD.fromInt(k) };
+        const v = evalExact(node.body, kEnv);
+        if (!v) return null;
+        acc = acc.add(v).trim();
+      }
+      return acc;
+    }
+    case 'PROD': {
+      const lo = evalExact(node.from, env), hi = evalExact(node.to, env);
+      if (!lo || !hi) return null;
+      const loN = lo.toSafeInt(), hiN = hi.toSafeInt();
+      if (loN === null || hiN === null) return null;
+      if (hiN - loN > 5000) return null;
+      let acc = BD.ONE;
+      for (let k = loN; k <= hiN; k++) {
+        const kEnv = { ...env, [node.var]: BD.fromInt(k) };
+        const v = evalExact(node.body, kEnv);
+        if (!v) return null;
+        acc = acc.mul(v).trim();
+      }
+      return acc;
+    }
+    default: return null;
+  }
+}
+
+// Build a BD env from the current variables object
+function getBDEnv() {
+  const env = {};
+  for (const [k, v] of Object.entries(variables)) {
+    env[k] = v._exact instanceof BD ? v._exact : BD.fromFloat(v.value);
+  }
+  return env;
+}
+
+// ── Pretty-format a BD for display ──
+function fmtBD(bd) {
+  if (!bd) return null;
+  const str = bd.toString();
+  // For fixed-notation results with many decimal digits (e.g. from division),
+  // cap at 10 significant figures to keep display clean
+  if (str.includes('.') && !str.includes('e')) {
+    const sign = str[0] === '-' ? '-' : '';
+    const abs = sign ? str.slice(1) : str;
+    const [intPart, fracPart] = abs.split('.');
+    // Count significant digits: start from first non-zero digit
+    const intSig = intPart.replace(/^0+/, '').length;
+    if (intSig >= 10) {
+      // More than 10 sig figs in integer part — drop decimals entirely
+      return sign + intPart;
+    }
+    const allowedFrac = Math.max(0, 10 - intSig);
+    const trimmedFrac = fracPart.slice(0, allowedFrac).replace(/0+$/, '');
+    return sign + intPart + (trimmedFrac ? '.' + trimmedFrac : '');
+  }
+  return str;
+}
+
+// ════════════════════════════════════════════════════════
+//  END BIG DECIMAL
+// ════════════════════════════════════════════════════════
+
 // ────────────────────────────────────────────────────
 //  TOKENIZER
 // ────────────────────────────────────────────────────
@@ -1273,7 +1917,7 @@ function tokenize(src) {
         if (/[+\-]/.test(src[i]||'')) s += src[i++];
         while (i < src.length && /[0-9]/.test(src[i])) s += src[i++];
       }
-      toks.push({ t:'NUM', v:parseFloat(s) });
+      toks.push({ t:'NUM', v:parseFloat(s), raw:s });
       continue;
     }
 
@@ -1357,7 +2001,7 @@ class Parser {
     const t = this.peek();
     if (!t) throw new Error('Unexpected end');
 
-    if (t.t==='NUM') { this.eat(); return { k:'NUM', v:t.v }; }
+    if (t.t==='NUM') { this.eat(); return { k:'NUM', v:t.v, raw:t.raw }; }
     if (t.t==='VAR') { this.eat(); return { k:'VAR', v:t.v }; }
 
     if (t.t==='FN') {
@@ -1624,25 +2268,32 @@ function evalN(node, x, env={}) {
     }
     case 'MULTINT': {
       const dim = node.dim;
-      const N = Math.max(20, Math.floor(Math.pow(400, 1/dim)));
-      function integrateLevel(level, envL) {
-        if (level === dim) return evalN(node.body, x, envL);
+      // N per dimension: fewer steps but still accurate for plotting
+      // Triple integral: ~8^3=512, quadruple: ~6^4=1296 evals per x-sample
+      const N = Math.max(8, Math.floor(Math.pow(200, 1/dim)));
+      // Use a flat env array mutated in place to avoid GC from {...spread} on every step
+      const dynEnv = Object.assign({}, env);
+      function integrateLevel(level) {
+        if (level === dim) return evalN(node.body, x, dynEnv);
         const vname = node.vars[level];
         let lo, hi;
         if (node.indefinite || !node.bounds) { lo = 0; hi = x; }
-        else { lo = evalN(node.bounds[level].from, x, envL); hi = evalN(node.bounds[level].to, x, envL); }
+        else { lo = evalN(node.bounds[level].from, x, dynEnv); hi = evalN(node.bounds[level].to, x, dynEnv); }
         if (!isFinite(lo) || !isFinite(hi)) return NaN;
         const h2 = (hi - lo) / N;
         let s2 = 0;
         for (let i = 0; i <= N; i++) {
           const t = lo + i * h2;
           const w = (i === 0 || i === N) ? 1 : (i % 2 === 0 ? 2 : 4);
-          const val = integrateLevel(level + 1, {...envL, [vname]: t});
+          const prev = dynEnv[vname];
+          dynEnv[vname] = t;
+          const val = integrateLevel(level + 1);
+          dynEnv[vname] = prev;
           if (isFinite(val)) s2 += w * val;
         }
         return s2 * h2 / 3;
       }
-      return integrateLevel(0, env);
+      return integrateLevel(0);
     }
     case 'NDERIV': {
       const order = node.orderNode
@@ -2039,6 +2690,24 @@ function condToHTML(cond, condRaw) {
 // ────────────────────────────────────────────────────
 const RESERVED_VARS = new Set(['x','y','t','pi','e','tau','phi','inf']);
 
+// Check if AST node references a given variable name (defined here so compile() can use it)
+function astHasVar(node, varName) {
+  if (!node) return false;
+  switch (node.k) {
+    case 'NUM':  return false;
+    case 'VAR':  return node.v === varName;
+    case 'NEG':  return astHasVar(node.c, varName);
+    case 'BIN':  return astHasVar(node.L, varName) || astHasVar(node.R, varName);
+    case 'FN1':  return astHasVar(node.a, varName);
+    case 'FN2':  return astHasVar(node.a, varName) || astHasVar(node.b, varName);
+    case 'FNN':  return node.args.some(a => astHasVar(a, varName));
+    case 'SUM': case 'PROD': return astHasVar(node.body, varName)||astHasVar(node.from, varName)||astHasVar(node.to, varName);
+    case 'INT':    return astHasVar(node.body, varName);
+    case 'NDERIV': return astHasVar(node.body, varName);
+    default: return false;
+  }
+}
+
 function compile(raw) {
   const trimmed = raw.trim();
 
@@ -2160,7 +2829,7 @@ function compile(raw) {
     } // end if (trimmed.length > 0)
   }
 
-  // 0. Parametric: ( expr_x(t), expr_y(t) )
+  // 0. Point or Parametric: ( expr1, expr2 )
   const paramParsed = parseParametric(trimmed);
   if (paramParsed) {
     const { xRaw, yRaw } = paramParsed;
@@ -2168,6 +2837,23 @@ function compile(raw) {
     const yProc = preproc(yRaw);
     const xAst = new Parser(tokenize(xProc)).parse();
     const yAst = new Parser(tokenize(yProc)).parse();
+
+    // If neither component uses 't', treat as a POINT (not parametric)
+    if (!usesT(xAst) && !usesT(yAst)) {
+      const xVal = evalN(xAst, 0, getVarsEnv());
+      const yVal = evalN(yAst, 0, getVarsEnv());
+      // Bare variable names that are defined → draggable
+      const xVarName = (xAst.k === 'VAR' && !BUILTIN_CONSTS.has(xAst.v) && !RESERVED_VARS.has(xAst.v)) ? xAst.v : null;
+      const yVarName = (yAst.k === 'VAR' && !BUILTIN_CONSTS.has(yAst.v) && !RESERVED_VARS.has(yAst.v)) ? yAst.v : null;
+      const isDraggable = !!(xVarName && yVarName && variables[xVarName] && variables[yVarName]);
+      return {
+        fn: null, ast: xAst, ast2: yAst,
+        isPoint: true, funcDef: false, varDef: false,
+        xRaw, yRaw, xAst, yAst, xVal, yVal,
+        xVarName, yVarName, isDraggable
+      };
+    }
+
     const xFn = (t) => evalN(xAst, t, getVarsEnv());
     const yFn = (t) => evalN(yAst, t, getVarsEnv());
     return { fn: null, ast: xAst, ast2: yAst, parametric: true, xFn, yFn,
@@ -2265,6 +2951,17 @@ function compile(raw) {
     }
   }
 
+  // 1.5. Polar curve: r = f(t)
+  {
+    const polarM = trimmed.match(/^r\s*=\s*(.+)$/i);
+    if (polarM) {
+      const rhsProc = preproc(polarM[1]);
+      const polarAst = new Parser(tokenize(rhsProc)).parse();
+      const polarFn  = (t) => evalN(polarAst, t, getVarsEnv());
+      return { fn: null, ast: polarAst, polar: true, polarFn, funcDef: false, varDef: false };
+    }
+  }
+
   // 2. Variable definition
   const varMatch = trimmed.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*=\s*(.+)$/i);
   if (varMatch) {
@@ -2337,8 +3034,45 @@ function compile(raw) {
   const toks = tokenize(processed);
   const ast  = new Parser(toks).parse();
   if (!usesX(ast)) {
+    // Check if the expression uses 'i' (imaginary unit)
+    function _astHasI(n) {
+      if (!n) return false;
+      switch (n.k) {
+        case 'VAR': return n.v === 'i';
+        case 'NEG': return _astHasI(n.c);
+        case 'BIN': return _astHasI(n.L) || _astHasI(n.R);
+        case 'FN1': return _astHasI(n.a);
+        case 'FN2': return _astHasI(n.a) || _astHasI(n.b);
+        case 'FNN': return (n.args||[]).some(_astHasI);
+        case 'SUM': case 'PROD': return _astHasI(n.body)||_astHasI(n.from)||_astHasI(n.to);
+        case 'INT': return _astHasI(n.body);
+        case 'NDERIV': return _astHasI(n.body);
+        default: return false;
+      }
+    }
+    const hasI = _astHasI(ast);
+    const hasT = usesT(ast);
+    const hasZ = astHasVar(ast, 'z');
+    // Uses 'z' and domain coloring is on → treat as domain coloring expression, display raw
+    if (hasZ && complexSettings.enabled && complexSettings.mode === 'domain') {
+      return { fn: null, ast, funcDef: false, varDef: false, isDomainExpr: true };
+    }
+    // Uses 't' (with or without complex mode) → defer to complex parametric / t-based handling
+    if (hasT && complexSettings.enabled && complexSettings.mode === 'parametric') {
+      return { fn: null, ast, funcDef: false, varDef: false };
+    }
+    // Uses 'i' but no 't' → complex constant: evaluate and display as a number
+    if (hasI && !hasT) {
+      return { fn: null, ast, funcDef: false, varDef: false, isComplexNumeric: true };
+    }
+    // Uses 'i' with 't' but complex mode is off → same complex constant treatment
+    if (hasI && hasT) {
+      return { fn: null, ast, funcDef: false, varDef: false, isComplexNumeric: true };
+    }
     const numVal = evalN(ast, 0, getVarsEnv());
-    return { fn: null, ast, funcDef: false, isNumeric: true, numericValue: numVal };
+    let exactVal = null;
+    try { exactVal = evalExact(ast, getBDEnv()); } catch(_) {}
+    return { fn: null, ast, funcDef: false, isNumeric: true, numericValue: numVal, _exact: exactVal };
   }
   return { fn: (x) => evalN(ast, x, getVarsEnv()), ast, funcDef:false };
 }
@@ -2365,6 +3099,11 @@ function toHTML(node) {
   if (!node) return '';
   switch (node.k) {
     case 'NUM': {
+      // Use raw string if available (preserves full precision for large numbers)
+      if (node.raw !== undefined) {
+        const bd = BD.fromString(node.raw);
+        return `<span class="mn">${bd ? bd.toString() : node.raw}</span>`;
+      }
       const a=Math.abs(node.v);
       const s=a>=1e5||(a<1e-3&&a>0)?node.v.toExponential(2):parseFloat(node.v.toPrecision(6));
       return `<span class="mn">${s}</span>`;
@@ -2485,7 +3224,10 @@ const axisSettings = {
   xScale: 'linear',  // 'linear' | 'log'
   yScale: 'linear',
   xMultiply: 1,
-  yMultiply: 1
+  yMultiply: 1,
+  showXAxis: true,
+  showYAxis: true,
+  showGrid: true,
 };
 
 // Apply axis transforms: math coords → display coords
@@ -2582,66 +3324,74 @@ function drawGrid() {
   }
 
   // Draw grid lines
-  if (xLog) drawLogGridX(fxMin, fxMax); else drawLinearGridX(fxMin, fxMax);
-  if (yLog) drawLogGridY(fyMin, fyMax); else drawLinearGridY(fyMin, fyMax);
-
-  // ── Axes ──
-  ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1.5;
-  const Ox = W/2 + (0 - vx)*sc; // display x=0
-  const Oy = H/2 - (0 - vy)*sc; // display y=0
-  ctx.beginPath(); ctx.moveTo(0,Oy); ctx.lineTo(W,Oy); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(Ox,0); ctx.lineTo(Ox,H); ctx.stroke();
-
-  // ── Labels ──
-  ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='10px JetBrains Mono, monospace';
-
-  // X labels
-  ctx.textAlign='center';
-  if (xLog) {
-    const decMin = Math.floor(fxMin), decMax = Math.ceil(fxMax);
-    for (let d = decMin; d <= decMax; d++) {
-      const fx = d;
-      if (fx < fxMin || fx > fxMax) continue;
-      const sx = W/2+(fx-vx)*sc;
-      const sy = Math.min(Math.max(Oy+13, 14), H-6);
-      const realVal = Math.pow(10, d) / axisSettings.xMultiply;
-      ctx.fillText(fmtN(realVal), sx, sy);
-    }
-  } else {
-    const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    let step = mag;
-    if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
-    for (let fx=Math.ceil(fxMin/step)*step; fx<=fxMax; fx+=step) {
-      if (Math.abs(fx) < step*0.01) continue;
-      const sx = W/2+(fx-vx)*sc;
-      const sy = Math.min(Math.max(Oy+13, 14), H-6);
-      const realVal = fx / axisSettings.xMultiply;
-      ctx.fillText(fmtN(realVal), sx, sy);
-    }
+  if (axisSettings.showGrid) {
+    if (axisSettings.showXAxis) { if (xLog) drawLogGridX(fxMin, fxMax); else drawLinearGridX(fxMin, fxMax); }
+    if (axisSettings.showYAxis) { if (yLog) drawLogGridY(fyMin, fyMax); else drawLinearGridY(fyMin, fyMax); }
   }
 
-  // Y labels
-  ctx.textAlign='right';
-  if (yLog) {
-    const decMin = Math.floor(fyMin), decMax = Math.ceil(fyMax);
-    for (let d = decMin; d <= decMax; d++) {
-      const fy = d;
-      if (fy < fyMin || fy > fyMax) continue;
-      const sy = H/2-(fy-vy)*sc;
-      const sx = Math.min(Math.max(Ox-7, 32), W-6);
-      const realVal = Math.pow(10, d) / axisSettings.yMultiply;
-      ctx.fillText(fmtN(realVal), sx, sy+4);
+  // ── Axes ──
+  const Ox = W/2 + (0 - vx)*sc; // display x=0
+  const Oy = H/2 - (0 - vy)*sc; // display y=0
+  ctx.strokeStyle='rgba(255,255,255,0.22)'; ctx.lineWidth=1.5;
+  if (axisSettings.showXAxis) { ctx.beginPath(); ctx.moveTo(0,Oy); ctx.lineTo(W,Oy); ctx.stroke(); }
+  if (axisSettings.showYAxis) { ctx.beginPath(); ctx.moveTo(Ox,0); ctx.lineTo(Ox,H); ctx.stroke(); }
+
+  // ── Labels ──
+  if (axisSettings.showGrid) {
+    ctx.fillStyle='rgba(255,255,255,0.25)'; ctx.font='10px JetBrains Mono, monospace';
+
+    // X labels
+    if (axisSettings.showXAxis) {
+      ctx.textAlign='center';
+      if (xLog) {
+        const decMin = Math.floor(fxMin), decMax = Math.ceil(fxMax);
+        for (let d = decMin; d <= decMax; d++) {
+          const fx = d;
+          if (fx < fxMin || fx > fxMax) continue;
+          const sx = W/2+(fx-vx)*sc;
+          const sy = Math.min(Math.max(Oy+13, 14), H-6);
+          const realVal = Math.pow(10, d) / axisSettings.xMultiply;
+          ctx.fillText(fmtN(realVal), sx, sy);
+        }
+      } else {
+        const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        let step = mag;
+        if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
+        for (let fx=Math.ceil(fxMin/step)*step; fx<=fxMax; fx+=step) {
+          if (Math.abs(fx) < step*0.01) continue;
+          const sx = W/2+(fx-vx)*sc;
+          const sy = Math.min(Math.max(Oy+13, 14), H-6);
+          const realVal = fx / axisSettings.xMultiply;
+          ctx.fillText(fmtN(realVal), sx, sy);
+        }
+      }
     }
-  } else {
-    const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
-    let step = mag;
-    if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
-    for (let fy=Math.ceil(fyMin/step)*step; fy<=fyMax; fy+=step) {
-      if (Math.abs(fy) < step*0.01) continue;
-      const sy = H/2-(fy-vy)*sc;
-      const sx = Math.min(Math.max(Ox-7, 32), W-6);
-      const realVal = fy / axisSettings.yMultiply;
-      ctx.fillText(fmtN(realVal), sx, sy+4);
+
+    // Y labels
+    if (axisSettings.showYAxis) {
+      ctx.textAlign='right';
+      if (yLog) {
+        const decMin = Math.floor(fyMin), decMax = Math.ceil(fyMax);
+        for (let d = decMin; d <= decMax; d++) {
+          const fy = d;
+          if (fy < fyMin || fy > fyMax) continue;
+          const sy = H/2-(fy-vy)*sc;
+          const sx = Math.min(Math.max(Ox-7, 32), W-6);
+          const realVal = Math.pow(10, d) / axisSettings.yMultiply;
+          ctx.fillText(fmtN(realVal), sx, sy+4);
+        }
+      } else {
+        const raw = 80/sc, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+        let step = mag;
+        if (raw/mag > 5) step = mag*5; else if (raw/mag > 2) step = mag*2;
+        for (let fy=Math.ceil(fyMin/step)*step; fy<=fyMax; fy+=step) {
+          if (Math.abs(fy) < step*0.01) continue;
+          const sy = H/2-(fy-vy)*sc;
+          const sx = Math.min(Math.max(Ox-7, 32), W-6);
+          const realVal = fy / axisSettings.yMultiply;
+          ctx.fillText(fmtN(realVal), sx, sy+4);
+        }
+      }
     }
   }
 }
@@ -2710,7 +3460,8 @@ function drawParametric(xFn, yFn, color, tMin, tMax) {
 
 // ── MARCHING SQUARES for implicit curves ──
 function drawImplicit(implicitFn, color, lineDash) {
-  const CELLS = Math.min(Math.floor(W * 1.2), 600);
+  // Use lower resolution for faster rendering — still looks sharp at line width 2.2
+  const CELLS = Math.min(Math.floor(W * 0.7), 350);
   // Work in display space (fx, fy) — uniform grid regardless of log/linear
   const fxMin = vx - W/(2*sc), fxMax = vx + W/(2*sc);
   const fyMin = vy - H/(2*sc), fyMax = vy + H/(2*sc);
@@ -2745,7 +3496,7 @@ function drawImplicit(implicitFn, color, lineDash) {
   ctx.lineWidth   = 2.2;
   ctx.lineJoin    = 'round';
   ctx.shadowColor = color;
-  ctx.shadowBlur  = 10;
+  ctx.shadowBlur  = 4;
   if (lineDash) ctx.setLineDash(lineDash); else ctx.setLineDash([]);
 
   if (lineDash) {
@@ -3049,19 +3800,7 @@ function hexToRgba(hex, alpha) {
   return `rgba(${r},${g},${b},${alpha})`;
 }
 
-function render() {
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle='#09090f'; ctx.fillRect(0,0,W,H);
-  drawGrid();
-  equations.forEach(eq => {
-    if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
-    if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
-    if (eq.parametric && eq.xFn && eq.yFn) {
-      drawParametric(eq.xFn, eq.yFn, eq.color, eq.tMin, eq.tMax);
-    }
-  });
-  document.getElementById('hudR').textContent = `zoom: ${(sc/80).toFixed(2)}×`;
-}
+// render() defined below after equation manager setup
 
 // ══════════════════════════════════════════════════════
 //  EQUATION MANAGER
@@ -3281,13 +4020,14 @@ function removeRecurrence(id) {
 function evalTableCell(raw) {
   const s = (raw || '').trim();
   if (!s) return NaN;
-  // Fast path: plain number
-  const n = parseFloat(s);
-  if (!isNaN(n) && String(n).length === s.length) return n;
-  // Evaluate as a constant expression (no x/y/t)
   try {
     const processed = preproc(s);
     const ast = new Parser(tokenize(processed)).parse();
+    // Try exact first
+    try {
+      const exact = evalExact(ast, getBDEnv());
+      if (exact) return exact.toFloat();
+    } catch(_) {}
     const v = evalN(ast, 0, getVarsEnv());
     return isFinite(v) ? v : NaN;
   } catch { return NaN; }
@@ -3400,7 +4140,7 @@ function drawRecurrencePoints(fname, color) {
 function addEq(expr='') {
   const id    = ++eqIdCtr;
   const color = COLORS[colorIdx++ % COLORS.length];
-  const eq    = { id, raw:expr, color, fn:null, ast:null, error:null,
+  const eq    = { id, raw:expr, color, fn:null, ast:null, ast2:null, error:null,
                   funcDef:false, varDef:false, fname:null, vname:null,
                   multiVar:false, fparams:null, arity:0,
                   isPiecewise:false, pieces:null, fvar:null,
@@ -3408,11 +4148,15 @@ function addEq(expr='') {
                   parametric:false, xFn:null, yFn:null,
                   tMin:0, tMax: 2 * Math.PI,
                   isRecurrenceDef:false, isRecurInit:false, isRecurRule:false, recurN:null,
+                  complexParametric:false,
                   inequality:false, ineqOp:null, ineqFn:null, boundaryFn:null,
                   lhsAst:null, rhsAst:null, lhsRaw:null, rhsRaw:null,
                   hasY:false, lhsIsY:false, rhsIsY:false, isVertical:false,
                   strict:false, isGt:false,
-                  hidden:false
+                  hidden:false,
+                  polar:false, polarFn:null,
+                  isPoint:false, xVarName:null, yVarName:null, isDraggable:false,
+                  _exact: null
                 };
   equations.push(eq);
   items.push({ type: 'eq', eqId: id });
@@ -3423,6 +4167,9 @@ function addEq(expr='') {
 
 function removeEq(id) {
   const eq = equations.find(e=>e.id===id);
+  // Stop any running animation
+  stopAnim(id);
+  animState.delete(id);
   if (eq?.isRecurrenceDef) {
     _removeRecurrenceContrib(eq);
   } else if (eq?.varDef && eq.vname) {
@@ -3548,24 +4295,31 @@ function autoResizeTA(ta) {
 }
 
 function compileEq(eq) {
+  // Invalidate domain color cache when any equation changes
+  if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
   // Clean up old recurrence contribution before recompiling
   if (eq.isRecurrenceDef) { _removeRecurrenceContrib(eq); }
   eq.isRecurrenceDef=false; eq.isRecurInit=false; eq.isRecurRule=false; eq.recurN=null;
+  eq.complexParametric=false; eq.isComplexNumeric=false; eq.isDomainExpr=false;
   if (eq.funcDef && eq.fname) { delete definedFns[eq.fname]; eq.funcDef=false; eq.fname=null; }
   eq.multiVar=false; eq.fparams=null; eq.arity=0;
   eq.isPiecewise=false; eq.pieces=null; eq.fvar=null;
   eq.implicit=false; eq.implicitFn=null; eq.implicitLHS=null; eq.implicitRHS=null;
   eq.parametric=false; eq.xFn=null; eq.yFn=null;
+  eq.polar=false; eq.polarFn=null;
   eq.inequality=false; eq.ineqOp=null; eq.ineqFn=null; eq.boundaryFn=null;
+  eq.isPoint=false; eq.xVarName=null; eq.yVarName=null; eq.isDraggable=false;
+  eq.ast2 = null;
 
   if (!eq.raw.trim()) {
-    eq.fn=null; eq.ast=null; eq.error=null; eq.isNumeric=false;
+    eq.fn=null; eq.ast=null; eq.ast2=null; eq.error=null; eq.isNumeric=false;
     render(); updateRow(eq); return;
   }
   try {
     const res = compile(eq.raw);
     eq.fn      = res.fn;
     eq.ast     = res.funcDef ? res.bodyAst : res.ast;
+    eq.ast2    = res.ast2    || null;
     eq.error   = null;
     eq.funcDef = res.funcDef || false;
     eq.fname   = res.fname   || null;
@@ -3579,6 +4333,8 @@ function compileEq(eq) {
     eq.varDef  = res.varDef  || false;
     eq.vname   = res.vname   || null;
     eq.isNumeric = res.isNumeric || false;
+    eq.isComplexNumeric = res.isComplexNumeric || false;
+    eq.isDomainExpr = res.isDomainExpr || false;
     eq.isPiecewise = res.isPiecewise || false;
     eq.pieces      = res.pieces      || null;
     eq.fvar        = res.fvar        || 'x';
@@ -3589,6 +4345,13 @@ function compileEq(eq) {
     eq.parametric  = res.parametric  || false;
     eq.xFn         = res.xFn         || null;
     eq.yFn         = res.yFn         || null;
+    eq.polar       = res.polar       || false;
+    eq.polarFn     = res.polarFn     || null;
+    // Point
+    eq.isPoint     = res.isPoint     || false;
+    eq.xVarName    = res.xVarName    || null;
+    eq.yVarName    = res.yVarName    || null;
+    eq.isDraggable = res.isDraggable || false;
     // Inequality
     eq.inequality  = res.inequality  || false;
     eq.ineqOp      = res.ineqOp      || null;
@@ -3604,28 +4367,35 @@ function compileEq(eq) {
     eq.lhsIsY      = res.lhsIsY      || false;
     eq.rhsIsY      = res.rhsIsY      || false;
     eq.isVertical  = res.isVertical  || false;
-    // Preserve tMin/tMax (user may have already set them)
-    if (res.parametric && !('tMin' in eq)) {
-      eq.tMin = 0;
-      eq.tMax = 2 * Math.PI;
+    // Preserve tMin/tMax raw expressions (support variable references like "a", "2*b")
+    if (res.parametric || res.polar) {
+      if (!('tMinRaw' in eq)) { eq.tMinRaw = '0';    eq.tMin = 0; }
+      if (!('tMaxRaw' in eq)) { eq.tMaxRaw = '2*pi'; eq.tMax = 2 * Math.PI; }
     }
 
     if (res.varDef) {
       const vn = res.vname;
       const isNew = !variables[vn];
+      // Try exact arithmetic for the variable's value
+      let exactVal = null;
+      try { exactVal = evalExact(res.ast, getBDEnv()); } catch(_) {}
+      const floatVal = exactVal ? exactVal.toFloat() : res.value;
       if (isNew) {
-        variables[vn] = { value:res.value, min:res.value-10, max:res.value+10, step:0.1 };
+        variables[vn] = { value: floatVal, min: floatVal-10, max: floatVal+10, step: 0.1, _exact: exactVal };
       } else {
-        variables[vn].value = res.value;
+        variables[vn].value = floatVal;
+        variables[vn]._exact = exactVal;
       }
-      // Recompile all other equations — catches both errored ones AND
-      // isNumeric expressions that silently evaluated to NaN (e.g. f(a) before a was defined).
-      // The _varCascading guard prevents infinite recursion when variable defs reference each other.
       if (!_varCascading) {
         _varCascading = true;
         equations.forEach(other => { if (other.id !== eq.id) compileEq(other); });
         _varCascading = false;
       }
+    }
+    // Store exact BD on the equation itself for isNumeric display
+    eq._exact = res._exact || null;
+    if (res.isNumeric && eq.ast && !eq._exact) {
+      try { eq._exact = evalExact(eq.ast, getBDEnv()); } catch(_) {}
     }
     // Function def: cascade so any equation calling this fn (e.g. iint(f(t,u),...))
     // recompiles now that definedFns has been updated.
@@ -3647,10 +4417,26 @@ function compileEq(eq) {
         _varCascading = false;
       }
     }
+    // ── Complex parametric detection ──
+    // When complex mode (parametric sub-mode) is on and equation uses 'i' (imaginary unit)
+    // but is not already handled as parametric/polar/implicit/varDef, set up complex parametric
+    if (complexSettings.enabled && complexSettings.mode === 'parametric' &&
+        !eq.parametric && !eq.polar && !eq.varDef && !eq.funcDef && !eq.isNumeric && !eq.isComplexNumeric &&
+        !eq.implicit && !eq.isPoint && !eq.isRecurrenceDef && eq.ast &&
+        astHasVar(eq.ast, 'i')) {
+      eq.complexParametric = true;
+      const _cpAst = eq.ast;
+      const _cpEnvFn = () => getVarsEnv();
+      eq.xFn = (t) => { try { return evalCmplx(_cpAst, [0,0], t, _cpEnvFn())[0]; } catch { return NaN; } };
+      eq.yFn = (t) => { try { return evalCmplx(_cpAst, [0,0], t, _cpEnvFn())[1]; } catch { return NaN; } };
+      if (!('tMinRaw' in eq)) { eq.tMinRaw = '0';    eq.tMin = 0; }
+      if (!('tMaxRaw' in eq)) { eq.tMaxRaw = '2*pi'; eq.tMax = 2 * Math.PI; }
+    }
   } catch(e) {
-    eq.fn=null; eq.ast=null; eq.error=e.message;
+    eq.fn=null; eq.ast=null; eq.ast2=null; eq.error=e.message;
     eq.funcDef=false; eq.varDef=false; eq.isNumeric=false;
     eq.parametric=false; eq.xFn=null; eq.yFn=null;
+    eq.isPoint=false;
   }
   render();
   updateRow(eq);
@@ -3668,9 +4454,12 @@ function updateRow(eq, rowEl) {
   row.classList.toggle('is-inequality', eq.inequality && !!eq.raw.trim());
   row.classList.toggle('is-recurrence', eq.isRecurrenceDef);
   row.classList.toggle('is-piecewise', !!eq.isPiecewise);
+  row.classList.toggle('is-polar', !!eq.polar && !!eq.raw.trim());
   row.classList.toggle('is-invisible', !!eq.hidden);
+  row.classList.toggle('is-point', !!eq.isPoint && !eq.isDraggable);
+  row.classList.toggle('is-point-draggable', !!eq.isPoint && !!eq.isDraggable);
 
-  const _isNoColor = (eq.varDef || eq.isNumeric || (eq.funcDef && eq.multiVar) || eq.isRecurInit) && !eq.isPiecewise;
+  const _isNoColor = (eq.varDef || eq.isNumeric || eq.isComplexNumeric || eq.isDomainExpr || (eq.funcDef && eq.multiVar) || eq.isRecurInit) && !eq.isPiecewise;
   if (!_isNoColor) row.style.setProperty('--eq-color', eq.color);
   else row.style.removeProperty('--eq-color');
 
@@ -3681,12 +4470,13 @@ function updateRow(eq, rowEl) {
       swEl.classList.remove('invisible-swatch');
       swEl.style.background = '';
       swEl.title = (eq.funcDef && eq.multiVar) ? 'Multi-var functions are not plotted directly'
-                 : eq.isNumeric ? 'Constant expression — no graph'
+                 : (eq.isNumeric || eq.isComplexNumeric) ? 'Constant expression — no graph'
+                 : eq.isDomainExpr ? 'Domain coloring — color is set globally'
                  : 'Variables have no curve color';
       swEl.onclick = null;
     } else {
       swEl.classList.remove('var-swatch');
-      swEl.style.background = eq.hidden ? '' : eq.color;
+      swEl.style.background = eq.color;
       swEl.title = eq.hidden ? 'Hidden — click to change' : 'Click to change color';
       swEl.onclick = e => openColorPicker(eq, e);
       if (eq.hidden) {
@@ -3734,6 +4524,8 @@ function updateRow(eq, rowEl) {
       } else {
         w.innerHTML = `${renderName(eq.fname)}<span class="mparen">(</span><i class="mi">n</i><span class="mparen">)</span><span class="mop">=</span>${toHTML(eq.ast)}`;
       }
+    } else if (eq.polar) {
+      w.innerHTML = `<i class="mi" style="color:#40cfcf">r</i><span class="mop">=</span>${toHTML(eq.ast)}`;
     } else if (eq.parametric) {
       // Show as (x(t), y(t)) with t in orange
       w.innerHTML = `<span class="mparen" style="color:var(--orange)">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2 || eq.ast)}<span class="mparen" style="color:var(--orange)">)</span>`;
@@ -3746,14 +4538,78 @@ function updateRow(eq, rowEl) {
       }
     } else if (eq.varDef) {
       const vv = variables[eq.vname];
-      const dispVal = vv ? parseFloat(vv.value.toPrecision(7)) : '';
+      let dispVal;
+      if (vv && vv._exact instanceof BD) {
+        dispVal = fmtBD(vv._exact);
+      } else {
+        dispVal = vv ? fmtDisplayNum(vv.value, 7) : '';
+      }
       w.innerHTML = `${renderName(eq.vname)}<span class="mop">=</span><span class="mn">${dispVal}</span>`;
+    } else if (eq.isPoint) {
+      if (!eq.ast2) { w.innerHTML = '<span class="muted">?</span>'; rDiv.appendChild(w); return; }
+      const xv = evalN(eq.ast, 0, getVarsEnv());
+      const yv = evalN(eq.ast2, 0, getVarsEnv());
+      const xDisp = isFinite(xv) ? fmtDisplayNum(xv, 6) : '?';
+      const yDisp = isFinite(yv) ? fmtDisplayNum(yv, 6) : '?';
+      const drag = eq.isDraggable ? ' <span style="font-size:0.7em;color:var(--green);font-family:var(--code-font)">drag</span>' : '';
+      w.innerHTML = `<span class="mparen" style="color:#ffd166">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:#ffd166">)</span><span class="mop" style="padding-left:6px;color:var(--muted);font-size:0.8em">= (${xDisp}, ${yDisp})</span>${drag}`;
+    } else if (eq.isDomainExpr) {
+      // Domain coloring expression with z — just render the AST as typed, no evaluation
+      w.innerHTML = toHTML(eq.ast);
+    } else if (eq.isComplexNumeric) {
+      // Evaluate as a complex number and display result
+      let dispCmplx;
+      try {
+        const env = getVarsEnv();
+        const result = evalCmplx(eq.ast, [0, 0], 0, env);
+        const re = result[0], im = result[1];
+        const EPS = 1e-9;
+        const reNear0 = Math.abs(re) < EPS * (Math.abs(im) || 1);
+        const imNear0 = Math.abs(im) < EPS * (Math.abs(re) || 1);
+        const fmtN = v => fmtDisplayNum(v, 8);
+        if (reNear0 && imNear0) {
+          dispCmplx = '0';
+        } else if (imNear0) {
+          dispCmplx = fmtN(re);
+        } else if (reNear0) {
+          dispCmplx = im === 1 ? 'i' : im === -1 ? '-i' : `${fmtN(im)}i`;
+        } else {
+          const imAbs = Math.abs(im);
+          const imPart = imAbs === 1 ? 'i' : `${fmtN(imAbs)}i`;
+          dispCmplx = `${fmtN(re)} ${im < 0 ? '-' : '+'} ${imPart}`;
+        }
+      } catch(e) { dispCmplx = 'undefined'; }
+      w.innerHTML = `${toHTML(eq.ast)}<span class="mop">=</span><span class="mn" style="color:var(--text)">${dispCmplx}</span>`;
     } else if (eq.isNumeric) {
-      let numVal;
-      try { numVal = evalN(eq.ast, 0, getVarsEnv()); } catch(e) { numVal = NaN; }
       let dispNum;
-      if (!isFinite(numVal)) { dispNum = isNaN(numVal) ? 'undefined' : (numVal > 0 ? '∞' : '-∞'); }
-      else { dispNum = parseFloat(numVal.toPrecision(12)); }
+      try {
+        // Always re-evaluate live so slider-driven variables are reflected.
+        // For truly constant expressions (no user vars), try exact arithmetic first.
+        const _hasUserVar = (n) => {
+          if (!n) return false;
+          switch (n.k) {
+            case 'VAR': return Object.prototype.hasOwnProperty.call(variables, n.v);
+            case 'NEG': return _hasUserVar(n.c);
+            case 'BIN': return _hasUserVar(n.L) || _hasUserVar(n.R);
+            case 'FN1': return _hasUserVar(n.a);
+            case 'FN2': return _hasUserVar(n.a) || _hasUserVar(n.b);
+            case 'FNN': return (n.args||[]).some(_hasUserVar);
+            case 'SUM': case 'PROD': return _hasUserVar(n.body)||_hasUserVar(n.from)||_hasUserVar(n.to);
+            case 'INT': return _hasUserVar(n.body);
+            case 'NDERIV': return _hasUserVar(n.body);
+            default: return false;
+          }
+        };
+        const isDynamic = _hasUserVar(eq.ast);
+        if (!isDynamic) {
+          let exact = eq._exact;
+          if (!exact) { try { exact = evalExact(eq.ast, getBDEnv()); } catch(_){} }
+          if (exact) { dispNum = fmtBD(exact); }
+        }
+        if (!dispNum) {
+          dispNum = fmtDisplayNum(evalN(eq.ast, 0, getVarsEnv()), 12);
+        }
+      } catch(e) { dispNum = 'undefined'; }
       w.innerHTML = `<span class="mn" style="font-size:1.05em;color:var(--text)">${dispNum}</span>`;
     } else if (eq.implicit) {
       if (eq.implicitLHS && eq.implicitRHS) {
@@ -3761,6 +4617,8 @@ function updateRow(eq, rowEl) {
       } else {
         w.innerHTML = `${toHTML(eq.ast)}<span class="mop">=</span><span class="mn">0</span>`;
       }
+    } else if (eq.complexParametric) {
+      w.innerHTML = toHTML(eq.ast);
     } else {
       w.innerHTML = `<i class="mi">y</i><span class="mop">=</span>${toHTML(eq.ast)}`;
     }
@@ -3775,16 +4633,21 @@ function updateRow(eq, rowEl) {
   } else if (errEl) errEl.remove();
 
   // Badge
+  row.classList.toggle('is-cmplx', !!eq.complexParametric);
   let badge = row.querySelector('.eq-badge');
-  if (eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.isRecurrenceDef || eq.inequality) {
+  if (eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric) {
     if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
     if (eq.isPiecewise)         { badge.className='eq-badge badge-pw'; badge.textContent = eq.fname ? `pw` : 'pw'; }
     else if (eq.funcDef)        { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
     else if (eq.varDef)         { badge.className='eq-badge badge-var';        badge.textContent='var'; }
+    else if (eq.complexParametric) { badge.className='eq-badge badge-cmplx'; badge.textContent='ℂ'; }
     else if (eq.parametric)     { badge.className='eq-badge badge-parametric'; badge.textContent='param'; }
+    else if (eq.polar)          { badge.className='eq-badge badge-polar'; badge.textContent='polar'; }
     else if (eq.implicit)       { badge.className='eq-badge badge-implicit';   badge.textContent='impl'; }
     else if (eq.isRecurrenceDef){ badge.className='eq-badge badge-rec'; badge.textContent = eq.isRecurInit ? 'init' : 'rec'; }
     else if (eq.inequality)     { badge.className='eq-badge badge-ineq'; badge.textContent = eq.strict ? 'strict' : 'ineq'; }
+    else if (eq.isPoint && eq.isDraggable) { badge.className='eq-badge badge-point-drag'; badge.textContent='drag'; }
+    else if (eq.isPoint)        { badge.className='eq-badge badge-point'; badge.textContent='point'; }
   } else if (badge) badge.remove();
 
   // Slider (variable)
@@ -3803,16 +4666,21 @@ function updateRow(eq, rowEl) {
     }
   } else if (sliderWrap) sliderWrap.remove();
 
-  // Parametric t-range control
+  // Parametric / Polar t-range control
   let paramWrap = row.querySelector('.param-range-wrap');
-  if (eq.parametric) {
+  if (eq.parametric || eq.polar || eq.complexParametric) {
     if (!paramWrap) {
-      paramWrap = buildParamRangeControl(eq);
+      const intervalLabel = eq.polar ? 'Polar interval (θ)' : eq.complexParametric ? 'Complex parametric interval' : 'Parametric interval';
+      paramWrap = buildParamRangeControl(eq, intervalLabel);
       row.appendChild(paramWrap);
     } else {
       // Update labels if they exist
+      if (eq.polar || eq.complexParametric) paramWrap.style.setProperty('--param-accent', '#40cfcf');
+      else paramWrap.style.removeProperty('--param-accent');
       const lbl = paramWrap.querySelector('.param-t-lbl');
-      if (lbl) lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+      if (lbl) {
+        lbl.textContent = `t: ${fmtTLabel(eq.tMinRaw, eq.tMin)} → ${fmtTLabel(eq.tMaxRaw, eq.tMax)}`;
+      }
     }
   } else if (paramWrap) paramWrap.remove();
 }
@@ -3837,13 +4705,14 @@ function fmtT(val) {
   return parseFloat(val.toPrecision(5)).toString();
 }
 
-function buildParamRangeControl(eq) {
+function buildParamRangeControl(eq, intervalLabel) {
   const wrap = document.createElement('div');
   wrap.className = 'param-range-wrap';
+  if (eq.polar || eq.complexParametric) wrap.style.setProperty('--param-accent', '#40cfcf');
 
   const label = document.createElement('span');
   label.className = 'param-range-label';
-  label.textContent = 'Parametric interval';
+  label.textContent = intervalLabel || 'Parametric interval';
 
   const mainRow = document.createElement('div');
   mainRow.className = 'param-range-row';
@@ -3860,7 +4729,7 @@ function buildParamRangeControl(eq) {
 
   const lbl = document.createElement('span');
   lbl.className = 'param-t-lbl';
-  lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+  lbl.textContent = `t: ${fmtTLabel(eq.tMinRaw, eq.tMin)} → ${fmtTLabel(eq.tMaxRaw, eq.tMax)}`;
 
   const cfgBtn = document.createElement('button');
   cfgBtn.className = 'param-cfg-btn';
@@ -3876,39 +4745,34 @@ function buildParamRangeControl(eq) {
   const cfgPanel = document.createElement('div');
   cfgPanel.className = 'param-cfg-panel';
 
-  const makeField = (labelText, initVal, onChange) => {
+  const makeField = (labelText, initVal, onRawChange) => {
     const f = document.createElement('label');
     f.className = 'cfg-field';
     const inp = document.createElement('input');
     inp.type = 'text';
     inp.className = 'cfg-num';
     inp.value = initVal;
-    inp.title = 'Supports: numbers, pi, tau, 2*pi, etc.';
-    inp.onchange = () => {
-      // Try to evaluate the expression (support pi, tau, etc.)
-      try {
-        const processed = inp.value
-          .replace(/\bpi\b/gi, String(Math.PI))
-          .replace(/\btau\b/gi, String(2 * Math.PI))
-          .replace(/\be\b/g, String(Math.E));
-        // eslint-disable-next-line no-new-func
-        const v = Function('"use strict"; return (' + processed + ')')();
-        if (isFinite(v)) onChange(v);
-      } catch(e) { /* ignore invalid */ }
-    };
+    inp.title = 'Supports numbers, pi, tau, variables (a, b, …), expressions like 2*a';
+    // Update on both input and change so live variables refresh immediately
+    inp.oninput  = () => onRawChange(inp.value);
+    inp.onchange = () => onRawChange(inp.value);
     f.appendChild(document.createTextNode(labelText + ' '));
     f.appendChild(inp);
     return { field: f, inp };
   };
 
-  const { field: minF } = makeField('t min', fmtT(eq.tMin), v => {
-    eq.tMin = v;
-    lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+  const { field: minF } = makeField('t min', eq.tMinRaw || '0', raw => {
+    eq.tMinRaw = raw;
+    const v = evalTBound(raw);
+    if (isFinite(v)) eq.tMin = v;
+    lbl.textContent = `t: ${fmtTLabel(eq.tMinRaw, eq.tMin)} → ${fmtTLabel(eq.tMaxRaw, eq.tMax)}`;
     render();
   });
-  const { field: maxF } = makeField('t max', fmtT(eq.tMax), v => {
-    eq.tMax = v;
-    lbl.textContent = `t: ${fmtT(eq.tMin)} → ${fmtT(eq.tMax)}`;
+  const { field: maxF } = makeField('t max', eq.tMaxRaw || '2*pi', raw => {
+    eq.tMaxRaw = raw;
+    const v = evalTBound(raw);
+    if (isFinite(v)) eq.tMax = v;
+    lbl.textContent = `t: ${fmtTLabel(eq.tMinRaw, eq.tMin)} → ${fmtTLabel(eq.tMaxRaw, eq.tMax)}`;
     render();
   });
 
@@ -3942,12 +4806,140 @@ function buildParamRangeControl(eq) {
   return wrap;
 }
 
+// ── ANIMATION STATE ──
+// animState: Map<eqId, { playing, speed, mode, dir, rafId, lastTime }>
+// mode: 'bounce' | 'loop' | 'once' | 'infinite'
+const animState = new Map();
+
+function stopAnim(eqId) {
+  const s = animState.get(eqId);
+  if (!s) return;
+  if (s.rafId) { cancelAnimationFrame(s.rafId); s.rafId = null; }
+  s.playing = false;
+  // Update play button visual
+  const btn = document.getElementById('anim-play-'+eqId);
+  if (btn) { btn.textContent = '▶'; btn.classList.remove('playing'); }
+}
+
+function startAnim(eqId) {
+  const eq = equations.find(e => e.id === eqId);
+  if (!eq || !variables[eq.vname]) return;
+
+  let s = animState.get(eqId);
+  if (!s) {
+    s = { playing: false, speed: 1, mode: 'bounce', dir: 1, rafId: null, lastTime: null };
+    animState.set(eqId, s);
+  }
+  s.playing = true;
+  s.lastTime = null;
+
+  const btn = document.getElementById('anim-play-'+eqId);
+  if (btn) { btn.textContent = '⏸'; btn.classList.add('playing'); }
+
+  function tick(ts) {
+    if (!s.playing) return;
+    const vv = variables[eq.vname];
+    if (!vv) { stopAnim(eqId); return; }
+
+    if (s.lastTime === null) { s.lastTime = ts; s.rafId = requestAnimationFrame(tick); return; }
+    const dt = (ts - s.lastTime) / 1000; // seconds elapsed
+    s.lastTime = ts;
+
+    // speed = units-per-second scaled by slider step
+    // base: 1 unit/sec in step increments. Multiply by step so speed=1 means ~10 steps/sec
+    const delta = s.speed * (vv.max - vv.min) * dt; // range-fraction per sec scaled by speed
+    // Actually: advance by speed * (range / 10) per second — gives nice default pacing
+    // But we honor "speed" as a direct multiplier on steps/sec:
+    // steps per second = speed * 10 (at speed=1, crosses range in ~10 sec)
+    const stepsPerSec = s.speed * 10;
+    const advance = stepsPerSec * vv.step * dt * s.dir;
+
+    let newVal = vv.value + advance;
+
+    if (s.mode === 'bounce') {
+      if (newVal > vv.max) { newVal = vv.max - (newVal - vv.max); s.dir = -1; }
+      if (newVal < vv.min) { newVal = vv.min + (vv.min - newVal); s.dir = 1; }
+      newVal = Math.max(vv.min, Math.min(vv.max, newVal));
+    } else if (s.mode === 'loop') {
+      const range = vv.max - vv.min;
+      if (range > 0) {
+        newVal = vv.min + ((newVal - vv.min) % range + range) % range;
+      }
+    } else if (s.mode === 'once') {
+      if (newVal >= vv.max) { newVal = vv.max; stopAnim(eqId); }
+      else if (newVal <= vv.min) { newVal = vv.min; stopAnim(eqId); }
+    } else if (s.mode === 'infinite') {
+      // No clamping — keep going beyond range
+    }
+
+    vv.value = newVal;
+
+    // Update slider thumb + label
+    const sl = document.getElementById('sl-'+eqId);
+    const lbl = document.getElementById('sv-'+eqId);
+    if (sl) sl.value = newVal;
+    if (lbl) lbl.textContent = fmtSliderVal(newVal, vv.step);
+
+    // Update math view display
+    const rDiv = document.querySelector('#er-'+eqId+' .eq-rendered .math-view');
+    if (rDiv) {
+      const nums = rDiv.querySelectorAll('.mn');
+      if (nums.length > 0) nums[nums.length-1].textContent = fmtDisplayNum(newVal, 7);
+    }
+
+    equations.forEach(other => { if (other.id !== eqId && (other.isNumeric || other.isComplexNumeric)) updateRow(other); });
+    render();
+
+    if (s.playing) s.rafId = requestAnimationFrame(tick);
+  }
+
+  s.rafId = requestAnimationFrame(tick);
+}
+
+function toggleAnim(eqId) {
+  let s = animState.get(eqId);
+  if (!s) {
+    s = { playing: false, speed: 1, mode: 'bounce', dir: 1, rafId: null, lastTime: null };
+    animState.set(eqId, s);
+  }
+  if (s.playing) { stopAnim(eqId); } else { startAnim(eqId); }
+}
+
 function buildSlider(eq) {
   const vv = variables[eq.vname];
   const wrap = document.createElement('div'); wrap.className='var-slider-wrap';
 
+  // Ensure anim state exists
+  if (!animState.has(eq.id)) {
+    animState.set(eq.id, { playing: false, speed: 1, mode: 'bounce', dir: 1, rafId: null, lastTime: null });
+  }
+  const s = animState.get(eq.id);
+
   const mainRow = document.createElement('div'); mainRow.className='slider-main-row';
 
+  // ── Play button ──
+  const playBtn = document.createElement('button');
+  playBtn.className = 'anim-play-btn' + (s.playing ? ' playing' : '');
+  playBtn.id = 'anim-play-' + eq.id;
+  playBtn.title = 'Animate this variable';
+  playBtn.textContent = s.playing ? '⏸' : '▶';
+  playBtn.style.setProperty('--eq-color', eq.color);
+  playBtn.onclick = () => toggleAnim(eq.id);
+
+  // ── Options toggle button ──
+  const optsBtn = document.createElement('button');
+  optsBtn.className = 'anim-opts-btn';
+  optsBtn.title = 'Animation options';
+  optsBtn.textContent = '···';
+  optsBtn.style.setProperty('--eq-color', eq.color);
+  optsBtn.onclick = () => {
+    const isOpen = optsPanel.classList.toggle('open');
+    optsBtn.classList.toggle('active', isOpen);
+    // Close the old cfg panel if open
+    cfgPanel.classList.remove('open');
+  };
+
+  const lbl = document.createElement('span');
   const sl = document.createElement('input');
   sl.type='range'; sl.className='var-slider'; sl.id='sl-'+eq.id;
   sl.min=vv.min; sl.max=vv.max; sl.step=vv.step; sl.value=vv.value;
@@ -3957,24 +4949,71 @@ function buildSlider(eq) {
     const rDiv = document.querySelector('#er-'+eq.id+' .eq-rendered .math-view');
     if (rDiv) {
       const nums = rDiv.querySelectorAll('.mn');
-      if (nums.length > 0) nums[nums.length-1].textContent = parseFloat(vv.value.toPrecision(7));
+      if (nums.length > 0) nums[nums.length-1].textContent = fmtDisplayNum(vv.value, 7);
     }
-    // Refresh any numeric expression that depends on this variable (e.g. f(a), f(a,b), etc.)
-    equations.forEach(other => { if (other.id !== eq.id && other.isNumeric) updateRow(other); });
+    equations.forEach(other => { if (other.id !== eq.id && (other.isNumeric || other.isComplexNumeric)) updateRow(other); });
     render();
   };
-
-  const lbl = document.createElement('span');
   lbl.className='slider-val-lbl'; lbl.id='sv-'+eq.id;
   lbl.textContent = fmtSliderVal(vv.value, vv.step);
 
   const cfgBtn = document.createElement('button');
   cfgBtn.className='slider-cfg-btn'; cfgBtn.textContent='⚙';
   cfgBtn.title='Configure range & step';
-  cfgBtn.onclick = () => cfgPanel.classList.toggle('open');
+  cfgBtn.onclick = () => {
+    cfgPanel.classList.toggle('open');
+    // Close options panel if open
+    optsPanel.classList.remove('open');
+    optsBtn.classList.remove('active');
+  };
 
-  mainRow.appendChild(sl); mainRow.appendChild(lbl); mainRow.appendChild(cfgBtn);
+  mainRow.appendChild(playBtn); mainRow.appendChild(optsBtn); mainRow.appendChild(sl); mainRow.appendChild(lbl); mainRow.appendChild(cfgBtn);
 
+  // ── Animation options panel (collapsed by default) ──
+  const optsPanel = document.createElement('div'); optsPanel.className='anim-options-panel';
+
+  // Speed row
+  const speedRow = document.createElement('div'); speedRow.className='anim-options-row';
+  const speedLbl = document.createElement('span'); speedLbl.className='anim-options-label'; speedLbl.textContent='speed';
+  const speedInp = document.createElement('input');
+  speedInp.type = 'number'; speedInp.className = 'anim-speed-inp';
+  speedInp.value = s.speed; speedInp.step = 0.001; speedInp.min = 0.0001; speedInp.max = 1000;
+  speedInp.title = 'Speed multiplier (1 = normal, 0.001 = very slow, 10 = fast)';
+  speedInp.style.setProperty('--eq-color', eq.color);
+  speedInp.onchange = () => {
+    const v = parseFloat(speedInp.value);
+    if (isFinite(v) && v > 0) { s.speed = v; } else { speedInp.value = s.speed; }
+  };
+  speedRow.appendChild(speedLbl); speedRow.appendChild(speedInp);
+  optsPanel.appendChild(speedRow);
+
+  // Mode row
+  const modeRow = document.createElement('div'); modeRow.className='anim-options-row';
+  const modeLbl = document.createElement('span'); modeLbl.className='anim-options-label'; modeLbl.textContent='mode';
+  const modeSeg = document.createElement('div'); modeSeg.className='anim-mode-seg';
+  const modes = [
+    { key: 'bounce',   label: '↔',  tip: 'Bounce: reverses at min/max' },
+    { key: 'loop',     label: '↺',  tip: 'Loop: jumps back to min at max' },
+    { key: 'once',     label: '→',  tip: 'Once: stops at min or max' },
+    { key: 'infinite', label: '∞',  tip: 'Free: no clamping, goes forever' },
+  ];
+  modes.forEach(({ key, label, tip }) => {
+    const b = document.createElement('button'); b.className='anim-mode-btn';
+    b.textContent = label; b.title = tip;
+    if (s.mode === key) b.classList.add('active');
+    b.style.setProperty('--eq-color', eq.color);
+    b.onclick = () => {
+      s.mode = key;
+      if (key === 'infinite') s.dir = 1;
+      modeSeg.querySelectorAll('.anim-mode-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+    };
+    modeSeg.appendChild(b);
+  });
+  modeRow.appendChild(modeLbl); modeRow.appendChild(modeSeg);
+  optsPanel.appendChild(modeRow);
+
+  // ── Config panel (range/step) ──
   const cfgPanel = document.createElement('div'); cfgPanel.className='slider-cfg-panel';
 
   const makeField = (label, initVal, onChange) => {
@@ -3990,31 +5029,45 @@ function buildSlider(eq) {
   const {field:minF} = makeField('min', vv.min, v => {
     vv.min=v; sl.min=v;
     const cv=Math.max(vv.min, Math.min(vv.max, vv.value));
-    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step); render();
+    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step);
+    render();
   });
   const {field:maxF} = makeField('max', vv.max, v => {
     vv.max=v; sl.max=v;
     const cv=Math.max(vv.min, Math.min(vv.max, vv.value));
-    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step); render();
+    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step);
+    render();
   });
   const {field:stepF} = makeField('step', vv.step, v => {
     if (v>0) { vv.step=v; sl.step=v; lbl.textContent=fmtSliderVal(vv.value,v); }
   });
 
   cfgPanel.appendChild(minF); cfgPanel.appendChild(maxF); cfgPanel.appendChild(stepF);
-  wrap.appendChild(mainRow); wrap.appendChild(cfgPanel);
+  wrap.appendChild(mainRow);
+  wrap.appendChild(optsPanel);
+  wrap.appendChild(cfgPanel);
   return wrap;
+}
+
+// Format a number for display. Prefers BD exact string when available.
+function fmtDisplayNum(v, precision) {
+  precision = precision || 12;
+  if (!isFinite(v)) return isNaN(v) ? 'undefined' : (v > 0 ? '\u221e' : '-\u221e');
+  // Exact integer within safe range — JS can represent exactly
+  if (Number.isInteger(v) && Math.abs(v) <= Number.MAX_SAFE_INTEGER) return String(v);
+  // Near-integer from floating-point arithmetic (e.g. Gamma-approximated factorials)
+  const rounded = Math.round(v);
+  if (rounded !== 0 && Math.abs(v - rounded) < 0.5 && Math.abs(v - rounded) < Math.abs(rounded) * 1e-9) {
+    if (Math.abs(rounded) <= Number.MAX_SAFE_INTEGER) return String(rounded);
+    // Large near-integer: fall through to exponential
+  }
+  if (Math.abs(v) >= Math.pow(10, precision)) return v.toExponential(6);
+  return String(parseFloat(v.toPrecision(precision)));
 }
 
 function fmtTableVal(v) {
   if (!isFinite(v)) return '';
-  if (Math.abs(v) >= 1e15) return v.toExponential(6);
-  // Preserve exact integers (Fibonacci, etc.) without rounding
-  if (Number.isInteger(v)) return String(v);
-  // Near-integer (floating point artifact)?
-  const rounded = Math.round(v);
-  if (Math.abs(v - rounded) < Math.abs(v) * 1e-10) return String(rounded);
-  return String(parseFloat(v.toPrecision(12)));
+  return fmtDisplayNum(v, 12);
 }
 
 function fmtSliderVal(val, step) {
@@ -4027,7 +5080,9 @@ function fmtSliderVal(val, step) {
 // Override drawParametric to use eq.tSteps if set
 function drawParametricEq(eq) {
   const N = eq.tSteps > 0 ? eq.tSteps : Math.max(800, W * 2);
-  const tMin = eq.tMin, tMax = eq.tMax;
+  // Re-evaluate bounds every render so variable-based bounds (e.g. tMinRaw='a') stay live
+  const tMin = isFinite(evalTBound(eq.tMinRaw)) ? evalTBound(eq.tMinRaw) : eq.tMin;
+  const tMax = isFinite(evalTBound(eq.tMaxRaw)) ? evalTBound(eq.tMaxRaw) : eq.tMax;
   const dt = (tMax - tMin) / N;
   const color = eq.color;
   ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
@@ -4056,10 +5111,159 @@ function drawParametricEq(eq) {
   ctx.stroke(); ctx.shadowBlur = 0;
 }
 
-// Override render to use the richer drawParametricEq
+// -- POLAR CURVE RENDERER --
+function drawPolar(eq) {
+  const N = eq.tSteps > 0 ? eq.tSteps : Math.max(800, W * 2);
+  const tMin = isFinite(evalTBound(eq.tMinRaw)) ? evalTBound(eq.tMinRaw) : (eq.tMin || 0);
+  const tMax = isFinite(evalTBound(eq.tMaxRaw)) ? evalTBound(eq.tMaxRaw) : (eq.tMax || 2 * Math.PI);
+  if (!isFinite(tMin) || !isFinite(tMax) || tMin >= tMax) return;
+  const dt = (tMax - tMin) / N;
+  const color = eq.color;
+  ctx.strokeStyle = color; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+  ctx.shadowColor = color; ctx.shadowBlur = 10;
+  ctx.beginPath();
+  let pen = false, prevSx = null, prevSy = null;
+  for (let i = 0; i <= N; i++) {
+    const t = tMin + i * dt;
+    let r;
+    try { r = eq.polarFn(t); } catch { pen = false; prevSx = null; prevSy = null; continue; }
+    if (!isFinite(r) || isNaN(r)) { pen = false; prevSx = null; prevSy = null; continue; }
+    const px = r * Math.cos(t);
+    const py = r * Math.sin(t);
+    const { x: sx, y: sy } = toScr(px, py);
+    if (!isFinite(sx) || !isFinite(sy) || isNaN(sx) || isNaN(sy)) {
+      pen = false; prevSx = null; prevSy = null; continue;
+    }
+    if (prevSx !== null && (Math.abs(sx - prevSx) > W * 4 || Math.abs(sy - prevSy) > H * 4)) {
+      pen = false;
+    }
+    prevSx = sx; prevSy = sy;
+    if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
+  }
+  ctx.stroke(); ctx.shadowBlur = 0;
+}
+
+// -- POINT RENDERER --
+function drawPoints() {
+  equations.forEach(eq => {
+    if (!eq.isPoint || eq.hidden || !eq.ast || !eq.ast2) return;
+    // Re-evaluate in case variables changed
+    let xv, yv;
+    try {
+      xv = evalN(eq.ast,  0, getVarsEnv());
+      yv = evalN(eq.ast2, 0, getVarsEnv());
+    } catch { return; }
+    if (!isFinite(xv) || !isFinite(yv)) return;
+
+    const { x: sx, y: sy } = toScr(xv, yv);
+    const color = eq.color;
+
+    // Glow ring for draggable points
+    if (eq.isDraggable) {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 10, 0, 2 * Math.PI);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.globalAlpha = 0.3;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+
+    // Outer ring
+    ctx.beginPath();
+    ctx.arc(sx, sy, eq.isDraggable ? 7 : 5, 0, 2 * Math.PI);
+    ctx.fillStyle = '#09090f';
+    ctx.fill();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 12;
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Inner dot
+    ctx.beginPath();
+    ctx.arc(sx, sy, eq.isDraggable ? 3.5 : 2.5, 0, 2 * Math.PI);
+    ctx.fillStyle = color;
+    ctx.fill();
+
+    // Label
+    ctx.font = '11px JetBrains Mono, monospace';
+    ctx.fillStyle = color;
+    ctx.textAlign = 'left';
+    const xLabel = isFinite(xv) ? fmtDisplayNum(xv, 5) : '?';
+    const yLabel = isFinite(yv) ? fmtDisplayNum(yv, 5) : '?';
+    const label = `(${xLabel}, ${yLabel})`;
+    const labelX = sx + (eq.isDraggable ? 13 : 9);
+    const labelY = sy - 6;
+    // Shadow for readability
+    ctx.shadowColor = '#09090f';
+    ctx.shadowBlur = 5;
+    ctx.fillText(label, labelX, labelY);
+    ctx.shadowBlur = 0;
+  });
+}
+
+// -- POINT DRAGGING --
+// draggingPoint: { eq, startMx, startMy, startXVal, startYVal }
+let draggingPoint = null;
+
+function getPointAt(cx, cy) {
+  const HIT = 14; // pixel radius
+  for (const eq of equations) {
+    if (!eq.isPoint || !eq.isDraggable || eq.hidden || !eq.ast || !eq.ast2) continue;
+    let xv, yv;
+    try {
+      xv = evalN(eq.ast,  0, getVarsEnv());
+      yv = evalN(eq.ast2, 0, getVarsEnv());
+    } catch { continue; }
+    if (!isFinite(xv) || !isFinite(yv)) continue;
+    const { x: sx, y: sy } = toScr(xv, yv);
+    if (Math.hypot(cx - sx, cy - sy) <= HIT) return eq;
+  }
+  return null;
+}
+// ── Domain coloring: cached tile for fast pan/zoom ──
+let _domainCache = null; // { canvas, vx, vy, sc, eqId, res, hueOff, sat, lit, bMode }
+let _domainHQTimer = null;
+let _domainInteracting = false;
+let _domainInteractTimer = null;
+
+// Mark viewport as "interacting" (pan/zoom) so we show fast preview
+function _touchDomainInteract() {
+  _domainInteracting = true;
+  clearTimeout(_domainInteractTimer);
+  clearTimeout(_domainHQTimer);
+  _domainInteractTimer = setTimeout(() => {
+    _domainInteracting = false;
+    // Schedule HQ render after interaction settles
+    _domainHQTimer = setTimeout(() => { render(); }, 80);
+  }, 120);
+}
+
+let _renderPending = false;
 function render() {
+  if (_renderPending) return;
+  _renderPending = true;
+  requestAnimationFrame(_doRender);
+}
+function _doRender() {
+  _renderPending = false;
   ctx.clearRect(0,0,W,H);
   ctx.fillStyle='#09090f'; ctx.fillRect(0,0,W,H);
+
+  // ── Domain coloring (drawn as background, before grid) ──
+  if (complexSettings.enabled && complexSettings.mode === 'domain') {
+    let dcEq = equations.find(e => e.id === complexSettings.domainEqId && !e.hidden);
+    if (!dcEq) {
+      dcEq = equations.find(e => !e.hidden && e.ast && (
+        astHasVar(e.ast, 'z') ||
+        (e.funcDef && (e.fvar === 'z' || (e.fparams && e.fparams.includes('z'))))
+      ));
+    }
+    if (dcEq) drawDomainColoringCached(dcEq);
+  }
+
   drawGrid();
   equations.forEach(eq => {
     if (eq.hidden) return;
@@ -4067,6 +5271,8 @@ function render() {
     if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
     if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
     if (eq.parametric && eq.xFn && eq.yFn) drawParametricEq(eq);
+    if (eq.complexParametric && eq.xFn && eq.yFn) drawParametricEq(eq);
+    if (eq.polar && eq.polarFn) drawPolar(eq);
   });
   // Draw recurrence groups
   for (const [fname, grp] of Object.entries(recurrenceGroups)) {
@@ -4075,7 +5281,66 @@ function render() {
   }
   // Draw data tables
   tables.forEach(tbl => drawTablePoints(tbl));
+  // Draw points on top
+  drawPoints();
   document.getElementById('hudR').textContent = `zoom: ${(sc/80).toFixed(2)}×`;
+}
+
+// Cached + progressive domain coloring
+function drawDomainColoringCached(eq) {
+  const cs = complexSettings;
+  const userRes = Math.max(1, Math.round(cs.domainRes));
+
+  // Check if cache is still valid (same viewport + settings)
+  const cacheKey = `${vx.toFixed(6)}_${vy.toFixed(6)}_${sc.toFixed(6)}_${eq.id}_${userRes}_${cs.hueOffset}_${cs.saturation}_${cs.lightness}_${cs.brightnessMode}_${W}_${H}`;
+  if (_domainCache && _domainCache.key === cacheKey) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(_domainCache.canvas, 0, 0, W, H);
+    return;
+  }
+
+  // While interacting, try to reproject the cached image smoothly
+  if (_domainInteracting && _domainCache && _domainCache.eqId === eq.id) {
+    // Check if the reprojected image fully covers the canvas (zoom-in case).
+    // When zooming OUT the cache image shrinks and leaves uncovered edges.
+    const ratio = sc / _domainCache.sc;
+    const mathLeft = _domainCache.vx - _domainCache.W / (2 * _domainCache.sc);
+    const mathTop  = _domainCache.vy + _domainCache.H / (2 * _domainCache.sc);
+    const scrLeft  = W / 2 + (mathLeft - vx) * sc;
+    const scrTop   = H / 2 - (mathTop  - vy) * sc;
+    const drawW    = _domainCache.W * ratio;
+    const drawH    = _domainCache.H * ratio;
+    const coversAll = scrLeft <= 0 && scrTop <= 0 &&
+                      scrLeft + drawW >= W && scrTop + drawH >= H;
+
+    if (coversAll) {
+      // Cache fully covers screen — smooth reproject, no flicker
+      ctx.save();
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(_domainCache.canvas, scrLeft, scrTop, drawW, drawH);
+      ctx.restore();
+      return;
+    }
+    // Cache doesn't cover — fall through to a synchronous render below
+    // so there's no bare canvas flash. We skip the debounce in this case.
+  }
+
+  // Render immediately (either settled, or zoom-out with uncovered edges)
+  const offCanvas = drawDomainColoring(eq, userRes);
+  if (!offCanvas) return;
+
+  _domainCache = { canvas: offCanvas, key: cacheKey, eqId: eq.id,
+                   vx, vy, sc, W, H, res: userRes };
+  // Also clear the "interacting" flag so the debounce doesn't fire a redundant second render
+  _domainInteracting = false;
+  clearTimeout(_domainInteractTimer);
+  clearTimeout(_domainHQTimer);
+
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(offCanvas, 0, 0, W, H);
 }
 
 function updateRecurrenceRow(rec) {
@@ -4702,6 +5967,7 @@ function rebuildUI() {
     return row;
   }
 
+  _refreshDomainSelect();
   // ── render all items in order ──
   items.forEach(item => {
     if (item.type === 'eq') {
@@ -4837,6 +6103,15 @@ function toggleEqVisibility() {
 let dragging=false, dragStart=null, viewAtDrag=null;
 
 canvas.addEventListener('mousedown', e => {
+  const r=canvas.getBoundingClientRect();
+  const cx=e.clientX-r.left, cy=e.clientY-r.top;
+  // Check if clicking on a draggable point first
+  const hitEq = getPointAt(cx, cy);
+  if (hitEq) {
+    draggingPoint = { eq: hitEq };
+    canvas.style.cursor = 'grabbing';
+    return;
+  }
   dragging=true; dragStart={x:e.clientX,y:e.clientY}; viewAtDrag={x:vx,y:vy};
   canvas.style.cursor='grabbing';
 });
@@ -4845,12 +6120,76 @@ window.addEventListener('mousemove', e => {
   const cx=e.clientX-r.left, cy=e.clientY-r.top;
   const m=toMath(cx,cy);
   document.getElementById('hud').textContent=`x: ${m.x.toFixed(3)}  y: ${m.y.toFixed(3)}`;
+
+  // Point dragging
+  if (draggingPoint) {
+    const eq = draggingPoint.eq;
+    const newX = m.x, newY = m.y;
+    // Update variables — auto-expand range if dragged outside current bounds
+    if (eq.xVarName && variables[eq.xVarName]) {
+      const vx2 = variables[eq.xVarName];
+      if (newX < vx2.min) vx2.min = Math.floor(newX * 2) / 2;
+      if (newX > vx2.max) vx2.max = Math.ceil(newX * 2) / 2;
+      vx2.value = newX;
+      const xEq = equations.find(e2 => e2.varDef && e2.vname === eq.xVarName);
+      if (xEq) {
+        const sl = document.getElementById('sl-' + xEq.id);
+        const lbl = document.getElementById('sv-' + xEq.id);
+        if (sl) { sl.min = vx2.min; sl.max = vx2.max; sl.value = vx2.value; }
+        if (lbl) lbl.textContent = fmtSliderVal(vx2.value, vx2.step);
+      }
+    }
+    if (eq.yVarName && variables[eq.yVarName]) {
+      const vy2 = variables[eq.yVarName];
+      if (newY < vy2.min) vy2.min = Math.floor(newY * 2) / 2;
+      if (newY > vy2.max) vy2.max = Math.ceil(newY * 2) / 2;
+      vy2.value = newY;
+      const yEq = equations.find(e2 => e2.varDef && e2.vname === eq.yVarName);
+      if (yEq) {
+        const sl = document.getElementById('sl-' + yEq.id);
+        const lbl = document.getElementById('sv-' + yEq.id);
+        if (sl) { sl.min = vy2.min; sl.max = vy2.max; sl.value = vy2.value; }
+        if (lbl) lbl.textContent = fmtSliderVal(vy2.value, vy2.step);
+      }
+    }
+    // Update rendered math for numeric/point/varDef equations
+    equations.forEach(other => {
+      if (other.isNumeric || other.isPoint || other.varDef) updateRow(other);
+    });
+    render();
+    return;
+  }
+
+  // Hover cursor: change to grab over draggable points
+  if (!dragging) {
+    const hit = getPointAt(cx, cy);
+    canvas.style.cursor = hit ? 'grab' : 'crosshair';
+  }
+
   if (!dragging) return;
   vx = viewAtDrag.x-(e.clientX-dragStart.x)/sc;
   vy = viewAtDrag.y+(e.clientY-dragStart.y)/sc;
+  if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
   render();
 });
-window.addEventListener('mouseup', () => { dragging=false; canvas.style.cursor='crosshair'; });
+window.addEventListener('mouseup', () => {
+  if (draggingPoint) {
+    // Cascade: recompile all equations EXCEPT variable definitions —
+    // recompiling a varDef (e.g. "a = 0") would re-parse its literal value
+    // and overwrite the position we just dragged to.
+    _varCascading = true;
+    equations.forEach(other => {
+      if (!other.varDef) compileEq(other);
+      else updateRow(other); // just refresh display without resetting value
+    });
+    _varCascading = false;
+    render();
+    draggingPoint = null;
+    canvas.style.cursor = 'crosshair';
+    return;
+  }
+  dragging=false; canvas.style.cursor='crosshair';
+});
 
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
@@ -4861,6 +6200,7 @@ canvas.addEventListener('wheel', e => {
   sc=Math.max(1e-4,Math.min(1e10,sc*f));
   const mA=toMath(cx,cy);
   vx+=mB.x-mA.x; vy+=mB.y-mA.y;
+  if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
   render();
 }, {passive:false});
 
@@ -4872,11 +6212,15 @@ canvas.addEventListener('touchmove', e => {
   e.preventDefault();
   if (e.touches.length===1 && dragging) {
     vx=viewAtDrag.x-(e.touches[0].clientX-dragStart.x)/sc;
-    vy=viewAtDrag.y+(e.touches[0].clientY-dragStart.y)/sc; render();
+    vy=viewAtDrag.y+(e.touches[0].clientY-dragStart.y)/sc;
+    if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
+    render();
   } else if (e.touches.length===2) {
     const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
     if (lastPinch) sc=Math.max(1e-4,Math.min(1e10,sc*d/lastPinch));
-    lastPinch=d; render();
+    lastPinch=d;
+    if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
+    render();
   }
 },{passive:false});
 canvas.addEventListener('touchend', ()=>{ dragging=false; lastPinch=null; });
@@ -4999,6 +6343,7 @@ function toggleSettings(e) {
     panel.classList.add('open');
     overlay.classList.add('open');
     btn.classList.add('active');
+    _refreshDomainSelect();
   }
 }
 
@@ -5028,6 +6373,21 @@ function resetAxisMultiply(axis) {
   render();
 }
 
+function setAxisVisibility(axis, mode, btn) {
+  axisSettings['show' + axis.toUpperCase() + 'Axis'] = mode === 'show';
+  const segId = axis + 'VisibilitySeg';
+  document.getElementById(segId).querySelectorAll('.settings-seg-btn')
+    .forEach((b, i) => b.classList.toggle('active', i === (mode === 'show' ? 0 : 1)));
+  render();
+}
+
+function setGridVisibility(mode, btn) {
+  axisSettings.showGrid = mode === 'show';
+  document.getElementById('gridVisibilitySeg').querySelectorAll('.settings-seg-btn')
+    .forEach((b, i) => b.classList.toggle('active', i === (mode === 'show' ? 0 : 1)));
+  render();
+}
+
 // Wire up multiply inputs
 document.getElementById('xMultiplyInp').addEventListener('change', function() {
   const v = parseFloat(this.value);
@@ -5039,6 +6399,774 @@ document.getElementById('yMultiplyInp').addEventListener('change', function() {
   if (isFinite(v) && v > 0) { axisSettings.yMultiply = v; render(); }
   else this.value = axisSettings.yMultiply;
 });
+
+
+// ══════════════════════════════════════════════════════
+//  COMPLEX NUMBER ENGINE
+// ══════════════════════════════════════════════════════
+
+const complexSettings = {
+  enabled: false,
+  mode: 'parametric',       // 'parametric' | 'domain'
+  hueOffset: 0,             // radians added to arg(f(z))
+  hueOffsetRaw: '0',
+  saturation: 100,          // 0–100
+  lightness: 50,            // 0–100
+  brightnessMode: 'smooth', // 'smooth' | 'log' | 'steps' | 'flat'
+  domainEqId: null,
+  domainRes: 2,             // pixel resolution divisor
+};
+
+// ── Complex arithmetic (all ops on [re, im] arrays) ──
+const C = {
+  add:  (a, b) => [a[0]+b[0], a[1]+b[1]],
+  sub:  (a, b) => [a[0]-b[0], a[1]-b[1]],
+  mul:  (a, b) => [a[0]*b[0]-a[1]*b[1], a[0]*b[1]+a[1]*b[0]],
+  div:  (a, b) => {
+    const d = b[0]*b[0]+b[1]*b[1];
+    if (d === 0) return [NaN, NaN];
+    return [(a[0]*b[0]+a[1]*b[1])/d, (a[1]*b[0]-a[0]*b[1])/d];
+  },
+  abs:  (a) => Math.sqrt(a[0]*a[0]+a[1]*a[1]),
+  arg:  (a) => Math.atan2(a[1], a[0]),
+  neg:  (a) => [-a[0], -a[1]],
+  conj: (a) => [a[0], -a[1]],
+  exp:  (a) => { const r = Math.exp(a[0]); return [r*Math.cos(a[1]), r*Math.sin(a[1])]; },
+  log:  (a) => { const r = C.abs(a); return r === 0 ? [NaN,NaN] : [Math.log(r), C.arg(a)]; },
+  pow:  (a, b) => {
+    if (a[0] === 0 && a[1] === 0) return (b[0] > 0 && b[1] === 0) ? [0,0] : [NaN,NaN];
+    return C.exp(C.mul(b, C.log(a)));
+  },
+  sin:  (a) => {
+    const sh = Math.sinh(a[1]), ch = Math.cosh(a[1]);
+    const re = Math.sin(a[0]) * ch, im = Math.cos(a[0]) * sh;
+    // When |y| is huge, cosh≈sinh≈Infinity; preserve sign via argument
+    if (!isFinite(re) || !isFinite(im)) {
+      const mag = Math.max(Math.abs(sh), Math.abs(ch));
+      return [Math.sin(a[0]) * mag, Math.cos(a[0]) * mag];
+    }
+    return [re, im];
+  },
+  cos:  (a) => {
+    const sh = Math.sinh(a[1]), ch = Math.cosh(a[1]);
+    const re = Math.cos(a[0]) * ch, im = -Math.sin(a[0]) * sh;
+    if (!isFinite(re) || !isFinite(im)) {
+      const mag = Math.max(Math.abs(sh), Math.abs(ch));
+      return [Math.cos(a[0]) * mag, -Math.sin(a[0]) * mag];
+    }
+    return [re, im];
+  },
+  tan:  (a) => C.div(C.sin(a), C.cos(a)),
+  sinh: (a) => [Math.sinh(a[0])*Math.cos(a[1]), Math.cosh(a[0])*Math.sin(a[1])],
+  cosh: (a) => [Math.cosh(a[0])*Math.cos(a[1]), Math.sinh(a[0])*Math.sin(a[1])],
+  tanh: (a) => C.div(C.sinh(a), C.cosh(a)),
+  sqrt: (a) => {
+    const r = Math.sqrt(C.abs(a)), th = C.arg(a)/2;
+    return [r*Math.cos(th), r*Math.sin(th)];
+  },
+  cbrt: (a) => {
+    const r = Math.cbrt(C.abs(a)), th = C.arg(a)/3;
+    return [r*Math.cos(th), r*Math.sin(th)];
+  },
+  asin: (a) => {
+    // arcsin(z) = -i * ln(iz + sqrt(1-z^2))
+    const iz = C.mul([0,1], a);
+    const sq = C.sqrt(C.sub([1,0], C.mul(a,a)));
+    return C.mul([0,-1], C.log(C.add(iz, sq)));
+  },
+  acos: (a) => {
+    const sq = C.sqrt(C.sub([1,0], C.mul(a,a)));
+    return C.mul([0,-1], C.log(C.add(a, C.mul([0,1], sq))));
+  },
+  atan: (a) => {
+    const iz = C.mul([0,1], a);
+    return C.mul([0, 0.5], C.log(C.div(C.add([1,0], iz), C.sub([1,0], iz))));
+  },
+};
+
+// Complex evaluator: z=[re,im] is the 'z' variable, t is the real parametric/x param
+function evalCmplx(node, z, t, env) {
+  if (!node) return [NaN, NaN];
+  switch (node.k) {
+    case 'NUM': return [node.v, 0];
+    case 'VAR': {
+      // env lookup first — allows passing complex values for function params
+      if (Object.prototype.hasOwnProperty.call(env, node.v)) {
+        const v = env[node.v]; return Array.isArray(v) ? v : [v, 0];
+      }
+      if (node.v === 'i') return [0, 1];
+      if (node.v === 'z') return z;
+      if (node.v === 'x' || node.v === 't') return [t, 0];
+      if (Object.prototype.hasOwnProperty.call(variables, node.v)) return [variables[node.v].value, 0];
+      if (node.v === 'pi' || node.v === '\u03c0') return [Math.PI, 0];
+      if (node.v === 'e')   return [Math.E, 0];
+      if (node.v === 'tau') return [2*Math.PI, 0];
+      if (node.v === 'phi') return [(1+Math.sqrt(5))/2, 0];
+      if (node.v === 'inf') return [Infinity, 0];
+      return [NaN, NaN];
+    }
+    case 'NEG': return C.neg(evalCmplx(node.c, z, t, env));
+    case 'BIN': {
+      const L = evalCmplx(node.L, z, t, env);
+      const R = evalCmplx(node.R, z, t, env);
+      switch (node.op) {
+        case '+': return C.add(L, R);
+        case '-': return C.sub(L, R);
+        case '*': return C.mul(L, R);
+        case '/': return C.div(L, R);
+        case '^': return C.pow(L, R);
+        case '%': return [L[0] % R[0], 0];
+        default:  return [NaN, NaN];
+      }
+    }
+    case 'FN1': {
+      const a = evalCmplx(node.a, z, t, env);
+      switch (node.name) {
+        case 'sin':   return C.sin(a);
+        case 'cos':   return C.cos(a);
+        case 'tan':   return C.tan(a);
+        case 'sinh':  return C.sinh(a);
+        case 'cosh':  return C.cosh(a);
+        case 'tanh':  return C.tanh(a);
+        case 'exp':   return C.exp(a);
+        case 'log': case 'ln': return C.log(a);
+        case 'log10': { const l=C.log(a); return [l[0]/Math.LN10, l[1]/Math.LN10]; }
+        case 'log2':  { const l=C.log(a); return [l[0]/Math.LN2,  l[1]/Math.LN2];  }
+        case 'sqrt':  return C.sqrt(a);
+        case 'cbrt':  return C.cbrt(a);
+        case 'abs':   return [C.abs(a), 0];
+        case 'conj':  return C.conj(a);
+        case 'arg':   return [C.arg(a), 0];
+        case 're':    return [a[0], 0];
+        case 'im':    return [a[1], 0];
+        case 'neg':   return C.neg(a);
+        case 'asin': case 'arcsin': return C.asin(a);
+        case 'acos': case 'arccos': return C.acos(a);
+        case 'atan': case 'arctan': return C.atan(a);
+        case 'sec':  return C.div([1,0], C.cos(a));
+        case 'csc':  return C.div([1,0], C.sin(a));
+        case 'cot':  return C.div(C.cos(a), C.sin(a));
+        case 'sech': return C.div([1,0], C.cosh(a));
+        case 'csch': return C.div([1,0], C.sinh(a));
+        case 'coth': return C.div(C.cosh(a), C.sinh(a));
+        case 'arcsec': return C.acos(C.div([1,0], a));
+        case 'arccsc': return C.asin(C.div([1,0], a));
+        case 'arccot': return C.atan(C.div([1,0], a));
+        case 'floor': return [Math.floor(a[0]), 0];
+        case 'ceil':  return [Math.ceil(a[0]),  0];
+        case 'round': return [Math.round(a[0]), 0];
+        case 'sign':  return [Math.sign(a[0]), 0];
+        case 'gamma': return [gammaApprox(a[0]), 0];
+        case 'factorial': return [gammaApprox(a[0]+1), 0];
+        default: {
+          const _fdef = definedFns[node.name];
+          if (_fdef && _fdef.arity === 1) {
+            if (_fdef.isPiecewise) return [_fdef.evalFn(a[0]), 0];
+            // params[0] is the original param name; body uses 'x' after normalization
+            const _cEnv = Object.assign({}, env);
+            _cEnv[_fdef.params[0]] = a;
+            _cEnv['x'] = a; // body is normalized to use 'x'
+            return evalCmplx(_fdef.bodyAst, z, t, _cEnv);
+          }
+          // Fallback: real eval when imaginary part is negligible
+          if (Math.abs(a[1]) < 1e-12) {
+            try { return [evalN({k:'FN1',name:node.name,a:{k:'NUM',v:a[0]}}, 0, {}), 0]; } catch {}
+          }
+          return [NaN, NaN];
+        }
+      }
+    }
+    case 'FN2': {
+      const a = evalCmplx(node.a, z, t, env);
+      const b = evalCmplx(node.b, z, t, env);
+      switch (node.name) {
+        case 'pow':  return C.pow(a, b);
+        case 'log':  { const la=C.log(a), lb=C.log(b); return C.div(la, lb); }
+        case 'max':  return C.abs(a) >= C.abs(b) ? a : b;
+        case 'min':  return C.abs(a) <= C.abs(b) ? a : b;
+        case 'atan2':return [Math.atan2(a[0], b[0]), 0];
+        default: {
+          const _fdef2 = definedFns[node.name];
+          if (_fdef2 && _fdef2.arity === 2) {
+            const _cEnv2 = Object.assign({}, env);
+            _cEnv2[_fdef2.params[0]] = a; _cEnv2[_fdef2.params[1]] = b;
+            return evalCmplx(_fdef2.bodyAst, z, t, _cEnv2);
+          }
+          return [NaN, NaN];
+        }
+      }
+    }
+    case 'FNN': {
+      const args = node.args.map(a => evalCmplx(a, z, t, env));
+      const _fnn = definedFns[node.name];
+      if (!_fnn) return [NaN, NaN];
+      const _cEnvN = Object.assign({}, env);
+      _fnn.params.forEach((p, i) => { _cEnvN[p] = args[i]; });
+      return evalCmplx(_fnn.bodyAst, z, t, _cEnvN);
+    }
+    case 'SUM': {
+      const lo = Math.round(evalN(node.from, t, getVarsEnv()));
+      const hi = Math.round(evalN(node.to,   t, getVarsEnv()));
+      if (!isFinite(lo)||!isFinite(hi)||hi-lo>10000) return [NaN,NaN];
+      let acc = [0,0];
+      for (let k=lo; k<=hi; k++) {
+        const kEnv = Object.assign({}, env, {[node.var]: [k,0]});
+        acc = C.add(acc, evalCmplx(node.body, z, t, kEnv));
+      }
+      return acc;
+    }
+    case 'PROD': {
+      const lo = Math.round(evalN(node.from, t, getVarsEnv()));
+      const hi = Math.round(evalN(node.to,   t, getVarsEnv()));
+      if (!isFinite(lo)||!isFinite(hi)||hi-lo>2000) return [NaN,NaN];
+      let acc = [1,0];
+      for (let k=lo; k<=hi; k++) {
+        const kEnv = Object.assign({}, env, {[node.var]: [k,0]});
+        acc = C.mul(acc, evalCmplx(node.body, z, t, kEnv));
+      }
+      return acc;
+    }
+    case 'INT': {
+      // Complex path integral using Simpson's rule (N=100 for performance)
+      const _N = 100;
+      if (node.indefinite) {
+        // Indefinite integral: ∫₀ᶻ f(w) dw along straight-line path
+        // Parameterize as w(s) = z·s, dw = z·ds, s ∈ [0,1]
+        const _h = 1 / _N;
+        let _sum = [0, 0];
+        for (let _i = 0; _i <= _N; _i++) {
+          const _s = _i * _h;
+          const _w = C.mul(z, [_s, 0]);
+          const _bEnv = Object.assign({}, env, { [node.var]: _w });
+          let _fv;
+          try { _fv = evalCmplx(node.body, _w, t, _bEnv); } catch { _fv = [0, 0]; }
+          if (!isFinite(_fv[0]) || !isFinite(_fv[1])) _fv = [0, 0];
+          const _w2 = (_i === 0 || _i === _N) ? 1 : (_i % 2 === 0 ? 2 : 4);
+          _sum = C.add(_sum, C.mul([_w2, 0], _fv));
+        }
+        // Result = z · (_h/3) · sum  (chain rule factor z from dw = z·ds)
+        return C.mul(z, C.mul(_sum, [_h / 3, 0]));
+      } else {
+        // Definite integral with real bounds: ∫ₐᵇ f(var) d(var)
+        const _a = evalN(node.from, t, getVarsEnv());
+        const _b = evalN(node.to,   t, getVarsEnv());
+        if (!isFinite(_a) || !isFinite(_b)) return [NaN, NaN];
+        const _h = (_b - _a) / _N;
+        let _sum = [0, 0];
+        for (let _i = 0; _i <= _N; _i++) {
+          const _s = _a + _i * _h;
+          const _bEnv = Object.assign({}, env, { [node.var]: [_s, 0] });
+          let _fv;
+          try { _fv = evalCmplx(node.body, z, t, _bEnv); } catch { continue; }
+          if (!isFinite(_fv[0]) || !isFinite(_fv[1])) continue;
+          const _w2 = (_i === 0 || _i === _N) ? 1 : (_i % 2 === 0 ? 2 : 4);
+          _sum = C.add(_sum, C.mul([_w2, 0], _fv));
+        }
+        return C.mul(_sum, [_h / 3, 0]);
+      }
+    }
+    case 'NDERIV': {
+      const _order = node.orderNode
+        ? Math.round(evalN(node.orderNode, t, getVarsEnv()))
+        : node.order;
+      const _h = 1e-5;
+      function _cmplxDeriv(bodyNode, zv, tv, ev, ord) {
+        if (ord === 0) return evalCmplx(bodyNode, zv, tv, ev);
+        const fp = _cmplxDeriv(bodyNode, C.add(zv, [_h, 0]), tv, ev, ord - 1);
+        const fm = _cmplxDeriv(bodyNode, C.sub(zv, [_h, 0]), tv, ev, ord - 1);
+        return C.div(C.sub(fp, fm), [2 * _h, 0]);
+      }
+      return _cmplxDeriv(node.body, z, t, env, _order);
+    }
+    default: {
+      try { return [evalN(node, t, Object.assign({}, getVarsEnv(), env)), 0]; } catch { return [NaN,NaN]; }
+    }
+  }
+}
+
+// ── HSL → RGB helper ──
+function hslToRgb(h, s, l) {
+  h = ((h % 1) + 1) % 1; // clamp to [0,1)
+  if (s === 0) { const v = Math.round(l*255); return [v,v,v]; }
+  const hue2rgb = (p, q, t) => {
+    if (t < 0) t += 1; if (t > 1) t -= 1;
+    if (t < 1/6) return p+(q-p)*6*t;
+    if (t < 1/2) return q;
+    if (t < 2/3) return p+(q-p)*(2/3-t)*6;
+    return p;
+  };
+  const q = l < 0.5 ? l*(1+s) : l+s-l*s, p = 2*l-q;
+  return [
+    Math.round(hue2rgb(p, q, h+1/3)*255),
+    Math.round(hue2rgb(p, q, h    )*255),
+    Math.round(hue2rgb(p, q, h-1/3)*255),
+  ];
+}
+
+// ── Domain coloring renderer ──
+// Returns an offscreen canvas rendered at given RES (pixel downscale factor)
+function drawDomainColoring(eq, RES) {
+  if (!eq || !eq.ast) return null;
+  const cs = complexSettings;
+  const hueOff = cs.hueOffset;
+  const sat = cs.saturation / 100;
+  const litBase = cs.lightness / 100;
+  const bMode = cs.brightnessMode;
+  RES = RES || Math.max(1, Math.round(cs.domainRes));
+  const imgW = Math.ceil(W / RES), imgH = Math.ceil(H / RES);
+  const tmp = document.createElement('canvas');
+  tmp.width = imgW; tmp.height = imgH;
+  const tctx = tmp.getContext('2d');
+  const imageData = tctx.createImageData(imgW, imgH);
+  const data = imageData.data;
+  const env = getVarsEnv();
+
+  // Build the evaluator — for funcDef call f(z); else eval ast directly
+  let evalFn;
+  if (eq.funcDef && eq.fname) {
+    const callNode = {k:'FN1', name:eq.fname, a:{k:'VAR',v:'z'}};
+    evalFn = (z) => evalCmplx(callNode, z, z[0], env);
+  } else {
+    evalFn = (z) => evalCmplx(eq.ast, z, z[0], env);
+  }
+
+  for (let py = 0; py < imgH; py++) {
+    for (let px = 0; px < imgW; px++) {
+      const cx = (px + 0.5) * RES, cy = (py + 0.5) * RES;
+      const { x: mx, y: my } = toMath(cx, cy);
+      const z = [mx, my];
+      let fz;
+      try { fz = evalFn(z); } catch { fz = [NaN,NaN]; }
+      const idx = (py * imgW + px) * 4;
+      // NaN = truly undefined (e.g. 0/0) → paint as background
+      if (isNaN(fz[0]) || isNaN(fz[1])) {
+        data[idx]=9; data[idx+1]=9; data[idx+2]=15; data[idx+3]=255;
+        continue;
+      }
+      // Infinity = pole/essential singularity → still colorable by argument
+      const isPole = !isFinite(fz[0]) || !isFinite(fz[1]);
+      const arg = Math.atan2(fz[1], fz[0]);
+      const mod = isPole ? 1e15 : C.abs(fz);
+      const hueNorm = ((arg + hueOff) / (2*Math.PI) % 1 + 1) % 1;
+      let lit;
+      if (bMode === 'smooth') {
+        const lm = Math.log(mod + 1e-30);
+        lit = litBase + litBase * 0.7 * Math.tanh(lm * 0.35);
+      } else if (bMode === 'log') {
+        // Smooth sine-based rings — no hard floor discontinuity → no pixelation
+        const lm = Math.log2(mod + 1e-30);
+        const frac = lm - Math.floor(lm); // 0..1 within each magnitude decade
+        lit = litBase + (litBase * 0.55) * Math.sin(frac * Math.PI * 2) * 0.5;
+      } else {
+        lit = litBase;
+      }
+      lit = Math.max(0.03, Math.min(0.97, lit));
+      const [r, g, b] = hslToRgb(hueNorm, sat, lit);
+      data[idx]=r; data[idx+1]=g; data[idx+2]=b; data[idx+3]=255;
+    }
+  }
+
+  tctx.putImageData(imageData, 0, 0);
+  return tmp;
+}
+
+// ── Complex mode settings functions ──
+function setComplexEnabled(enabled) {
+  complexSettings.enabled = enabled;
+  _domainCache = null;
+  document.getElementById('complexEnableSeg').querySelectorAll('.settings-seg-btn')
+    .forEach((b, i) => b.classList.toggle('active', i === (enabled ? 1 : 0)));
+  const body = document.getElementById('complexModeBody');
+  if (body) body.style.display = enabled ? '' : 'none';
+  // Recompile all equations to pick up/drop complexParametric flag
+  equations.forEach(eq => compileEq(eq));
+  render();
+}
+
+function setComplexMode(mode) {
+  complexSettings.mode = mode;
+  _domainCache = null;
+  document.getElementById('complexModeSeg').querySelectorAll('.settings-seg-btn')
+    .forEach((b, i) => b.classList.toggle('active', (i===0) === (mode==='parametric')));
+  const dcBody = document.getElementById('domainColorBody');
+  const paramHint = document.getElementById('complexParamHint');
+  if (dcBody) dcBody.style.display = mode === 'domain' ? '' : 'none';
+  if (paramHint) paramHint.style.display = mode === 'parametric' ? '' : 'none';
+  if (mode === 'domain') updateDomainEqSelect();
+  equations.forEach(eq => compileEq(eq));
+  render();
+}
+
+function setDomainBrightness(mode, btn) {
+  complexSettings.brightnessMode = mode;
+  _domainCache = null;
+  document.querySelectorAll('.bmode-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  render();
+}
+
+function setDomainRes(res) {
+  complexSettings.domainRes = res;
+  _domainCache = null;
+  document.querySelectorAll('.domres-btn').forEach((b, i) => {
+    b.classList.toggle('active', [1,2,4][i] === res);
+  });
+  render();
+}
+
+function updateComplexHueOffset() {
+  const raw = document.getElementById('complexHueOffsetInp')?.value || '0';
+  complexSettings.hueOffsetRaw = raw;
+  try {
+    const processed = preproc(raw);
+    const ast = new Parser(tokenize(processed)).parse();
+    const v = evalN(ast, 0, getVarsEnv());
+    if (isFinite(v)) complexSettings.hueOffset = v;
+  } catch {}
+  _domainCache = null;
+  render();
+}
+
+function updateDomainEqSelect() {
+  const sel = document.getElementById('domainEqSelect');
+  if (!sel) return;
+  const curId = complexSettings.domainEqId;
+  sel.innerHTML = '<option value="">— auto (first with z) —</option>';
+  equations.forEach(eq => {
+    if (!eq.raw.trim()) return;
+    // Only show equations that use 'z' (the complex variable)
+    const hasZ = (eq.ast && astHasVar(eq.ast, 'z')) ||
+                 (eq.ast2 && astHasVar(eq.ast2, 'z')) ||
+                 (eq.funcDef && (eq.fvar === 'z' || (eq.fparams && eq.fparams.includes('z'))));
+    if (!hasZ) return;
+    const opt = document.createElement('option');
+    opt.value = String(eq.id);
+    opt.textContent = (eq.raw.length > 30 ? eq.raw.slice(0, 28) + '\u2026' : eq.raw);
+    if (eq.id === curId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // If the currently selected eq no longer qualifies, clear the selection
+  const qualifies = equations.some(e => e.id === curId && (
+    (e.ast && astHasVar(e.ast, 'z')) ||
+    (e.ast2 && astHasVar(e.ast2, 'z')) ||
+    (e.funcDef && (e.fvar === 'z' || (e.fparams && e.fparams.includes('z'))))
+  ));
+  if (!qualifies) complexSettings.domainEqId = null;
+}
+
+function onDomainEqChange() {
+  const sel = document.getElementById('domainEqSelect');
+  if (!sel) return;
+  complexSettings.domainEqId = sel.value ? parseInt(sel.value) : null;
+  render();
+}
+
+// Called from rebuildUI to refresh the equation selector whenever equations change
+function _refreshDomainSelect() {
+  if (complexSettings.enabled && complexSettings.mode === 'domain') updateDomainEqSelect();
+}
+
+// ══════════════════════════════════════════════════════
+//  SAVE / LOAD SESSION
+// ══════════════════════════════════════════════════════
+
+function saveSession() {
+  // Equations: only raw user data — everything else recompiles on load
+  const eqsData = equations.map(eq => ({
+    id:       eq.id,
+    raw:      eq.raw,
+    color:    eq.color,
+    hidden:   !!eq.hidden,
+    tMin:     eq.tMin,
+    tMax:     eq.tMax,
+    tMinRaw:  eq.tMinRaw  != null ? eq.tMinRaw  : null,
+    tMaxRaw:  eq.tMaxRaw  != null ? eq.tMaxRaw  : null,
+    tSteps:   eq.tSteps   || 0,
+  }));
+
+  // Variables: strip the non-serialisable BD exact value
+  const varsData = {};
+  for (const [k, v] of Object.entries(variables)) {
+    varsData[k] = { value: v.value, min: v.min, max: v.max, step: v.step };
+  }
+
+  // Recurrences
+  const recsData = recurrences.map(r => ({
+    id: r.id, raw: r.raw, color: r.color,
+  }));
+
+  // Tables
+  const tbsData = tables.map(t => ({
+    id: t.id, name: t.name, color: t.color,
+    xCol: t.xCol, yCol: t.yCol,
+    rows: t.rows.map(r => ({ x: r.x, y: r.y })),
+    connectLines:   !!t.connectLines,
+    open:           t.open !== false,
+    showAll:        !!t.showAll,
+    targetRowCount: t.targetRowCount,
+  }));
+
+  // Items (ordering / folders / notes) — recursive
+  function serializeItems(arr) {
+    return arr.map(it => {
+      if (it.type === 'folder') {
+        return { type:'folder', id:it.id, name:it.name, open:it.open,
+                 children: serializeItems(it.children) };
+      }
+      if (it.type === 'note')       return { type:'note', id:it.id, text:it.text };
+      if (it.type === 'eq')         return { type:'eq', eqId:it.eqId };
+      if (it.type === 'recurrence') return { type:'recurrence', id:it.id };
+      if (it.type === 'table')      return { type:'table', id:it.id };
+      return it;
+    });
+  }
+
+  // Axis settings UI state (mirrors axisSettings object)
+  const axisSave = Object.assign({}, axisSettings);
+
+  // Complex settings (all primitives — safe to JSON)
+  const cmplxSave = {
+    enabled:        complexSettings.enabled,
+    mode:           complexSettings.mode,
+    hueOffset:      complexSettings.hueOffset,
+    hueOffsetRaw:   complexSettings.hueOffsetRaw || '0',
+    saturation:     complexSettings.saturation,
+    lightness:      complexSettings.lightness,
+    brightnessMode: complexSettings.brightnessMode,
+    domainEqId:     complexSettings.domainEqId,
+    domainRes:      complexSettings.domainRes,
+  };
+
+  const session = {
+    _version:        '0.6.6',
+    _savedAt:        new Date().toISOString(),
+    // counters
+    eqIdCtr, itemIdCtr, colorIdx,
+    // viewport
+    vx, vy, sc,
+    // settings panel state
+    axisSettings:    axisSave,
+    complexSettings: cmplxSave,
+    // data
+    equations:   eqsData,
+    items:       serializeItems(items),
+    variables:   varsData,
+    recurrences: recsData,
+    tables:      tbsData,
+  };
+
+  const blob = new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  const ts   = new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-');
+  a.download = `deneb-session-${ts}.deneb`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function loadSession(inputEl) {
+  const file = inputEl.files[0];
+  if (!file) return;
+  inputEl.value = ''; // allow reloading the same file
+  const reader = new FileReader();
+  reader.onload = e => {
+    let session;
+    try { session = JSON.parse(e.target.result); }
+    catch { alert('Could not read session file — invalid JSON.'); return; }
+    _applySession(session);
+  };
+  reader.readAsText(file);
+}
+
+function _applySession(s) {
+  // ── Stop all animations ──
+  for (const [id] of animState) stopAnim(id);
+  animState.clear();
+
+  // ── Wipe current state ──
+  equations.length   = 0;
+  recurrences.length = 0;
+  tables.length      = 0;
+  items.length       = 0;
+  for (const k in definedFns)       delete definedFns[k];
+  for (const k in variables)        delete variables[k];
+  for (const k in recurrenceGroups) delete recurrenceGroups[k];
+  _domainCache = null;
+
+  // ── Counters ──
+  eqIdCtr   = s.eqIdCtr   || 0;
+  itemIdCtr = s.itemIdCtr || 0;
+  colorIdx  = s.colorIdx  || 0;
+
+  // ── Axis settings (data) ──
+  if (s.axisSettings) Object.assign(axisSettings, s.axisSettings);
+
+  // ── Complex settings (data) ──
+  if (s.complexSettings) Object.assign(complexSettings, s.complexSettings);
+
+  // ── Restore variables (before compiling so expressions can reference them) ──
+  if (s.variables) {
+    for (const [k, v] of Object.entries(s.variables)) {
+      variables[k] = { value: v.value, min: v.min, max: v.max, step: v.step, _exact: null };
+    }
+  }
+
+  // ── Rebuild equation stubs (raw only — compile below) ──
+  if (Array.isArray(s.equations)) {
+    s.equations.forEach(ed => {
+      equations.push({
+        id: ed.id, raw: ed.raw, color: ed.color,
+        hidden: !!ed.hidden,
+        fn: null, ast: null, ast2: null, error: null,
+        funcDef: false, varDef: false, fname: null, vname: null,
+        multiVar: false, fparams: null, arity: 0,
+        isPiecewise: false, pieces: null, fvar: null,
+        implicit: false, implicitFn: null, implicitLHS: null, implicitRHS: null,
+        parametric: false, xFn: null, yFn: null,
+        tMin:    ed.tMin    != null ? ed.tMin    : 0,
+        tMax:    ed.tMax    != null ? ed.tMax    : 2 * Math.PI,
+        tMinRaw: ed.tMinRaw != null ? ed.tMinRaw : null,
+        tMaxRaw: ed.tMaxRaw != null ? ed.tMaxRaw : null,
+        tSteps:  ed.tSteps  || 0,
+        isRecurrenceDef: false, isRecurInit: false, isRecurRule: false, recurN: null,
+        complexParametric: false, isComplexNumeric: false, isDomainExpr: false,
+        inequality: false, ineqOp: null, ineqFn: null, boundaryFn: null,
+        lhsAst: null, rhsAst: null, lhsRaw: null, rhsRaw: null,
+        hasY: false, lhsIsY: false, rhsIsY: false, isVertical: false,
+        strict: false, isGt: false,
+        polar: false, polarFn: null,
+        isPoint: false, xVarName: null, yVarName: null, isDraggable: false,
+        _exact: null,
+      });
+    });
+  }
+
+  // ── Recurrence stubs ──
+  if (Array.isArray(s.recurrences)) {
+    s.recurrences.forEach(rd => {
+      recurrences.push({ id: rd.id, raw: rd.raw, color: rd.color,
+                         fname: null, error: null, parsed: null });
+    });
+  }
+
+  // ── Table stubs ──
+  if (Array.isArray(s.tables)) {
+    s.tables.forEach(td => {
+      tables.push({
+        id: td.id, name: td.name, color: td.color,
+        xCol: td.xCol || 'x', yCol: td.yCol || 'y',
+        rows: (td.rows || []).map(r => ({ x: r.x, y: r.y })),
+        connectLines:   !!td.connectLines,
+        open:           td.open !== false,
+        showAll:        !!td.showAll,
+        targetRowCount: td.targetRowCount || td.rows?.length || 3,
+      });
+    });
+  }
+
+  // ── Items (ordering / folders) ──
+  function deserializeItems(arr) {
+    return (arr || []).map(it => {
+      if (it.type === 'folder') {
+        return { type:'folder', id:it.id, name:it.name,
+                 open: it.open !== false, children: deserializeItems(it.children) };
+      }
+      return Object.assign({}, it);
+    });
+  }
+  items.push(...deserializeItems(s.items));
+
+  // ── Compile (suppress mid-compile renders by suppressing _renderPending cascade) ──
+  // Pass 1: variable definitions so later equations can reference them
+  _varCascading = true;
+  equations.forEach(eq => {
+    if (eq.raw.trim() && /^[a-zA-Z][a-zA-Z0-9_]*\s*=\s*[^(=]/.test(eq.raw)) compileEq(eq);
+  });
+  _varCascading = false;
+
+  // Pass 2: recurrences
+  recurrences.forEach(r => compileRecurrence(r));
+
+  // Pass 3: everything else
+  _varCascading = true;
+  equations.forEach(eq => compileEq(eq));
+  _varCascading = false;
+
+  // ── Sync settings-panel UI ──
+  // (must happen after axisSettings / complexSettings are in place)
+  _syncSettingsPanelUI();
+
+  // ── Restore viewport LAST so nothing in compile/UI passes can clobber it ──
+  if (isFinite(s.vx)) vx = s.vx;
+  if (isFinite(s.vy)) vy = s.vy;
+  if (isFinite(s.sc) && s.sc > 0) sc = s.sc;
+
+  // ── Final single render + UI rebuild ──
+  rebuildUI();
+  render();
+}
+
+// Sync every control in the settings panel to the current axisSettings / complexSettings values
+function _syncSettingsPanelUI() {
+  // ── Axis visibility ──
+  function syncSeg(segId, activeIndex) {
+    const seg = document.getElementById(segId);
+    if (!seg) return;
+    seg.querySelectorAll('.settings-seg-btn')
+       .forEach((b, i) => b.classList.toggle('active', i === activeIndex));
+  }
+
+  syncSeg('xVisibilitySeg',   axisSettings.showXAxis  ? 0 : 1);
+  syncSeg('yVisibilitySeg',   axisSettings.showYAxis  ? 0 : 1);
+  syncSeg('gridVisibilitySeg',axisSettings.showGrid   ? 0 : 1);
+  syncSeg('xScaleSeg',        axisSettings.xScale === 'linear' ? 0 : 1);
+  syncSeg('yScaleSeg',        axisSettings.yScale === 'linear' ? 0 : 1);
+
+  const xMI = document.getElementById('xMultiplyInp');
+  const yMI = document.getElementById('yMultiplyInp');
+  if (xMI) xMI.value = axisSettings.xMultiply;
+  if (yMI) yMI.value = axisSettings.yMultiply;
+
+  // ── Complex mode ──
+  const cs = complexSettings;
+  syncSeg('complexEnableSeg', cs.enabled ? 1 : 0);
+
+  const cmplxBody = document.getElementById('complexModeBody');
+  if (cmplxBody) cmplxBody.style.display = cs.enabled ? '' : 'none';
+
+  syncSeg('complexModeSeg', cs.mode === 'parametric' ? 0 : 1);
+
+  const dcBody    = document.getElementById('domainColorBody');
+  const paramHint = document.getElementById('complexParamHint');
+  if (dcBody)    dcBody.style.display    = cs.mode === 'domain'      ? '' : 'none';
+  if (paramHint) paramHint.style.display = cs.mode === 'parametric'  ? '' : 'none';
+
+  const hueInp = document.getElementById('complexHueOffsetInp');
+  if (hueInp) hueInp.value = cs.hueOffsetRaw || '0';
+
+  const satInp  = document.getElementById('domainSatInp');
+  const satLbl  = document.getElementById('domainSatLbl');
+  if (satInp) satInp.value = cs.saturation;
+  if (satLbl) satLbl.textContent = cs.saturation + '%';
+
+  const litInp  = document.getElementById('domainLitInp');
+  const litLbl  = document.getElementById('domainLitLbl');
+  if (litInp) litInp.value = cs.lightness;
+  if (litLbl) litLbl.textContent = cs.lightness + '%';
+
+  // Brightness mode buttons
+  document.querySelectorAll('.bmode-btn').forEach(b => {
+    const m = (b.getAttribute('onclick') || '').match(/'(\w+)'/);
+    b.classList.toggle('active', !!m && m[1] === cs.brightnessMode);
+  });
+
+  // Domain resolution buttons
+  const resVals = [1, 2, 4];
+  document.querySelectorAll('.domres-btn').forEach((b, i) => {
+    b.classList.toggle('active', resVals[i] === cs.domainRes);
+  });
+}
 
 // ══════════════════════════════════════════════════════
 //  INIT
