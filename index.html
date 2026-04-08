@@ -165,7 +165,7 @@ header {
 .main { display: flex; flex: 1; overflow: hidden; }
 
 /* ── SIDEBAR ── */
-.sidebar {
+.sidebar {     
   width: 310px; flex-shrink: 0;
   background: var(--panel);
   border-right: 1px solid var(--border);
@@ -1105,6 +1105,104 @@ input::-webkit-inner-spin-button {
 .eq-row.is-point-draggable:focus-within { border-color: rgba(93,255,160,0.65); box-shadow: 0 0 0 2px rgba(93,255,160,0.1); }
 .eq-badge.badge-point-drag { background: rgba(93,255,160,0.1); color: var(--green); border: 1px solid rgba(93,255,160,0.28); }
 
+/* ── HELP BUTTON ── */
+.help-btn-wrap {
+  padding: 8px 8px 6px;
+  border-top: 1px solid var(--border);
+}
+.help-open-btn {
+  width: 100%; padding: 7px 0;
+  background: transparent; border: 1px solid var(--border2);
+  border-radius: 8px; color: var(--muted2);
+  font-size: 12px; cursor: pointer;
+  font-family: var(--ui-font); transition: all .15s;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.help-open-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+/* ── HELP MODAL ── */
+.help-modal-backdrop {
+  position: fixed; inset: 0; z-index: 800;
+  background: rgba(0,0,0,0.72);
+  display: none; align-items: center; justify-content: center;
+  padding: 20px;
+}
+.help-modal-backdrop.open { display: flex; }
+.help-modal {
+  background: var(--panel2); border: 1px solid var(--border2);
+  border-radius: 16px; width: 100%; max-width: 680px;
+  max-height: 82vh; display: flex; flex-direction: column;
+  box-shadow: 0 24px 72px rgba(0,0,0,0.8);
+  overflow: hidden;
+}
+.help-modal-hdr {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px 18px 12px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.help-modal-title {
+  font-family: var(--code-font); font-size: 12px;
+  letter-spacing: 1.8px; text-transform: uppercase; color: var(--muted);
+  font-weight: 600;
+}
+.help-modal-close {
+  background: none; border: none; color: var(--muted);
+  cursor: pointer; font-size: 18px; line-height: 1;
+  padding: 0 3px; transition: color .12s;
+}
+.help-modal-close:hover { color: var(--text); }
+.help-tabs {
+  display: flex; gap: 0; border-bottom: 1px solid var(--border);
+  flex-shrink: 0; overflow-x: auto; scrollbar-width: none;
+  padding: 0 10px;
+}
+.help-tabs::-webkit-scrollbar { display: none; }
+.help-tab {
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--muted2); font-size: 11px; padding: 8px 11px;
+  cursor: pointer; font-family: var(--code-font); white-space: nowrap;
+  transition: color .12s, border-color .12s; margin-bottom: -1px;
+  letter-spacing: 0.04em;
+}
+.help-tab:hover { color: var(--text); }
+.help-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+.help-body {
+  overflow-y: auto; padding: 16px 20px 20px; flex: 1; min-height: 0;
+}
+.help-body::-webkit-scrollbar { width: 4px; }
+.help-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.help-section { display: none; }
+.help-section.active { display: block; }
+.help-group { margin-bottom: 20px; }
+.help-group-title {
+  font-family: var(--code-font); font-size: 9px;
+  letter-spacing: 2px; text-transform: uppercase; color: var(--muted);
+  margin-bottom: 8px; padding-bottom: 5px;
+  border-bottom: 1px solid var(--border);
+}
+.help-row {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 5px 0; border-bottom: 1px solid rgba(255,255,255,0.03);
+  font-size: 11.5px; line-height: 1.55;
+}
+.help-row:last-child { border-bottom: none; }
+.help-key {
+  font-family: var(--code-font); font-size: 11px;
+  color: var(--accent); flex-shrink: 0;
+  background: var(--accent-dim); border: 1px solid rgba(124,111,247,0.2);
+  border-radius: 4px; padding: 1px 7px;
+  white-space: nowrap; align-self: flex-start; margin-top: 1px;
+}
+.help-desc { color: var(--muted2); flex: 1; }
+.help-desc em { color: var(--text); font-style: normal; }
+.help-note {
+  font-size: 11px; color: var(--muted); font-family: var(--code-font);
+  background: rgba(255,255,255,0.03); border-left: 2px solid var(--border2);
+  padding: 6px 10px; border-radius: 0 5px 5px 0; margin: 8px 0;
+  line-height: 1.7;
+}
+
 /* ── COMPLEX MODE SETTINGS ── */
 .complex-select {
   flex:1; background: var(--bg); border: 1px solid var(--border2);
@@ -1139,7 +1237,7 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.6.6</span>
+    <span class="logo-version">v0.6.7</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
@@ -1287,8 +1385,11 @@ input::-webkit-inner-spin-button {
   </div>
 </div>
 
+
+
 <div class="main">
   <div class="sidebar">
+
     <div class="sidebar-hdr">
       Equations
       <div class="add-type-wrap" id="addTypeWrap">
@@ -1344,15 +1445,257 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('(a, b)')" title="Draggable point — define a=… and b=… first" style="font-size:11px;font-family:var(--code-font)">(a,b)</button>    
     </div>
 
-  </div>
+    <div class="help-btn-wrap">
+      <button class="help-open-btn" onclick="openHelp()">
+        <span style="font-size:14px">?</span> How to use Deneb
+      </button>
+    </div>
+  </div><!-- end sidebar (closed here so modal can be outside) -->
 
+  <!-- HELP MODAL -->
+  <div class="help-modal-backdrop" id="helpBackdrop" onclick="closeHelp(event)">
+    <div class="help-modal" onclick="event.stopPropagation()">
+      <div class="help-modal-hdr">
+        <span class="help-modal-title">Deneb MathEngine — Guide</span>
+        <button class="help-modal-close" onclick="closeHelp()">×</button>
+      </div>
+      <div class="help-tabs" id="helpTabs">
+        <button class="help-tab active" onclick="showHelpTab('basics',this)">Basics</button>
+        <button class="help-tab" onclick="showHelpTab('functions',this)">Functions</button>
+        <button class="help-tab" onclick="showHelpTab('calculus',this)">Calculus</button>
+        <button class="help-tab" onclick="showHelpTab('curves',this)">Curves</button>
+        <button class="help-tab" onclick="showHelpTab('advanced',this)">Advanced</button>
+        <button class="help-tab" onclick="showHelpTab('organize',this)">Organize</button>
+      </div>
+      <div class="help-body">
+
+        <!-- BASICS -->
+        <div class="help-section active" id="help-basics">
+          <div class="help-group">
+            <div class="help-group-title">Arithmetic</div>
+            <div class="help-row"><span class="help-key">a + b</span><span class="help-desc">addition</span></div>
+            <div class="help-row"><span class="help-key">a - b</span><span class="help-desc">subtraction</span></div>
+            <div class="help-row"><span class="help-key">a * b</span><span class="help-desc">multiplication</span></div>
+            <div class="help-row"><span class="help-key">a / b</span><span class="help-desc">division</span></div>
+            <div class="help-row"><span class="help-key">a^b</span><span class="help-desc">a to the power of b</span></div>
+            <div class="help-row"><span class="help-key">n % m</span><span class="help-desc">n mod m</span></div>
+            <div class="help-row"><span class="help-key">1.5e10</span><span class="help-desc">scientific notation</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Plotting graphs</div>
+            <div class="help-note">Use <em>x</em> as the variable to plot a curve. Type <em>y = x^2</em> or just <em>x^2</em>.</div>
+            <div class="help-row"><span class="help-key">x^2</span><span class="help-desc">plots y = x²</span></div>
+            <div class="help-row"><span class="help-key">sin(x)</span><span class="help-desc">plots the sine curve</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Constants</div>
+            <div class="help-row"><span class="help-key">pi</span><span class="help-desc">π ≈ 3.14159…</span></div>
+            <div class="help-row"><span class="help-key">e</span><span class="help-desc">Euler's number ≈ 2.71828…</span></div>
+            <div class="help-row"><span class="help-key">tau</span><span class="help-desc">2π</span></div>
+            <div class="help-row"><span class="help-key">phi</span><span class="help-desc">golden ratio φ</span></div>
+            <div class="help-row"><span class="help-key">inf</span><span class="help-desc">infinity</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Variables &amp; sliders</div>
+            <div class="help-note">Define a variable and a slider appears. Drag to animate or use the play button. Click ⚙ on the slider to configure range and step.</div>
+            <div class="help-row"><span class="help-key">a = 1</span><span class="help-desc">slider from −9 to 11, step 0.1</span></div>
+            <div class="help-row"><span class="help-key">f(a)</span><span class="help-desc">evaluate function at current value of a</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Points</div>
+            <div class="help-row"><span class="help-key">(3, 4)</span><span class="help-desc">plot a fixed point at (3, 4)</span></div>
+            <div class="help-row"><span class="help-key">(a, b)</span><span class="help-desc"><em>draggable point</em> — define a and b as variables first, then drag to update them</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Colors &amp; visibility</div>
+            <div class="help-note">Click the colored dot next to any equation to open the color picker. Choose from presets or use the custom color input. Press <em>Hide</em> to temporarily hide a curve without deleting it.</div>
+          </div>
+        </div>
+
+        <!-- FUNCTIONS -->
+        <div class="help-section" id="help-functions">
+          <div class="help-group">
+            <div class="help-group-title">Defining functions</div>
+            <div class="help-row"><span class="help-key">f(x) = x^2</span><span class="help-desc">single-variable function</span></div>
+            <div class="help-row"><span class="help-key">g(x, y) = x + y</span><span class="help-desc">multi-variable function (not plotted directly)</span></div>
+            <div class="help-row"><span class="help-key">f(3)</span><span class="help-desc">evaluate f at x = 3</span></div>
+            <div class="help-row"><span class="help-key">f(a)</span><span class="help-desc">evaluate f at slider variable a</span></div>
+            <div class="help-row"><span class="help-key">g(a, b)</span><span class="help-desc">evaluate 2-variable function</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Trig functions</div>
+            <div class="help-row"><span class="help-key">sin(x)  cos(x)  tan(x)</span><span class="help-desc">sine, cosine, tangent</span></div>
+            <div class="help-row"><span class="help-key">asin(x)  acos(x)  atan(x)</span><span class="help-desc">inverse trig — also arcsin, arccos, arctan or sin^-1</span></div>
+            <div class="help-row"><span class="help-key">sec  csc  cot</span><span class="help-desc">secant, cosecant, cotangent</span></div>
+            <div class="help-row"><span class="help-key">arcsec  arccsc  arccot</span><span class="help-desc">inverse sec/csc/cot</span></div>
+            <div class="help-row"><span class="help-key">sinh  cosh  tanh</span><span class="help-desc">hyperbolic trig</span></div>
+            <div class="help-row"><span class="help-key">sech  csch  coth</span><span class="help-desc">hyperbolic sec/csc/cot</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Math functions</div>
+            <div class="help-row"><span class="help-key">sqrt(x)</span><span class="help-desc">square root</span></div>
+            <div class="help-row"><span class="help-key">cbrt(x)</span><span class="help-desc">cube root</span></div>
+            <div class="help-row"><span class="help-key">nrt(x, n)</span><span class="help-desc">nth root of x</span></div>
+            <div class="help-row"><span class="help-key">abs(x)</span><span class="help-desc">absolute value — also |x|</span></div>
+            <div class="help-row"><span class="help-key">floor(x)  ceil(x)  round(x)</span><span class="help-desc">floor, ceiling, round</span></div>
+            <div class="help-row"><span class="help-key">sign(x)</span><span class="help-desc">sign function (−1, 0, 1)</span></div>
+            <div class="help-row"><span class="help-key">max(a, b)  min(a, b)</span><span class="help-desc">maximum, minimum</span></div>
+            <div class="help-row"><span class="help-key">mod(a, b)</span><span class="help-desc">a mod b</span></div>
+            <div class="help-row"><span class="help-key">pow(a, b)</span><span class="help-desc">a to the power of b</span></div>
+            <div class="help-row"><span class="help-key">ln(x)</span><span class="help-desc">natural logarithm</span></div>
+            <div class="help-row"><span class="help-key">log(x)  log10(x)</span><span class="help-desc">base-10 logarithm</span></div>
+            <div class="help-row"><span class="help-key">log2(x)</span><span class="help-desc">base-2 logarithm</span></div>
+            <div class="help-row"><span class="help-key">log(x, n)</span><span class="help-desc">logarithm base n</span></div>
+            <div class="help-row"><span class="help-key">exp(x)</span><span class="help-desc">e^x</span></div>
+            <div class="help-row"><span class="help-key">gamma(x)</span><span class="help-desc">gamma function Γ(x)</span></div>
+            <div class="help-row"><span class="help-key">x!  factorial(x)</span><span class="help-desc">factorial — uses Γ(x+1) for non-integers</span></div>
+            <div class="help-row"><span class="help-key">gcd(n, m)</span><span class="help-desc">greatest common divisor</span></div>
+            <div class="help-row"><span class="help-key">lcm(n, m)</span><span class="help-desc">least common multiple</span></div>
+            <div class="help-row"><span class="help-key">prime(n)</span><span class="help-desc">nth prime number</span></div>
+          </div>
+        </div>
+
+        <!-- CALCULUS -->
+        <div class="help-section" id="help-calculus">
+          <div class="help-group">
+            <div class="help-group-title">Derivatives</div>
+            <div class="help-row"><span class="help-key">d/dx(f(x))</span><span class="help-desc">first derivative of f (numerical)</span></div>
+            <div class="help-row"><span class="help-key">d^2/dx^2(f(x))</span><span class="help-desc">second derivative — n can also be a variable</span></div>
+            <div class="help-row"><span class="help-key">f'(x)</span><span class="help-desc">prime notation for derivative</span></div>
+            <div class="help-row"><span class="help-key">f''(x)</span><span class="help-desc">second derivative using primes</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Integrals</div>
+            <div class="help-row"><span class="help-key">int(f(t), t, a, b)</span><span class="help-desc">definite integral ∫ₐᵇ f(t) dt</span></div>
+            <div class="help-row"><span class="help-key">int(f(t), t)</span><span class="help-desc">indefinite integral ∫ f(t) dt</span></div>
+            <div class="help-row"><span class="help-key">iint(f(t,u), t, u, a₁, b₁, a₂, b₂)</span><span class="help-desc">double integral ∬ f dt du</span></div>
+            <div class="help-row"><span class="help-key">iiint(…)</span><span class="help-desc">triple integral — add more i's for higher dimensions (up to 9)</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Series &amp; sums</div>
+            <div class="help-row"><span class="help-key">sum(f(n), n, a, b)</span><span class="help-desc">Σ f(n) from n=a to b</span></div>
+            <div class="help-row"><span class="help-key">prod(f(n), n, a, b)</span><span class="help-desc">Π f(n) from n=a to b</span></div>
+          </div>
+        </div>
+
+        <!-- CURVES -->
+        <div class="help-section" id="help-curves">
+          <div class="help-group">
+            <div class="help-group-title">Implicit equations</div>
+            <div class="help-note">Any equation of the form f(x, y) = g(x, y) is plotted as an implicit curve using marching squares.</div>
+            <div class="help-row"><span class="help-key">x^2 + y^2 = 25</span><span class="help-desc">circle of radius 5</span></div>
+            <div class="help-row"><span class="help-key">y^2 = x^3 - x</span><span class="help-desc">elliptic curve</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Parametric curves</div>
+            <div class="help-note">Wrap two t-expressions in parentheses separated by a comma. Click ⚙ on the t-range control to adjust the interval and step count.</div>
+            <div class="help-row"><span class="help-key">(cos(t), sin(t))</span><span class="help-desc">unit circle</span></div>
+            <div class="help-row"><span class="help-key">(t, t^2)</span><span class="help-desc">parabola (parametric)</span></div>
+            <div class="help-row"><span class="help-key">(sin(2*t), sin(3*t))</span><span class="help-desc">Lissajous figure</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Polar curves</div>
+            <div class="help-note">Must start with <em>r =</em>. θ is written as <em>t</em>. Default range is 0 to 2π — adjust with ⚙.</div>
+            <div class="help-row"><span class="help-key">r = sin(t)</span><span class="help-desc">polar circle</span></div>
+            <div class="help-row"><span class="help-key">r = 1 + cos(t)</span><span class="help-desc">cardioid</span></div>
+            <div class="help-row"><span class="help-key">r = cos(3*t)</span><span class="help-desc">3-petal rose</span></div>
+            <div class="help-row"><span class="help-key">r = t</span><span class="help-desc">Archimedean spiral</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Inequalities</div>
+            <div class="help-note">Regions are shaded. Strict inequalities (&lt; or &gt;) use a dashed boundary line.</div>
+            <div class="help-row"><span class="help-key">y &lt;= x^2</span><span class="help-desc">region below parabola</span></div>
+            <div class="help-row"><span class="help-key">x^2 + y^2 &lt;= 25</span><span class="help-desc">filled circle</span></div>
+            <div class="help-row"><span class="help-key">x &lt;= 3</span><span class="help-desc">vertical half-plane</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Piecewise functions</div>
+            <div class="help-note">Separate pieces with <em>;</em>. Conditions support simple and compound inequalities.</div>
+            <div class="help-row"><span class="help-key">f(x) = { x^2 if x &gt;= 0; -x if x &lt; 0</span><span class="help-desc">two-piece function</span></div>
+            <div class="help-row"><span class="help-key">{ x if x &lt; 0; x^2 if 0 &lt;= x &lt;= 2; x^3 if x &gt; 2</span><span class="help-desc">three-piece (anonymous)</span></div>
+          </div>
+        </div>
+
+        <!-- ADVANCED -->
+        <div class="help-section" id="help-advanced">
+          <div class="help-group">
+            <div class="help-group-title">Recurrence relations</div>
+            <div class="help-note">Define the rule and initial value(s) on separate lines. To plot, add a Table and set the x column header to <em>n</em> and y column header to <em>F(n)</em>.</div>
+            <div class="help-row"><span class="help-key">F(n) = F(n-1) + F(n-2)</span><span class="help-desc">recurrence rule</span></div>
+            <div class="help-row"><span class="help-key">F(1) = 1</span><span class="help-desc">initial value (add as a separate equation)</span></div>
+            <div class="help-row"><span class="help-key">F(a)</span><span class="help-desc">evaluate recurrence at variable a</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Complex numbers</div>
+            <div class="help-note">Complex mode is off by default. Turn it on in ⚙ Settings. Two sub-modes are available.</div>
+            <div class="help-row"><span class="help-key">i^2</span><span class="help-desc">evaluates to −1 (works even without complex mode)</span></div>
+            <div class="help-row"><span class="help-key">e^(i*t)</span><span class="help-desc"><em>Parametric mode</em> — traces a complex path as t varies</span></div>
+            <div class="help-row"><span class="help-key">sin(z)</span><span class="help-desc"><em>Domain color mode</em> — select equation containing z in Settings</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Axis &amp; grid settings</div>
+            <div class="help-note">Open ⚙ Settings in the top-right corner to adjust axes.</div>
+            <div class="help-row"><span class="help-key">Log scale</span><span class="help-desc">switch x or y axis to logarithmic</span></div>
+            <div class="help-row"><span class="help-key">Multiply</span><span class="help-desc">scale all axis values by a constant factor</span></div>
+            <div class="help-row"><span class="help-key">Hide grid/axes</span><span class="help-desc">toggle grid lines and axis lines independently</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Navigation</div>
+            <div class="help-row"><span class="help-key">Scroll</span><span class="help-desc">zoom in / out</span></div>
+            <div class="help-row"><span class="help-key">Drag</span><span class="help-desc">pan the view</span></div>
+            <div class="help-row"><span class="help-key">Reset View</span><span class="help-desc">return to origin at default zoom</span></div>
+            <div class="help-row"><span class="help-key">Export PNG</span><span class="help-desc">download the current graph as an image</span></div>
+            <div class="help-row"><span class="help-key">Save / Load</span><span class="help-desc">save all equations and settings to a .deneb file, reload later</span></div>
+          </div>
+        </div>
+
+        <!-- ORGANIZE -->
+        <div class="help-section" id="help-organize">
+          <div class="help-group">
+            <div class="help-group-title">Adding items</div>
+            <div class="help-note">Click <em>+ Add Equation</em> to add a new equation row. Click the <em>＋</em> button in the header to add notes, folders, or tables.</div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Notes</div>
+            <div class="help-row"><span class="help-key">Note</span><span class="help-desc">freeform text label — useful for annotating your work</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Folders</div>
+            <div class="help-row"><span class="help-key">Folder</span><span class="help-desc">group equations and notes — collapse/expand to keep things tidy. Drag items into a folder's children area.</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Tables</div>
+            <div class="help-note">Enter x and y values in the table cells to plot discrete points. Rename the column headers to control what's plotted.</div>
+            <div class="help-row"><span class="help-key">Connect</span><span class="help-desc">toggle a dotted line connecting the points (sorted by x)</span></div>
+            <div class="help-row"><span class="help-key">x col = n, y col = F(n)</span><span class="help-desc">auto-fill table from a recurrence relation</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Drag to reorder</div>
+            <div class="help-note">Hover any row to reveal the ⠿ drag handle on the left. Drag rows to reorder them, or drag into a folder's indented area to group them.</div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Quick Insert bar</div>
+            <div class="help-note">The button strip above this guide lets you instantly insert common expressions into the focused equation — integrals, sums, parametric curves, polar curves, and more.</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+  <!-- end help modal -->
+
+  
   <div class="sidebar-resize-handle" id="sidebarResizeHandle"></div>
+
 
   <div class="canvas-wrap" id="cWrap">
     <canvas id="gc"></canvas>
     <div class="hud" id="hud">x: 0.000  y: 0.000</div>
     <div class="hud-r" id="hudR">zoom: 1.00×</div>
     <div class="canvas-tip">Scroll to zoom · Drag to pan</div>
+  </div>
+
+
   </div>
 </div>
 
@@ -1384,7 +1727,7 @@ input::-webkit-inner-spin-button {
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v0.6.6
+//  MATH ENGINE v0.6.7
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -6227,7 +6570,7 @@ canvas.addEventListener('touchend', ()=>{ dragging=false; lastPinch=null; });
 function zoom(f) { sc=Math.max(4,Math.min(8000,sc*f)); render(); }
 function resetView() { vx=0; vy=0; sc=80; render(); }
 function exportPNG() {
-  const a=document.createElement('a'); a.download='mathengine.png'; a.href=canvas.toDataURL(); a.click();
+  const a=document.createElement('a'); a.download='Deneb.png'; a.href=canvas.toDataURL(); a.click();
 }
 
 // ══════════════════════════════════════════════════════
@@ -6937,7 +7280,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.6.6',
+    _version:        '0.6.7',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
@@ -7168,8 +7511,27 @@ function _syncSettingsPanelUI() {
 }
 
 // ══════════════════════════════════════════════════════
-//  INIT
+//  HELP MODAL
 // ══════════════════════════════════════════════════════
+function openHelp() {
+  document.getElementById('helpBackdrop').classList.add('open');
+}
+function closeHelp(e) {
+  if (!e || e.target === document.getElementById('helpBackdrop')) {
+    document.getElementById('helpBackdrop').classList.remove('open');
+  }
+}
+function showHelpTab(id, btn) {
+  document.querySelectorAll('.help-section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.help-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('help-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('helpBackdrop').classList.remove('open');
+});
+
+// ══ INIT
 window.addEventListener('resize', resize);
 resize();
 addEq('');
