@@ -198,7 +198,7 @@ header {
   position: relative;
   flex-shrink: 0;
 }
-.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality):not(.is-piecewise):not(.is-polar):not(.is-cmplx):not(.is-point):not(.is-point-draggable) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality):not(.is-piecewise):not(.is-polar):not(.is-cmplx):not(.is-point):not(.is-point-draggable):not(.is-vectorfield) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
 .eq-row.has-error { border-color: var(--accent2); }
 .eq-row.is-funcdef { border-color: rgba(93,255,160,0.4); }
 .eq-row.is-vardef  { border-color: rgba(91,200,245,0.35); }
@@ -1158,6 +1158,21 @@ input::-webkit-inner-spin-button {
   padding: 0 10px;
 }
 .help-tabs::-webkit-scrollbar { display: none; }
+
+@media (max-width: 700px) {
+  .help-tabs {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border2) transparent;
+    padding-bottom: 4px;
+  }
+  .help-tabs::-webkit-scrollbar { display: block; height: 3px; }
+  .help-tabs::-webkit-scrollbar-track { background: transparent; }
+  .help-tabs::-webkit-scrollbar-thumb {
+    background: var(--border2);
+    border-radius: 2px;
+  }
+  .help-tabs::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+}
 .help-tab {
   background: none; border: none; border-bottom: 2px solid transparent;
   color: var(--muted2); font-size: 11px; padding: 8px 11px;
@@ -1229,6 +1244,60 @@ input::-webkit-inner-spin-button {
 .eq-badge.badge-cmplx { background:rgba(64,207,207,0.1); color:#40cfcf; border:1px solid rgba(64,207,207,0.25); }
 .eq-row.is-cmplx { border-color: rgba(64,207,207,0.42); }
 .eq-row.is-cmplx:focus-within { border-color: rgba(64,207,207,0.65); box-shadow: 0 0 0 2px rgba(64,207,207,0.12); }
+
+/* ── VECTOR FIELDS ── */
+.eq-badge.badge-vf { background:rgba(255,159,94,0.12); color:#ff9f5e; border:1px solid rgba(255,159,94,0.3); }
+.eq-row.is-vectorfield { border-color: rgba(255,159,94,0.45); }
+.eq-row.is-vectorfield:focus-within { border-color: rgba(255,159,94,0.68); box-shadow: 0 0 0 2px rgba(255,159,94,0.12); }
+
+/* ── VECTOR FIELD SETTINGS ── */
+.vf-settings-grid {
+  display: flex; flex-direction: column; gap: 8px;
+}
+.vf-toggle-row {
+  display: flex; align-items: center;
+}
+.vf-toggle-btn {
+  flex: 1;
+  background: transparent;
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--muted2);
+  font-size: 10.5px;
+  font-family: var(--code-font);
+  letter-spacing: 0.03em;
+  padding: 4px 8px;
+  cursor: pointer;
+  transition: all .15s;
+  display: flex; align-items: center; gap: 6px;
+  user-select: none;
+  text-align: left;
+}
+.vf-toggle-btn::before {
+  content: '';
+  width: 7px; height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border2);
+  flex-shrink: 0;
+  transition: all .15s;
+}
+.vf-toggle-btn:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+.vf-toggle-btn:hover::before {
+  border-color: var(--accent);
+}
+.vf-toggle-btn.active {
+  background: var(--accent-dim);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.vf-toggle-btn.active::before {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 5px var(--accent);
+}
 
 /* ── MOBILE LAYOUT ── */
 @media (max-width: 700px) {
@@ -1344,7 +1413,7 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.6.9</span>
+    <span class="logo-version">v0.7.0</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
@@ -1417,6 +1486,51 @@ input::-webkit-inner-spin-button {
         <span class="settings-row-label">Multiply</span>
         <input type="number" class="settings-num-inp" id="yMultiplyInp" value="1" step="any" min="0.0001" title="Multiply all y values by this factor">
         <button class="settings-reset-btn" onclick="resetAxisMultiply('y')">Reset</button>
+      </div>
+    </div>
+    <div>
+      <div class="settings-section-label">Vector Fields</div>
+      <div class="vf-settings-grid">
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Density</span>
+          <input type="range" class="settings-range" id="vfDensityInp" min="5" max="40" value="20"
+            oninput="vectorFieldSettings.gridDensity=+this.value;document.getElementById('vfDensityLbl').textContent=this.value;render()">
+          <span id="vfDensityLbl" style="min-width:22px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">20</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Length</span>
+          <input type="range" class="settings-range" id="vfLengthInp" min="10" max="200" value="70"
+            oninput="vectorFieldSettings.lengthScale=+this.value/100;document.getElementById('vfLengthLbl').textContent=Math.round(this.value)+'%';render()">
+          <span id="vfLengthLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">70%</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Opacity</span>
+          <input type="range" class="settings-range" id="vfOpacityInp" min="5" max="100" value="85"
+            oninput="vectorFieldSettings.opacity=+this.value/100;document.getElementById('vfOpacityLbl').textContent=this.value+'%';render()">
+          <span id="vfOpacityLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">85%</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Head size</span>
+          <input type="range" class="settings-range" id="vfHeadInp" min="0" max="14" value="6"
+            oninput="vectorFieldSettings.arrowHeadSize=+this.value;document.getElementById('vfHeadLbl').textContent=this.value+'px';render()">
+          <span id="vfHeadLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">6px</span>
+        </div>
+        <div style="display:flex;gap:6px;padding:2px 0">
+          <div class="vf-toggle-row">
+            <button class="vf-toggle-btn" id="vfNormalizeBtn"
+              onclick="vectorFieldSettings.normalize=!vectorFieldSettings.normalize;this.classList.toggle('active',vectorFieldSettings.normalize);document.getElementById('vfNormalizeChk').checked=vectorFieldSettings.normalize;render()">
+              Normalize lengths
+            </button>
+            <input type="checkbox" id="vfNormalizeChk" style="display:none" onchange="vectorFieldSettings.normalize=this.checked;document.getElementById('vfNormalizeBtn').classList.toggle('active',this.checked);render()">
+          </div>
+          <div class="vf-toggle-row">
+            <button class="vf-toggle-btn" id="vfColorMagBtn"
+              onclick="vectorFieldSettings.colorByMag=!vectorFieldSettings.colorByMag;this.classList.toggle('active',vectorFieldSettings.colorByMag);document.getElementById('vfColorMagChk').checked=vectorFieldSettings.colorByMag;render()">
+              Color by magnitude
+            </button>
+            <input type="checkbox" id="vfColorMagChk" style="display:none" onchange="vectorFieldSettings.colorByMag=this.checked;document.getElementById('vfColorMagBtn').classList.toggle('active',this.checked);render()">
+          </div>
+        </div>
       </div>
     </div>
     <div id="complexSettingsSection">
@@ -1553,7 +1667,11 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('r <= 1 + cos(t)')" title="Cardioid filled region" style="font-size:11px;font-family:var(--code-font)">r≤card</button>
       <button class="qi-btn" onclick="insertSnippet('f(x) = { x if x < 0; x^2 if 0 <= x <= 2; x^3 if x > 2')" title="3-piece piecewise" style="font-size:11px;font-family:var(--code-font)">{pw×3}</button>
       <button class="qi-btn" onclick="insertSnippet('(3, 4)')" title="Point at (3,4)" style="font-size:11px;font-family:var(--code-font)">(3,4)</button>
-      <button class="qi-btn" onclick="insertSnippet('(a, b)')" title="Draggable point — define a=… and b=… first" style="font-size:11px;font-family:var(--code-font)">(a,b)</button>    
+      <button class="qi-btn" onclick="insertSnippet('(a, b)')" title="Draggable point — define a=… and b=… first" style="font-size:11px;font-family:var(--code-font)">(a,b)</button>
+      <button class="qi-btn" onclick="insertSnippet('[y, -x]')" title="Rotation vector field" style="font-size:11px;font-family:var(--code-font)">[y,−x]</button>
+      <button class="qi-btn" onclick="insertSnippet('[x, y]')" title="Radial vector field" style="font-size:11px;font-family:var(--code-font)">[x,y]</button>
+      <button class="qi-btn" onclick="insertSnippet('[1, sin(x)]')" title="Slope field for dy/dx = sin(x)" style="font-size:11px;font-family:var(--code-font)">[1,f(x,y)]</button>
+      <button class="qi-btn" onclick="insertSnippet('[sin(y), cos(x)]')" title="Oscillating vector field" style="font-size:11px;font-family:var(--code-font)">[sin,cos]</button>
     </div>
 
     <div class="help-btn-wrap">
@@ -1576,6 +1694,7 @@ input::-webkit-inner-spin-button {
         <button class="help-tab" onclick="showHelpTab('calculus',this)">Calculus</button>
         <button class="help-tab" onclick="showHelpTab('curves',this)">Curves</button>
         <button class="help-tab" onclick="showHelpTab('advanced',this)">Advanced</button>
+        <button class="help-tab" onclick="showHelpTab('vectorfields',this)">Vector Fields</button>
         <button class="help-tab" onclick="showHelpTab('organize',this)">Organize</button>
       </div>
       <div class="help-body">
@@ -1767,6 +1886,46 @@ input::-webkit-inner-spin-button {
           </div>
         </div>
 
+        <!-- VECTOR FIELDS -->
+        <div class="help-section" id="help-vectorfields">
+          <div class="help-group">
+            <div class="help-group-title">What is a vector field?</div>
+            <div class="help-note">A vector field assigns a 2D vector <em>(P, Q)</em> to every point <em>(x, y)</em> in the plane. Deneb draws an arrow at each grid point showing the direction and (optionally) magnitude of the field.</div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Syntax</div>
+            <div class="help-note">Use <em>square brackets</em> to distinguish vector fields from parametric curves (which use round brackets).</div>
+            <div class="help-row"><span class="help-key">[P(x,y), Q(x,y)]</span><span class="help-desc">vector field with x-component P and y-component Q</span></div>
+            <div class="help-row"><span class="help-key">[y, -x]</span><span class="help-desc">rotation field — arrows circle the origin counterclockwise</span></div>
+            <div class="help-row"><span class="help-key">[x, y]</span><span class="help-desc">radial field — arrows point away from the origin</span></div>
+            <div class="help-row"><span class="help-key">[-y, x]</span><span class="help-desc">counterclockwise rotation field</span></div>
+            <div class="help-row"><span class="help-key">[sin(y), cos(x)]</span><span class="help-desc">oscillating field</span></div>
+            <div class="help-row"><span class="help-key">[x-y, x+y]</span><span class="help-desc">spiral source field</span></div>
+            <div class="help-row"><span class="help-key">[1, sin(x)]</span><span class="help-desc">slope field for dy/dx = sin(x)</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Slope fields (ODEs)</div>
+            <div class="help-note">To visualize the slope field of an ODE <em>dy/dx = f(x,y)</em>, write <em>[1, f(x,y)]</em>. Enable <em>Normalize lengths</em> in Settings so all arrows are the same size.</div>
+            <div class="help-row"><span class="help-key">[1, x]</span><span class="help-desc">slope field for y' = x</span></div>
+            <div class="help-row"><span class="help-key">[1, y]</span><span class="help-desc">slope field for y' = y (exponential growth)</span></div>
+            <div class="help-row"><span class="help-key">[1, x*y]</span><span class="help-desc">slope field for y' = xy</span></div>
+            <div class="help-row"><span class="help-key">[1, y*(1-y)]</span><span class="help-desc">slope field for the logistic equation</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Settings (⚙ panel → Vector Fields)</div>
+            <div class="help-row"><span class="help-key">Density</span><span class="help-desc">number of arrows per row and column — higher = more arrows, more detail</span></div>
+            <div class="help-row"><span class="help-key">Length</span><span class="help-desc">scale factor for arrow length relative to cell size</span></div>
+            <div class="help-row"><span class="help-key">Opacity</span><span class="help-desc">transparency of all arrows — useful when overlaying with other curves</span></div>
+            <div class="help-row"><span class="help-key">Head size</span><span class="help-desc">pixel size of the arrowhead</span></div>
+            <div class="help-row"><span class="help-key">Normalize lengths</span><span class="help-desc">all arrows drawn at the same length — useful for slope fields and direction fields</span></div>
+            <div class="help-row"><span class="help-key">Color by magnitude</span><span class="help-desc">arrows are colored blue (slow) → cyan → green → yellow → red (fast) based on vector magnitude, overriding the equation color</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Tips</div>
+            <div class="help-note">Vector fields respond to slider variables. Define <em>a = 1</em> and use <em>[a*y, -x]</em> to animate how changing a parameter affects the field in real time.</div>
+          </div>
+        </div>
+
         <!-- ORGANIZE -->
         <div class="help-section" id="help-organize">
           <div class="help-group">
@@ -1832,7 +1991,7 @@ input::-webkit-inner-spin-button {
   </button>
 </div>
 
-<!-- Google tag (gtag.js) -->
+  <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -1845,7 +2004,7 @@ input::-webkit-inner-spin-button {
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v0.6.9
+//  MATH ENGINE v0.7.0
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -3464,6 +3623,33 @@ function compile(raw) {
     } // end if (trimmed.length > 0)
   }
 
+  // -0.5. Vector field: [P(x,y), Q(x,y)]
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    const _vfInner = trimmed.slice(1, -1);
+    let _vfDepth = 0, _vfSplit = -1;
+    for (let _i = 0; _i < _vfInner.length; _i++) {
+      if (_vfInner[_i] === '(') _vfDepth++;
+      else if (_vfInner[_i] === ')') _vfDepth--;
+      else if (_vfInner[_i] === ',' && _vfDepth === 0) { _vfSplit = _i; break; }
+    }
+    if (_vfSplit !== -1) {
+      const _pRaw = _vfInner.slice(0, _vfSplit).trim();
+      const _qRaw = _vfInner.slice(_vfSplit + 1).trim();
+      if (_pRaw && _qRaw) {
+        const _pAst = new Parser(tokenize(preproc(_pRaw))).parse();
+        const _qAst = new Parser(tokenize(preproc(_qRaw))).parse();
+        const _pFn  = (x, y) => evalXY(_pAst, x, y, getVarsEnv());
+        const _qFn  = (x, y) => evalXY(_qAst, x, y, getVarsEnv());
+        return {
+          fn: null, ast: _pAst, ast2: _qAst,
+          funcDef: false, varDef: false,
+          vectorField: true, pFn: _pFn, qFn: _qFn,
+          pRaw: _pRaw, qRaw: _qRaw,
+        };
+      }
+    }
+  }
+
   // 0. Point or Parametric: ( expr1, expr2 )
   const paramParsed = parseParametric(trimmed);
   if (paramParsed) {
@@ -3872,6 +4058,15 @@ const axisSettings = {
   showXAxis: true,
   showYAxis: true,
   showGrid: true,
+};
+
+const vectorFieldSettings = {
+  gridDensity: 20,    // arrows per row and column
+  lengthScale: 0.70,  // fraction of cell size
+  opacity: 0.85,
+  arrowHeadSize: 6,   // pixels
+  normalize: false,   // all arrows same length
+  colorByMag: false,  // color by magnitude (blue→red)
 };
 
 // Apply axis transforms: math coords → display coords
@@ -4652,6 +4847,7 @@ function addEq(expr='') {
                   hidden:false,
                   polar:false, polarFn:null, polarInequality:false,
                   isPoint:false, xVarName:null, yVarName:null, isDraggable:false,
+                  vectorField:false, pFn:null, qFn:null,
                   _exact: null
                 };
   equations.push(eq);
@@ -4806,6 +5002,7 @@ function compileEq(eq) {
   eq.polar=false; eq.polarFn=null; eq.polarInequality=false;
   eq.inequality=false; eq.ineqOp=null; eq.ineqFn=null; eq.boundaryFn=null;
   eq.isPoint=false; eq.xVarName=null; eq.yVarName=null; eq.isDraggable=false;
+  eq.vectorField=false; eq.pFn=null; eq.qFn=null;
   eq.ast2 = null;
 
   if (!eq.raw.trim()) {
@@ -4847,6 +5044,9 @@ function compileEq(eq) {
     eq.polar       = res.polar       || false;
     eq.polarFn     = res.polarFn     || null;
     eq.polarInequality = res.polarInequality || false;
+    eq.vectorField  = res.vectorField  || false;
+    eq.pFn          = res.pFn          || null;
+    eq.qFn          = res.qFn          || null;
     // Point
     eq.isPoint     = res.isPoint     || false;
     eq.xVarName    = res.xVarName    || null;
@@ -5074,6 +5274,8 @@ function updateRow(eq, rowEl) {
       const yDisp = isFinite(yv) ? fmtDisplayNum(yv, 6) : '?';
       const drag = eq.isDraggable ? ' <span style="font-size:0.7em;color:var(--green);font-family:var(--code-font)">drag</span>' : '';
       w.innerHTML = `<span class="mparen" style="color:#ffd166">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:#ffd166">)</span><span class="mop" style="padding-left:6px;color:var(--muted);font-size:0.8em">= (${xDisp}, ${yDisp})</span>${drag}`;
+    } else if (eq.vectorField) {
+      w.innerHTML = `<span class="mparen" style="color:var(--orange)">[</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:var(--orange)">]</span>`;
     } else if (eq.isDomainExpr) {
       // Domain coloring expression with z — just render the AST as typed, no evaluation
       w.innerHTML = toHTML(eq.ast);
@@ -5154,11 +5356,12 @@ function updateRow(eq, rowEl) {
   } else if (errEl) errEl.remove();
 
   // Badge
-  row.classList.toggle('is-cmplx', !!eq.complexParametric);
+  row.classList.toggle('is-vectorfield', !!eq.vectorField && !!eq.raw.trim());
   let badge = row.querySelector('.eq-badge');
-  if (eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric) {
+  if (eq.vectorField || eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric) {
     if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
-    if (eq.isPiecewise)         { badge.className='eq-badge badge-pw'; badge.textContent = eq.fname ? `pw` : 'pw'; }
+    if (eq.vectorField)         { badge.className='eq-badge badge-vf'; badge.textContent='field'; }
+    else if (eq.isPiecewise)    { badge.className='eq-badge badge-pw'; badge.textContent = eq.fname ? `pw` : 'pw'; }
     else if (eq.funcDef)        { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
     else if (eq.varDef)         { badge.className='eq-badge badge-var';        badge.textContent='var'; }
     else if (eq.complexParametric) { badge.className='eq-badge badge-cmplx'; badge.textContent='ℂ'; }
@@ -6111,6 +6314,97 @@ function _touchDomainInteract() {
   }, 120);
 }
 
+// ── VECTOR FIELD RENDERER ──
+function magnitudeColor(norm) {
+  // Blue (0) → Cyan → Green → Yellow → Red (1)
+  const r = Math.round(Math.min(255, norm * 2 * 255));
+  const g = Math.round(Math.min(255, (1 - Math.abs(norm - 0.5) * 2) * 255));
+  const b = Math.round(Math.max(0, (1 - norm * 2) * 255));
+  return `rgb(${r},${g},${b})`;
+}
+
+function drawVectorField(eq) {
+  if (!eq.pFn || !eq.qFn) return;
+  const vs = vectorFieldSettings;
+  const nx = Math.max(4, Math.min(60, vs.gridDensity));
+  const ny = Math.max(4, Math.min(60, vs.gridDensity));
+
+  const fxMin = vx - W/(2*sc), fxMax = vx + W/(2*sc);
+  const fyMin = vy - H/(2*sc), fyMax = vy + H/(2*sc);
+  const dx = (fxMax - fxMin) / nx;
+  const dy = (fyMax - fyMin) / ny;
+  const cellPx = Math.min(W / nx, H / ny); // pixel size of one cell
+
+  // Pre-sample all grid points
+  let maxMag = 0;
+  const samples = [];
+  for (let j = 0; j <= ny; j++) {
+    for (let i = 0; i <= nx; i++) {
+      const fx = fxMin + i * dx;
+      const fy = fyMin + j * dy;
+      const { x: mx, y: my } = displayToMath(fx, fy);
+      let p, q;
+      try { p = eq.pFn(mx, my); q = eq.qFn(mx, my); } catch { continue; }
+      if (!isFinite(p) || !isFinite(q) || isNaN(p) || isNaN(q)) continue;
+      const mag = Math.sqrt(p * p + q * q);
+      if (mag > maxMag) maxMag = mag;
+      samples.push({ fx, fy, p, q, mag });
+    }
+  }
+  if (maxMag === 0 || samples.length === 0) return;
+
+  const arrowLen = cellPx * vs.lengthScale * 0.5;
+  const headSize = vs.arrowHeadSize;
+  const hA = Math.PI / 6; // 30° arrowhead half-angle
+
+  ctx.save();
+  ctx.globalAlpha = vs.opacity;
+  ctx.lineWidth = 1.5;
+  ctx.lineJoin = 'round';
+
+  for (const { fx, fy, p, q, mag } of samples) {
+    const sx = W / 2 + (fx - vx) * sc;
+    const sy = H / 2 - (fy - vy) * sc;
+    const norm = mag / maxMag;
+
+    // Arrow length: normalized = fixed; otherwise scale by sqrt(norm) for visual balance
+    const len = vs.normalize ? arrowLen : arrowLen * (0.15 + 0.85 * Math.sqrt(norm));
+    if (len < 0.5) continue;
+
+    const angle = Math.atan2(-q, p); // negate q: screen y is flipped
+    const cos = Math.cos(angle), sin = Math.sin(angle);
+    const ex = sx + cos * len;
+    const ey = sy + sin * len;
+
+    const color = vs.colorByMag ? magnitudeColor(norm) : eq.color;
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.shadowColor = color;
+    ctx.shadowBlur = vs.colorByMag ? 0 : 3;
+
+    // Stem — start slightly back from center so arrowhead tip leads
+    const stemBack = len * 0.18;
+    ctx.beginPath();
+    ctx.moveTo(sx - cos * stemBack, sy - sin * stemBack);
+    ctx.lineTo(ex, ey);
+    ctx.stroke();
+
+    // Arrowhead
+    if (headSize > 0 && len > headSize * 0.6) {
+      ctx.beginPath();
+      ctx.moveTo(ex, ey);
+      ctx.lineTo(ex - headSize * Math.cos(angle - hA), ey - headSize * Math.sin(angle - hA));
+      ctx.lineTo(ex - headSize * Math.cos(angle + hA), ey - headSize * Math.sin(angle + hA));
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  ctx.restore();
+}
+
 let _renderPending = false;
 function render() {
   if (_renderPending) return;
@@ -6171,6 +6465,7 @@ function _doRender() {
   equations.forEach(eq => {
     if (eq.hidden) return;
     if (eq.inequality || eq.polarInequality) return; // already drawn above
+    if (eq.vectorField && eq.pFn && eq.qFn) drawVectorField(eq);
     if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
     if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
     if (eq.parametric && eq.xFn && eq.yFn) drawParametricEq(eq);
@@ -7893,6 +8188,9 @@ function saveSession() {
   // Axis settings UI state (mirrors axisSettings object)
   const axisSave = Object.assign({}, axisSettings);
 
+  // Vector field settings
+  const vfSave = Object.assign({}, vectorFieldSettings);
+
   // Complex settings (all primitives — safe to JSON)
   const cmplxSave = {
     enabled:        complexSettings.enabled,
@@ -7907,7 +8205,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.6.9',
+    _version:        '0.7.0',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
@@ -7915,6 +8213,7 @@ function saveSession() {
     vx, vy, sc,
     // settings panel state
     axisSettings:    axisSave,
+    vectorFieldSettings: vfSave,
     complexSettings: cmplxSave,
     // data
     equations:   eqsData,
@@ -7971,6 +8270,9 @@ function _applySession(s) {
   // ── Axis settings (data) ──
   if (s.axisSettings) Object.assign(axisSettings, s.axisSettings);
 
+  // ── Vector field settings (data) ──
+  if (s.vectorFieldSettings) Object.assign(vectorFieldSettings, s.vectorFieldSettings);
+
   // ── Complex settings (data) ──
   if (s.complexSettings) Object.assign(complexSettings, s.complexSettings);
 
@@ -8006,6 +8308,7 @@ function _applySession(s) {
         strict: false, isGt: false,
         polar: false, polarFn: null, polarInequality: false,
         isPoint: false, xVarName: null, yVarName: null, isDraggable: false,
+        vectorField: false, pFn: null, qFn: null,
         _exact: null,
       });
     });
@@ -8095,6 +8398,21 @@ function _applySession(s) {
 
 // Sync every control in the settings panel to the current axisSettings / complexSettings values
 function _syncSettingsPanelUI() {
+  // ── Vector field settings ──
+  const vf = vectorFieldSettings;
+  const _vfSet = (id, val, lblId, fmt) => {
+    const el = document.getElementById(id); if (el) el.value = val;
+    const lb = document.getElementById(lblId); if (lb) lb.textContent = fmt(val);
+  };
+  _vfSet('vfDensityInp', vf.gridDensity,    'vfDensityLbl', v => String(v));
+  _vfSet('vfLengthInp',  Math.round(vf.lengthScale*100), 'vfLengthLbl', v => v+'%');
+  _vfSet('vfOpacityInp', Math.round(vf.opacity*100),     'vfOpacityLbl', v => v+'%');
+  _vfSet('vfHeadInp',    vf.arrowHeadSize,  'vfHeadLbl',    v => v+'px');
+  const vfNorm = document.getElementById('vfNormalizeChk'); if (vfNorm) vfNorm.checked = vf.normalize;
+  const vfNormBtn = document.getElementById('vfNormalizeBtn'); if (vfNormBtn) vfNormBtn.classList.toggle('active', vf.normalize);
+  const vfCol  = document.getElementById('vfColorMagChk');  if (vfCol)  vfCol.checked  = vf.colorByMag;
+  const vfColBtn = document.getElementById('vfColorMagBtn'); if (vfColBtn) vfColBtn.classList.toggle('active', vf.colorByMag);
+
   // ── Axis visibility ──
   function syncSeg(segId, activeIndex) {
     const seg = document.getElementById(segId);
