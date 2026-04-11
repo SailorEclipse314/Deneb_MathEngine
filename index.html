@@ -1841,7 +1841,7 @@ input::-webkit-inner-spin-button {
 
   gtag('config', 'G-ZKM2E40YW4');
 </script>
-  
+
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
@@ -2509,7 +2509,9 @@ class Parser {
         const body = this.parseAddSub();
         this.expect(')');
         if (/^\d+$/.test(token)) {
-          return { k:'NDERIV', order: parseInt(token, 10), body };
+          const order = parseInt(token, 10);
+          if (order > 10) throw new Error(`Derivative order ${order} is not supported — maximum order is 10`);
+          return { k:'NDERIV', order, body };
         }
         return { k:'NDERIV', orderNode: { k:'VAR', v: token }, body };
       }
@@ -2613,18 +2615,50 @@ class Parser {
 // Central finite difference coefficients for derivatives of order 1-10.
 // coeffs c[], point offsets o[] (multiples of h), divisor d.
 // n-th derivative = sum(c[i] * f(x + o[i]*h)) / (h^n * d)
-const _FD_COEFFS = {
-  1:  { c: [-1, 0, 1],                              o: [-1,0,1],                  d: 2 },
-  2:  { c: [1, -2, 1],                              o: [-1,0,1],                  d: 1 },
-  3:  { c: [-1, 2, 0, -2, 1],                       o: [-2,-1,0,1,2],             d: 2 },
-  4:  { c: [1, -4, 6, -4, 1],                       o: [-2,-1,0,1,2],             d: 1 },
-  5:  { c: [-1, 4, -5, 0, 5, -4, 1],               o: [-3,-2,-1,0,1,2,3],       d: 2 },
-  6:  { c: [1, -6, 15, -20, 15, -6, 1],             o: [-3,-2,-1,0,1,2,3],       d: 1 },
-  7:  { c: [-1, 6, -14, 14, 0, -14, 14, -6, 1],    o: [-4,-3,-2,-1,0,1,2,3,4],  d: 2 },
-  8:  { c: [1, -8, 28, -56, 70, -56, 28, -8, 1],   o: [-4,-3,-2,-1,0,1,2,3,4],  d: 1 },
-  9:  { c: [-1,8,-27,48,-42,0,42,-48,27,-8,1],     o: [-5,-4,-3,-2,-1,0,1,2,3,4,5], d: 2 },
-  10: { c: [1,-10,45,-120,210,-252,210,-120,45,-10,1], o: [-5,-4,-3,-2,-1,0,1,2,3,4,5], d: 1 },
-};
+// ── Finite difference stencils, orders 1–10, built at startup via Fornberg's algorithm ──
+// Using wider stencils (9–17 points) ensures O(h^6) accuracy for all orders, which allows
+// a larger optimal h and therefore far less catastrophic cancellation than narrow stencils.
+// Step-size formula: h = (eps * sumAbsC)^(1/(n+6)) * scale, derived by balancing O(h^6)
+// truncation error against round-off error amplified by the stencil's coefficient sum.
+const _FD_COEFFS = (() => {
+  function _fornberg(m, pts) {
+    const n = pts.length;
+    const A = [];
+    for (let i = 0; i < n; i++) {
+      const row = [];
+      for (let j = 0; j < n; j++) {
+        let v = 1; for (let k = 0; k < i; k++) v *= pts[j];
+        let f = 1; for (let k = 1; k <= i; k++) f *= k;
+        row.push(v / f);
+      }
+      A.push(row);
+    }
+    const b = new Array(n).fill(0); b[m] = 1;
+    const M = A.map((row, i) => [...row, b[i]]);
+    for (let col = 0; col < n; col++) {
+      let mx = col;
+      for (let row = col+1; row < n; row++) if (Math.abs(M[row][col]) > Math.abs(M[mx][col])) mx = row;
+      [M[col], M[mx]] = [M[mx], M[col]];
+      for (let row = 0; row < n; row++) {
+        if (row === col) continue;
+        const f = M[row][col] / M[col][col];
+        for (let k = col; k <= n; k++) M[row][k] -= f * M[col][k];
+      }
+    }
+    const c = M.map((row, i) => row[n] / row[i]);
+    const maxC = Math.max(...c.map(Math.abs));
+    return c.map(v => Math.abs(v) < maxC * 1e-10 ? 0 : v);
+  }
+  const table = {};
+  for (let n = 1; n <= 10; n++) {
+    const N = Math.ceil((n + 6) / 2);
+    const pts = []; for (let i = -N; i <= N; i++) pts.push(i);
+    const c = _fornberg(n, pts);
+    const sumAbsC = c.reduce((s, v) => s + Math.abs(v), 0);
+    table[n] = { c, o: pts, sumAbsC };
+  }
+  return table;
+})();
 
 function nthDerivNum(bodyNode, x, env, order) {
   if (order === 0) return evalN(bodyNode, x, env);
@@ -2633,13 +2667,11 @@ function nthDerivNum(bodyNode, x, env, order) {
   const fd = _FD_COEFFS[order];
   if (!fd) return NaN;
 
-  // Optimal step size: balances truncation error vs floating-point cancellation.
-  // h_opt ~ eps^(1/(n+p)) where eps=2.2e-16, p=2 (order of accuracy of our schemes).
   const eps = 2.2e-16;
   const scale = Math.max(1, Math.abs(x));
-  const h = Math.pow(eps, 1 / (order + 2)) * scale;
+  const h = Math.pow(eps * fd.sumAbsC, 1 / (order + 6)) * scale;
 
-  const { c, o, d } = fd;
+  const { c, o } = fd;
   let sum = 0;
   for (let i = 0; i < c.length; i++) {
     if (c[i] === 0) continue;
@@ -2647,10 +2679,9 @@ function nthDerivNum(bodyNode, x, env, order) {
     if (!isFinite(fx)) return NaN;
     sum += c[i] * fx;
   }
-  // h^order
   let hpow = 1;
   for (let k = 0; k < order; k++) hpow *= h;
-  return sum / (hpow * d);
+  return sum / hpow;
 }
 
 // evalN: evaluate with 'x' as main variable (also used for parametric where x=t)
@@ -2831,7 +2862,7 @@ function evalN(node, x, env={}) {
         ? Math.round(evalN(node.orderNode, x, env))
         : node.order;
       if (!Number.isFinite(order) || order < 0 || order > 10)
-        throw new Error('Derivative order must be a non-negative integer ≤ 10');
+        throw new Error(`Derivative order ${order} is not supported — maximum order is 10`);
       return nthDerivNum(node.body, x, env, order);
     }
   }
@@ -4113,9 +4144,9 @@ function drawImplicit(implicitFn, color, lineDash) {
   if (lineDash) ctx.setLineDash(lineDash); else ctx.setLineDash([]);
 
   if (lineDash) {
-    // For dashed lines: collect all segments and chain them so the dash pattern
-    // flows continuously across the curve rather than resetting on each tiny segment
+    // Collect all marching-squares edge segments into screen-space pairs
     const segs = [];
+    const _pushSeg = (a, b) => segs.push([toScrPt(a.x,a.y), toScrPt(b.x,b.y)]);
     for (let j = 0; j < NY; j++) {
       const y0 = fyMin + j * dy, y1 = y0 + dy;
       for (let i = 0; i < CELLS; i++) {
@@ -4131,50 +4162,76 @@ function drawImplicit(implicitFn, color, lineDash) {
         const eR = lerp(vbr,vtr, x1,y0, x1,y1);
         const eT = lerp(vtl,vtr, x0,y1, x1,y1);
         const eL = lerp(vbl,vtl, x0,y0, x0,y1);
-        function pushSeg(a, b) { segs.push([toScrPt(a.x,a.y), toScrPt(b.x,b.y)]); }
         switch(idx) {
-          case  1: pushSeg(eB,eL); break;
-          case  2: pushSeg(eB,eR); break;
-          case  3: pushSeg(eL,eR); break;
-          case  4: pushSeg(eT,eR); break;
-          case  5: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){pushSeg(eB,eR);pushSeg(eT,eL);}else{pushSeg(eB,eL);pushSeg(eT,eR);} break; }
-          case  6: pushSeg(eB,eT); break;
-          case  7: pushSeg(eT,eL); break;
-          case  8: pushSeg(eT,eL); break;
-          case  9: pushSeg(eB,eT); break;
-          case 10: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){pushSeg(eB,eL);pushSeg(eT,eR);}else{pushSeg(eB,eR);pushSeg(eT,eL);} break; }
-          case 11: pushSeg(eT,eR); break;
-          case 12: pushSeg(eL,eR); break;
-          case 13: pushSeg(eB,eR); break;
-          case 14: pushSeg(eB,eL); break;
+          case  1: _pushSeg(eB,eL); break;
+          case  2: _pushSeg(eB,eR); break;
+          case  3: _pushSeg(eL,eR); break;
+          case  4: _pushSeg(eT,eR); break;
+          case  5: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){_pushSeg(eB,eR);_pushSeg(eT,eL);}else{_pushSeg(eB,eL);_pushSeg(eT,eR);} break; }
+          case  6: _pushSeg(eB,eT); break;
+          case  7: _pushSeg(eT,eL); break;
+          case  8: _pushSeg(eT,eL); break;
+          case  9: _pushSeg(eB,eT); break;
+          case 10: { const {x:cx,y:cy}=displayToMath((x0+x1)/2,(y0+y1)/2); const vc=implicitFn(cx,cy); if(vc<0){_pushSeg(eB,eL);_pushSeg(eT,eR);}else{_pushSeg(eB,eR);_pushSeg(eT,eL);} break; }
+          case 11: _pushSeg(eT,eR); break;
+          case 12: _pushSeg(eL,eR); break;
+          case 13: _pushSeg(eB,eR); break;
+          case 14: _pushSeg(eB,eL); break;
         }
       }
     }
-    // Chain segments into polylines by matching endpoints (within tolerance)
-    const EPS = 1.5; // pixel tolerance for endpoint matching
+
+    // ── Bidirectional chaining with a spatial hash map ──
+    // Buckets endpoints to a coarse pixel grid so neighbour lookup is O(1),
+    // making the full chain-building pass O(n) instead of O(n²).
+    // Extending at BOTH head and tail means the whole curve collapses into
+    // just a handful of long polylines — each stroked once so the dash
+    // pattern flows continuously all the way around.
+    const SNAP = 2; // pixel grid cell size for endpoint hash
+    const _ptKey = p => `${Math.round(p.x / SNAP)},${Math.round(p.y / SNAP)}`;
+    const endMap = new Map();
+    segs.forEach(([p0, p1], si) => {
+      for (const [ei, ep] of [[0, p0], [1, p1]]) {
+        const k = _ptKey(ep);
+        if (!endMap.has(k)) endMap.set(k, []);
+        endMap.get(k).push({ si, ei });
+      }
+    });
+
     const used = new Uint8Array(segs.length);
     const chains = [];
+
+    const _nextUnused = (p) => {
+      const nbrs = endMap.get(_ptKey(p));
+      if (!nbrs) return null;
+      for (const nb of nbrs) {
+        if (!used[nb.si]) return nb;
+      }
+      return null;
+    };
+
     for (let s = 0; s < segs.length; s++) {
       if (used[s]) continue;
       used[s] = 1;
       const chain = [segs[s][0], segs[s][1]];
-      // Try to extend chain at the end
-      let extended = true;
-      while (extended) {
-        extended = false;
-        const tail = chain[chain.length - 1];
-        for (let t = 0; t < segs.length; t++) {
-          if (used[t]) continue;
-          const [p0, p1] = segs[t];
-          const d0 = Math.hypot(tail.x - p0.x, tail.y - p0.y);
-          const d1 = Math.hypot(tail.x - p1.x, tail.y - p1.y);
-          if (d0 < EPS) { used[t] = 1; chain.push(p1); extended = true; break; }
-          if (d1 < EPS) { used[t] = 1; chain.push(p0); extended = true; break; }
-        }
+
+      // Extend at tail
+      let nb;
+      while ((nb = _nextUnused(chain[chain.length - 1])) !== null) {
+        used[nb.si] = 1;
+        chain.push(segs[nb.si][nb.ei === 0 ? 1 : 0]);
       }
-      chains.push(chain);
+
+      // Extend at head (prepend)
+      while ((nb = _nextUnused(chain[0])) !== null) {
+        used[nb.si] = 1;
+        chain.unshift(segs[nb.si][nb.ei === 0 ? 1 : 0]);
+      }
+
+      if (chain.length >= 2) chains.push(chain);
     }
-    // Stroke each chain as one continuous path → dash flows naturally
+
+    // Stroke each long chain as one continuous path so the dash repeats smoothly
     for (const chain of chains) {
       ctx.beginPath();
       ctx.moveTo(chain[0].x, chain[0].y);
@@ -7575,8 +7632,8 @@ function evalCmplx(node, z, t, env) {
       if (!_fd) return [NaN, NaN];
       const _eps = 2.2e-16;
       const _zScale = Math.max(1, Math.sqrt(z[0]*z[0]+z[1]*z[1]));
-      const _h = Math.pow(_eps, 1 / (_order + 2)) * _zScale;
-      const { c: _c, o: _o, d: _d } = _fd;
+      const _h = Math.pow(_eps * _fd.sumAbsC, 1 / (_order + 6)) * _zScale;
+      const { c: _c, o: _o } = _fd;
       let _sum = [0, 0];
       for (let _i = 0; _i < _c.length; _i++) {
         if (_c[_i] === 0) continue;
@@ -7587,7 +7644,7 @@ function evalCmplx(node, z, t, env) {
       }
       let _hpow = 1;
       for (let _k = 0; _k < _order; _k++) _hpow *= _h;
-      return C.div(_sum, [_hpow * _d, 0]);
+      return C.div(_sum, [_hpow, 0]);
     }
     default: {
       try { return [evalN(node, t, Object.assign({}, getVarsEnv(), env)), 0]; } catch { return [NaN,NaN]; }
