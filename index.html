@@ -1229,6 +1229,113 @@ input::-webkit-inner-spin-button {
 .eq-badge.badge-cmplx { background:rgba(64,207,207,0.1); color:#40cfcf; border:1px solid rgba(64,207,207,0.25); }
 .eq-row.is-cmplx { border-color: rgba(64,207,207,0.42); }
 .eq-row.is-cmplx:focus-within { border-color: rgba(64,207,207,0.65); box-shadow: 0 0 0 2px rgba(64,207,207,0.12); }
+
+/* ── MOBILE LAYOUT ── */
+@media (max-width: 700px) {
+  body { overflow: hidden; }
+
+  header {
+    padding: 8px 12px;
+    gap: 8px;
+  }
+  .logo { font-size: 13px; }
+  .logo-version { display: none; }
+  .hdr-right { gap: 4px; }
+  .btn-ghost { padding: 4px 8px; font-size: 10px; }
+
+  /* Stack main vertically */
+  .main {
+    flex-direction: column;
+  }
+
+  /* Canvas on top */
+  .canvas-wrap {
+    order: 1;
+    flex: 1;
+    min-height: 0;
+  }
+
+  /* Drag handle between canvas and sidebar */
+  .sidebar-resize-handle {
+    order: 2;
+    width: 100%;
+    height: 18px;
+    cursor: row-resize;
+    border-top: 1px solid var(--border2);
+    border-bottom: 1px solid var(--border2);
+    background: var(--panel);
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+  .sidebar-resize-handle::after {
+    content: '';
+    position: absolute;
+    inset: -4px 0;
+  }
+  .sidebar-resize-handle::before {
+    content: '';
+    width: 40px;
+    height: 4px;
+    background: var(--muted);
+    border-radius: 2px;
+    opacity: 0.6;
+  }
+  .sidebar-resize-handle:hover,
+  .sidebar-resize-handle.active {
+    background: rgba(124,111,247,0.12);
+  }
+  .sidebar-resize-handle:hover::before,
+  .sidebar-resize-handle.active::before {
+    background: var(--accent);
+    opacity: 1;
+  }
+
+  /* Sidebar becomes a bottom panel */
+  .sidebar {
+    order: 3;
+    width: 100% !important;
+    border-right: none;
+    border-top: none;
+    flex-shrink: 0;
+    height: var(--panel-height, 42vh);
+    min-height: 100px;
+    max-height: 80vh;
+    position: relative;
+    z-index: 10;
+  }
+
+  /* Quick-insert: scrollable rows showing all buttons */
+  .quick-insert {
+    flex-wrap: wrap;
+    max-height: 88px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding-bottom: 4px;
+    scrollbar-width: thin;
+  }
+  .quick-insert::-webkit-scrollbar { width: 3px; }
+  .quick-insert::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  /* Compact eq list */
+  .eq-list { padding: 6px; gap: 5px; }
+  .eq-input { font-size: 12px; }
+  .math-view { font-size: 13px; }
+
+  /* Ref panel hidden on mobile */
+  .ref-panel { display: none; }
+
+  /* Help button compact */
+  .help-btn-wrap { padding: 5px 8px 5px; }
+
+  /* Add button compact */
+  .add-btn { margin: 4px 8px 6px; padding: 6px; font-size: 11px; }
+
+  /* Sidebar header compact */
+  .sidebar-hdr { padding: 8px 10px 7px; }
+}
 </style>
 </head>
 <body>
@@ -1237,7 +1344,7 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.6.8</span>
+    <span class="logo-version">v0.6.9</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
@@ -1428,6 +1535,8 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('(cos(t)^3, sin(t)^3)')" title="Astroid" style="font-size:11px;font-family:var(--code-font)">astroid</button>
       <button class="qi-btn" onclick="insertSnippet('(sin(2*t), sin(3*t))')" title="Lissajous" style="font-size:11px;font-family:var(--code-font)">Lissajous</button>
       <button class="qi-btn" onclick="insertSnippet('5!')" title="Factorial" style="font-size:11px;font-family:var(--code-font)">n!</button>
+      <button class="qi-btn" onclick="insertSnippet('8!!')" title="Double factorial: n × (n−2) × … × 1 or 2" style="font-size:11px;font-family:var(--code-font)">n!!</button>
+      <button class="qi-btn" onclick="insertSnippet('multifactorial(10, 3)')" title="Nth-order factorial: n × (n−k) × (n−2k) × …" style="font-size:11px;font-family:var(--code-font)">n!⁽ᵏ⁾</button>
       <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" title="Greatest Common Divisor" style="font-size:11px;font-family:var(--code-font)">gcd</button>
       <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" title="Least Common Multiple" style="font-size:11px;font-family:var(--code-font)">lcm</button>
       <button class="qi-btn" onclick="insertSnippet('prime(x)')" title="nth prime number" style="font-size:11px;font-family:var(--code-font)">prime</button>
@@ -1552,6 +1661,8 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">exp(x)</span><span class="help-desc">e^x</span></div>
             <div class="help-row"><span class="help-key">gamma(x)</span><span class="help-desc">gamma function Γ(x)</span></div>
             <div class="help-row"><span class="help-key">x!  factorial(x)</span><span class="help-desc">factorial — uses Γ(x+1) for non-integers</span></div>
+            <div class="help-row"><span class="help-key">x!!</span><span class="help-desc">double factorial</span></div>
+            <div class="help-row"><span class="help-key">multifactorial(n, k)</span><span class="help-desc">kth-order factorial of n</span></div>
             <div class="help-row"><span class="help-key">gcd(n, m)</span><span class="help-desc">greatest common divisor</span></div>
             <div class="help-row"><span class="help-key">lcm(n, m)</span><span class="help-desc">least common multiple</span></div>
             <div class="help-row"><span class="help-key">prime(n)</span><span class="help-desc">nth prime number</span></div>
@@ -1734,7 +1845,7 @@ input::-webkit-inner-spin-button {
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v0.6.8
+//  MATH ENGINE v0.6.9
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -1754,7 +1865,7 @@ const BUILTIN_FNS = new Set([
   'floor','ceil','round','sign','sec','csc','cot','gamma',
   'arcsin','arccos','arctan','arcsec','arccsc','arccot',
   'atan2','pow','max','min','mod','nrt',
-  'factorial','gcd','lcm','prime',
+  'factorial','dfactorial','multifactorial','mfact','gcd','lcm','prime',
   'deriv','derivative','diff','sum','prod','int','integral',
   'iint','iiint','iiiint','iiiiint','iiiiiint','iiiiiiint','iiiiiiiint'
 ]);
@@ -2116,6 +2227,16 @@ function evalExact(node, env) {
           for (let k = 2n; k <= BigInt(n); k++) r *= k;
           return BD.fromBigInt(r);
         }
+        case 'dfactorial': {
+          const a = evalExact(node.a, env);
+          if (!a) return null;
+          const n = a.toSafeInt();
+          if (n === null || n < -1 || !Number.isInteger(n) || n > 300) return null;
+          if (n <= 0) return BD.ONE;
+          let r = 1n;
+          for (let k = BigInt(n); k > 0n; k -= 2n) r *= k;
+          return BD.fromBigInt(r);
+        }
         case 'sqrt': {
           const a = evalExact(node.a, env);
           if (!a) return null;
@@ -2134,6 +2255,17 @@ function evalExact(node, env) {
     }
     case 'FN2': {
       switch (node.name) {
+        case 'multifactorial': case 'mfact': {
+          const a = evalExact(node.a, env), b = evalExact(node.b, env);
+          if (!a || !b) return null;
+          const n = a.toSafeInt(), k = b.toSafeInt();
+          if (n === null || k === null || !Number.isInteger(n) || !Number.isInteger(k)) return null;
+          if (k < 1 || n < 0 || n > 10000) return null;
+          if (n === 0) return BD.ONE;
+          let r = 1n;
+          for (let m = BigInt(n); m > 0n; m -= BigInt(k)) r *= m;
+          return BD.fromBigInt(r);
+        }
         case 'pow': {
           const a = evalExact(node.a, env), b = evalExact(node.b, env);
           if (!a || !b) return null;
@@ -2283,8 +2415,13 @@ function tokenize(src) {
     }
 
     if ('+-*/^%(),|=!'.includes(c)) {
-      // Handle postfix ! (factorial) — emit as a special token
-      if (c === '!') { toks.push({ t:'FACTORIAL' }); i++; continue; }
+      // Handle postfix !...! — count all consecutive bangs, emit one token
+      if (c === '!') {
+        let bangs = 0;
+        while (i < src.length && src[i] === '!') { bangs++; i++; }
+        toks.push({ t: 'BANGS', count: bangs });
+        continue;
+      }
       toks.push({ t:'OP', v:c }); i++; continue;
     }
     i++;
@@ -2339,10 +2476,18 @@ class Parser {
   }
   parsePostfix() {
     let node = this.parsePrimary();
-    // Postfix ! — factorial
-    while (this.peek() && this.peek().t === 'FACTORIAL') {
-      this.eat();
-      node = { k:'FN1', name:'factorial', a:node };
+    // Postfix !...! — any number of bangs
+    while (this.peek() && (this.peek().t === 'BANGS' || this.peek().t === 'FACTORIAL' || this.peek().t === 'DBLFACTORIAL')) {
+      const tok = this.eat();
+      const count = tok.t === 'BANGS' ? tok.count : (tok.t === 'DBLFACTORIAL' ? 2 : 1);
+      if (count === 1) {
+        node = { k:'FN1', name:'factorial', a:node };
+      } else if (count === 2) {
+        node = { k:'FN1', name:'dfactorial', a:node };
+      } else {
+        // k-factorial (triple, quadruple, …): multifactorial(n, k)
+        node = { k:'FN2', name:'multifactorial', a:node, b:{ k:'NUM', v:count, raw:String(count) } };
+      }
     }
     return node;
   }
@@ -2465,12 +2610,47 @@ class Parser {
 // ────────────────────────────────────────────────────
 //  EVALUATOR
 // ────────────────────────────────────────────────────
+// Central finite difference coefficients for derivatives of order 1-10.
+// coeffs c[], point offsets o[] (multiples of h), divisor d.
+// n-th derivative = sum(c[i] * f(x + o[i]*h)) / (h^n * d)
+const _FD_COEFFS = {
+  1:  { c: [-1, 0, 1],                              o: [-1,0,1],                  d: 2 },
+  2:  { c: [1, -2, 1],                              o: [-1,0,1],                  d: 1 },
+  3:  { c: [-1, 2, 0, -2, 1],                       o: [-2,-1,0,1,2],             d: 2 },
+  4:  { c: [1, -4, 6, -4, 1],                       o: [-2,-1,0,1,2],             d: 1 },
+  5:  { c: [-1, 4, -5, 0, 5, -4, 1],               o: [-3,-2,-1,0,1,2,3],       d: 2 },
+  6:  { c: [1, -6, 15, -20, 15, -6, 1],             o: [-3,-2,-1,0,1,2,3],       d: 1 },
+  7:  { c: [-1, 6, -14, 14, 0, -14, 14, -6, 1],    o: [-4,-3,-2,-1,0,1,2,3,4],  d: 2 },
+  8:  { c: [1, -8, 28, -56, 70, -56, 28, -8, 1],   o: [-4,-3,-2,-1,0,1,2,3,4],  d: 1 },
+  9:  { c: [-1,8,-27,48,-42,0,42,-48,27,-8,1],     o: [-5,-4,-3,-2,-1,0,1,2,3,4,5], d: 2 },
+  10: { c: [1,-10,45,-120,210,-252,210,-120,45,-10,1], o: [-5,-4,-3,-2,-1,0,1,2,3,4,5], d: 1 },
+};
+
 function nthDerivNum(bodyNode, x, env, order) {
   if (order === 0) return evalN(bodyNode, x, env);
-  const h = Math.max(1e-5, Math.abs(x) * 1e-5 + 1e-5) * Math.pow(6, Math.max(0, order - 1));
-  if (order === 1) return (evalN(bodyNode, x+h, env) - evalN(bodyNode, x-h, env)) / (2*h);
-  if (order === 2) return (evalN(bodyNode, x+h, env) - 2*evalN(bodyNode, x, env) + evalN(bodyNode, x-h, env)) / (h*h);
-  return (nthDerivNum(bodyNode, x+h, env, order-1) - nthDerivNum(bodyNode, x-h, env, order-1)) / (2*h);
+  if (order < 0 || order > 10 || !Number.isInteger(order)) return NaN;
+
+  const fd = _FD_COEFFS[order];
+  if (!fd) return NaN;
+
+  // Optimal step size: balances truncation error vs floating-point cancellation.
+  // h_opt ~ eps^(1/(n+p)) where eps=2.2e-16, p=2 (order of accuracy of our schemes).
+  const eps = 2.2e-16;
+  const scale = Math.max(1, Math.abs(x));
+  const h = Math.pow(eps, 1 / (order + 2)) * scale;
+
+  const { c, o, d } = fd;
+  let sum = 0;
+  for (let i = 0; i < c.length; i++) {
+    if (c[i] === 0) continue;
+    const fx = evalN(bodyNode, x + o[i] * h, env);
+    if (!isFinite(fx)) return NaN;
+    sum += c[i] * fx;
+  }
+  // h^order
+  let hpow = 1;
+  for (let k = 0; k < order; k++) hpow *= h;
+  return sum / (hpow * d);
 }
 
 // evalN: evaluate with 'x' as main variable (also used for parametric where x=t)
@@ -2532,6 +2712,7 @@ function evalN(node, x, env={}) {
         case 'cot':    return 1/Math.tan(v);
         case 'gamma':  return gammaApprox(v);
         case 'factorial': return gammaApprox(v + 1);
+        case 'dfactorial': return doubleFactorial(v);
         case 'prime':  return nthPrime(v);
         default: {
           const _fdef1 = definedFns[node.name];
@@ -2557,6 +2738,7 @@ function evalN(node, x, env={}) {
         case 'nrt':   return Math.pow(a,1/b);
         case 'gcd':   { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0&&bb===0)return 0; while(bb){const r=aa%bb;aa=bb;bb=r;} return aa; }
         case 'lcm':   { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0||bb===0)return 0; let g=aa,h=bb; while(h){const r=g%h;g=h;h=r;} return (aa/g)*bb; }
+        case 'multifactorial': case 'mfact': return multiFactorial(a, b);
         default: {
           const _fdef2 = definedFns[node.name];
           if (_fdef2) {
@@ -2672,6 +2854,31 @@ function nthPrime(n) {
   return candidate;
 }
 
+
+// Double factorial: n!! = n × (n−2) × (n−4) × … × 1 (odd n) or × 2 (even n)
+// Convention: 0!! = 1, (−1)!! = 1
+function doubleFactorial(n) {
+  n = Math.round(n);
+  if (n < -1 || !isFinite(n)) return NaN;
+  if (n <= 0) return 1; // 0!! = 1, (−1)!! = 1
+  if (n > 300) throw new Error('dfactorial(n): n too large (max 300)');
+  let r = 1;
+  for (let k = n; k > 0; k -= 2) r *= k;
+  return r;
+}
+
+// Multifactorial (nth-order factorial): multiFactorial(n, k)
+// = n × (n−k) × (n−2k) × … down to the first positive term
+// k=1 → ordinary factorial, k=2 → double factorial
+function multiFactorial(n, k) {
+  n = Math.round(n); k = Math.round(k);
+  if (!isFinite(n) || !isFinite(k) || k < 1 || n < 0) return NaN;
+  if (n === 0) return 1;
+  if (n > 10000) throw new Error('multifactorial(n,k): n too large (max 10 000)');
+  let r = 1;
+  for (let m = n; m > 0; m -= k) r *= m;
+  return r;
+}
 
 function gammaApprox(n) {
   if (n < 0.5) return Math.PI / (Math.sin(Math.PI*n) * gammaApprox(1-n));
@@ -2791,6 +2998,7 @@ function evalXY(node, xv, yv, env={}) {
         case 'sech':return 1/Math.cosh(v); case 'csch':return 1/Math.sinh(v); case 'coth':return Math.cosh(v)/Math.sinh(v);
         case 'gamma':return gammaApprox(v);
         case 'factorial':return gammaApprox(v+1);
+        case 'dfactorial':return doubleFactorial(v);
         case 'prime':return nthPrime(v);
         case 'arcsec':return Math.acos(1/v); case 'arccsc':return Math.asin(1/v);
         case 'arccot':return Math.atan(1/v)+(v<0?Math.PI:0);
@@ -2814,6 +3022,7 @@ function evalXY(node, xv, yv, env={}) {
         case 'atan2':return Math.atan2(a,b); case 'mod':return a%b; case 'nrt':return Math.pow(a,1/b);
         case 'gcd': { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0&&bb===0)return 0; while(bb){const r=aa%bb;aa=bb;bb=r;} return aa; }
         case 'lcm': { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0||bb===0)return 0; let g=aa,h=bb; while(h){const r=g%h;g=h;h=r;} return (aa/g)*bb; }
+        case 'multifactorial': case 'mfact': return multiFactorial(a, b);
         default: {
           const _fdefXY2 = definedFns[node.name];
           if (_fdefXY2) {
@@ -3533,6 +3742,7 @@ function toHTML(node) {
         case 'ceil':   return `<span>⌈${a}⌉</span>`;
         case 'exp':    return `<span><i class="mi">e</i><sup class="msup">${a}</sup></span>`;
         case 'factorial': return `<span>${a}<span class="mop">!</span></span>`;
+        case 'dfactorial': return `<span>${a}<span class="mop">!!</span></span>`;
         case 'ln':     return `<span><span class="mfn">ln</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
         case 'log': case 'log10': return `<span><span class="mfn">log</span><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
         case 'log2':   return `<span><span class="mfn">log</span><sub class="msub-val">2</sub><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
@@ -3553,6 +3763,14 @@ function toHTML(node) {
       if (node.name==='nrt') return `<span class="msqrt"><sup class="msup" style="font-size:.65em;vertical-align:.8em">${b}</sup><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
       if (node.name==='gcd') return `<span><span class="mfn">gcd</span><span class="mparen">(</span>${a}<span class="mop">,</span>${b}<span class="mparen">)</span></span>`;
       if (node.name==='lcm') return `<span><span class="mfn">lcm</span><span class="mparen">(</span>${a}<span class="mop">,</span>${b}<span class="mparen">)</span></span>`;
+      if (node.name==='multifactorial'||node.name==='mfact') {
+        // If k is a small integer literal, render as n!!...! (k bangs)
+        if (node.b.k === 'NUM' && Number.isInteger(node.b.v) && node.b.v >= 1 && node.b.v <= 9) {
+          const bangs = '!'.repeat(node.b.v);
+          return `<span>${a}<span class="mop">${bangs}</span></span>`;
+        }
+        return `<span>${a}<span class="mop">!</span><sup class="msup" style="font-size:0.65em;vertical-align:0.55em">(${b})</sup></span>`;
+      }
       return `<span>${renderName(node.name)}<span class="mparen">(</span>${a}<span class="mparen">,</span>${b}<span class="mparen">)</span></span>`;
     }
     case 'FNN': {
@@ -4606,7 +4824,7 @@ function compileEq(eq) {
       try { exactVal = evalExact(res.ast, getBDEnv()); } catch(_) {}
       const floatVal = exactVal ? exactVal.toFloat() : res.value;
       if (isNew) {
-        variables[vn] = { value: floatVal, min: floatVal-10, max: floatVal+10, step: 0.1, _exact: exactVal };
+        variables[vn] = { value: floatVal, min: floatVal-10, max: floatVal+10, step: 0.1, _exact: exactVal, minRaw: String(Math.round((floatVal-10)*1000)/1000), maxRaw: String(Math.round((floatVal+10)*1000)/1000), stepRaw: '0.1' };
       } else if (!_varCascading) {
         // User directly edited this equation — update value from the literal
         variables[vn].value  = floatVal;
@@ -4779,10 +4997,16 @@ function updateRow(eq, rowEl) {
     } else if (eq.varDef) {
       const vv = variables[eq.vname];
       let dispVal;
-      if (vv && vv._exact instanceof BD) {
-        dispVal = fmtBD(vv._exact);
+      if (vv) {
+        // Always display the live slider value, not the parsed literal.
+        // Use exact BD only when it matches the current value (i.e. slider hasn't moved).
+        if (vv._exact instanceof BD && Math.abs(vv._exact.toFloat() - vv.value) < 1e-12) {
+          dispVal = fmtBD(vv._exact);
+        } else {
+          dispVal = fmtDisplayNum(vv.value, 7);
+        }
       } else {
-        dispVal = vv ? fmtDisplayNum(vv.value, 7) : '';
+        dispVal = '';
       }
       w.innerHTML = `${renderName(eq.vname)}<span class="mop">=</span><span class="mn">${dispVal}</span>`;
     } else if (eq.isPoint) {
@@ -4902,6 +5126,10 @@ function updateRow(eq, rowEl) {
     } else {
       const sl = document.getElementById('sl-'+eq.id);
       if (sl) {
+        // Re-evaluate raw expressions so variable-referencing bounds stay live
+        if (vv.minRaw)  { const v = evalTBound(vv.minRaw);  if (isFinite(v)) { vv.min  = v; } }
+        if (vv.maxRaw)  { const v = evalTBound(vv.maxRaw);  if (isFinite(v)) { vv.max  = v; } }
+        if (vv.stepRaw) { const v = evalTBound(vv.stepRaw); if (isFinite(v) && v > 0) { vv.step = v; } }
         sl.min=vv.min; sl.max=vv.max; sl.step=vv.step; sl.value=vv.value;
         document.getElementById('sv-'+eq.id).textContent = fmtSliderVal(vv.value, vv.step);
       }
@@ -4950,7 +5178,7 @@ function fmtT(val) {
 function buildParamRangeControl(eq, intervalLabel) {
   const wrap = document.createElement('div');
   wrap.className = 'param-range-wrap';
-  if (eq.polar || eq.complexParametric) wrap.style.setProperty('--param-accent', '#40cfcf');
+  if (eq.polar || eq.polarInequality || eq.complexParametric) wrap.style.setProperty('--param-accent', '#40cfcf');
 
   const label = document.createElement('span');
   label.className = 'param-range-label';
@@ -5130,6 +5358,7 @@ function startAnim(eqId) {
     }
 
     equations.forEach(other => { if (other.id !== eqId && (other.isNumeric || other.isComplexNumeric || other.isPoint)) updateRow(other); });
+    if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
     render();
 
     if (s.playing) s.rafId = requestAnimationFrame(tick);
@@ -5194,6 +5423,7 @@ function buildSlider(eq) {
       if (nums.length > 0) nums[nums.length-1].textContent = fmtDisplayNum(vv.value, 7);
     }
     equations.forEach(other => { if (other.id !== eq.id && (other.isNumeric || other.isComplexNumeric || other.isPoint)) updateRow(other); });
+    if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
     render();
   };
   lbl.className='slider-val-lbl'; lbl.id='sv-'+eq.id;
@@ -5258,30 +5488,47 @@ function buildSlider(eq) {
   // ── Config panel (range/step) ──
   const cfgPanel = document.createElement('div'); cfgPanel.className='slider-cfg-panel';
 
-  const makeField = (label, initVal, onChange) => {
+  // makeField: text input that evaluates expressions (pi, e, other variables, etc.)
+  const makeField = (label, rawInit, onRawChange) => {
     const f = document.createElement('label'); f.className='cfg-field';
     const inp = document.createElement('input');
-    inp.type='number'; inp.className='cfg-num'; inp.value=initVal;
-    inp.onchange = () => { const v=parseFloat(inp.value); if (isFinite(v)) onChange(v); };
+    inp.type='text'; inp.className='cfg-num'; inp.value=rawInit;
+    inp.title = 'Supports numbers, pi, e, tau, and other variable names';
+    inp.oninput  = () => onRawChange(inp.value);
+    inp.onchange = () => onRawChange(inp.value);
     f.appendChild(document.createTextNode(label+' '));
     f.appendChild(inp);
     return { field:f, inp };
   };
 
-  const {field:minF} = makeField('min', vv.min, v => {
-    vv.min=v; sl.min=v;
-    const cv=Math.max(vv.min, Math.min(vv.max, vv.value));
-    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step);
-    render();
+  const {field:minF} = makeField('min', vv.minRaw || String(vv.min), raw => {
+    vv.minRaw = raw;
+    const v = evalTBound(raw);
+    if (isFinite(v)) {
+      vv.min = v; sl.min = v;
+      const cv = Math.max(vv.min, Math.min(vv.max, vv.value));
+      vv.value = cv; sl.value = cv; lbl.textContent = fmtSliderVal(cv, vv.step);
+      render();
+    }
   });
-  const {field:maxF} = makeField('max', vv.max, v => {
-    vv.max=v; sl.max=v;
-    const cv=Math.max(vv.min, Math.min(vv.max, vv.value));
-    vv.value=cv; sl.value=cv; lbl.textContent=fmtSliderVal(cv,vv.step);
-    render();
+  const {field:maxF} = makeField('max', vv.maxRaw || String(vv.max), raw => {
+    vv.maxRaw = raw;
+    const v = evalTBound(raw);
+    if (isFinite(v)) {
+      vv.max = v; sl.max = v;
+      const cv = Math.max(vv.min, Math.min(vv.max, vv.value));
+      vv.value = cv; sl.value = cv; lbl.textContent = fmtSliderVal(cv, vv.step);
+      render();
+    }
   });
-  const {field:stepF} = makeField('step', vv.step, v => {
-    if (v>0) { vv.step=v; sl.step=v; lbl.textContent=fmtSliderVal(vv.value,v); }
+  const {field:stepF} = makeField('step', vv.stepRaw || String(vv.step), raw => {
+    vv.stepRaw = raw;
+    const v = evalTBound(raw);
+    if (isFinite(v) && v > 0) {
+      vv.step = v; sl.step = v;
+      lbl.textContent = fmtSliderVal(vv.value, v);
+      render();
+    }
   });
 
   cfgPanel.appendChild(minF); cfgPanel.appendChild(maxF); cfgPanel.appendChild(stepF);
@@ -5448,32 +5695,61 @@ function _drawInequalityFill(eq, tgt) {
     }
 
   } else {
-    // Implicit inequality — rasterize fill
-    const CELLS = Math.min(Math.floor(W * 1.3), 520);
-    const cellW = (fxMax - fxMin) / CELLS;
-    const NY = Math.max(1, Math.round((fyMax - fyMin) / cellW));
-    const cellH = (fyMax - fyMin) / NY;
-    const swPx = Math.ceil(cellW * sc) + 1, shPx = Math.ceil(cellH * sc) + 1;
+    // Implicit inequality — pixel-level scanline fill via ImageData.
+    // We sample every pixel row at a subsampled x resolution, then write
+    // pixel spans directly into an ImageData buffer. This produces a
+    // perfectly smooth fill identical in quality to the y<=f(x) approach.
     const cr = parseInt(color.slice(1, 3), 16);
     const cg = parseInt(color.slice(3, 5), 16);
     const cb = parseInt(color.slice(5, 7), 16);
-    tgt.fillStyle = `rgb(${cr},${cg},${cb})`;
-    tgt.globalAlpha = alpha;
-    for (let j = 0; j < NY; j++) {
-      const fyCen = fyMin + (j + 0.5) * cellH;
-      const syTop = Math.floor(H / 2 - (fyMin + (j + 1) * cellH - vy) * sc);
-      for (let i = 0; i < CELLS; i++) {
-        const fxCen = fxMin + (i + 0.5) * cellW;
-        const { x: mxCen, y: myCen } = displayToMath(fxCen, fyCen);
-        let val; try { val = eq.ineqFn(mxCen, myCen); } catch { continue; }
-        if (!isFinite(val)) continue;
-        if (val >= 0) {
-          const sxLeft = Math.floor(W / 2 + (fxMin + i * cellW - vx) * sc);
-          tgt.fillRect(sxLeft, syTop, swPx, shPx);
+    const alphaB = Math.round(alpha * 255);
+
+    // Sample x at ~2px intervals for performance; fill full-width pixel spans
+    const X_STEP = 2;
+    const COLS = Math.ceil(W / X_STEP);
+
+    // Use an offscreen canvas so putImageData doesn't clobber existing content
+    const offC = document.createElement('canvas');
+    offC.width = W; offC.height = H;
+    const offCtx = offC.getContext('2d');
+    const imgData = offCtx.createImageData(W, H);
+    const data = imgData.data;
+
+    for (let py = 0; py < H; py++) {
+      // Convert pixel row to math y (sample at pixel centre)
+      const fy = vy - (py - H / 2) / sc;
+      const { y: my } = displayToMath(0, fy);
+
+      let spanStart = -1;
+      for (let ci = 0; ci <= COLS; ci++) {
+        let inside = false;
+        if (ci < COLS) {
+          const px = ci * X_STEP;
+          const fx = vx + (px - W / 2) / sc;
+          const { x: mx } = displayToMath(fx, fy);
+          let val; try { val = eq.ineqFn(mx, my); } catch { val = NaN; }
+          inside = isFinite(val) && val >= 0;
+        }
+        if (inside && spanStart === -1) {
+          spanStart = ci;
+        } else if (!inside && spanStart !== -1) {
+          // Fill pixel span [spanStart*X_STEP, ci*X_STEP) on row py
+          const xLeft  = spanStart * X_STEP;
+          const xRight = Math.min(ci * X_STEP, W);
+          const rowBase = py * W * 4;
+          for (let px = xLeft; px < xRight; px++) {
+            const idx = rowBase + px * 4;
+            data[idx]     = cr;
+            data[idx + 1] = cg;
+            data[idx + 2] = cb;
+            data[idx + 3] = alphaB;
+          }
+          spanStart = -1;
         }
       }
     }
-    tgt.globalAlpha = 1;
+    offCtx.putImageData(imgData, 0, 0);
+    tgt.drawImage(offC, 0, 0);
   }
 
   tgt.restore();
@@ -5809,23 +6085,21 @@ function _doRender() {
   const ineqEqs = equations.filter(eq => !eq.hidden && (eq.inequality || eq.polarInequality));
 
   if (ineqEqs.length > 0) {
-    // Accumulation canvas: starts transparent; each shading adds ~0.18 alpha
-    // Overlapping areas accumulate more alpha → visually darker fill
-    const accumCanvas = document.createElement('canvas');
-    accumCanvas.width = W; accumCanvas.height = H;
-    const accumCtx = accumCanvas.getContext('2d');
-
+    // Each equation is drawn onto its own canvas first, so self-overlapping
+    // regions (e.g. a rose curve's petals that sweep over the same area multiple
+    // times) accumulate alpha and appear darker. All per-equation canvases are
+    // then composited onto the main canvas in order.
     ineqEqs.forEach(eq => {
-      // Draw this equation's shading fill only (no boundary line) onto accumCtx
+      const eqCanvas = document.createElement('canvas');
+      eqCanvas.width = W; eqCanvas.height = H;
+      const eqCtx = eqCanvas.getContext('2d');
       if (eq.polarInequality) {
-        _drawPolarInequalityFill(eq, accumCtx);
+        _drawPolarInequalityFill(eq, eqCtx);
       } else {
-        _drawInequalityFill(eq, accumCtx);
+        _drawInequalityFill(eq, eqCtx);
       }
+      ctx.drawImage(eqCanvas, 0, 0);
     });
-
-    // Composite accumulated shading onto main canvas
-    ctx.drawImage(accumCanvas, 0, 0);
 
     // Draw all boundary lines on top of shading, directly onto main ctx
     ineqEqs.forEach(eq => {
@@ -5864,7 +6138,7 @@ function drawDomainColoringCached(eq) {
   const userRes = Math.max(1, Math.round(cs.domainRes));
 
   // Check if cache is still valid (same viewport + settings)
-  const cacheKey = `${vx.toFixed(6)}_${vy.toFixed(6)}_${sc.toFixed(6)}_${eq.id}_${userRes}_${cs.hueOffset}_${cs.saturation}_${cs.lightness}_${cs.brightnessMode}_${W}_${H}`;
+  const cacheKey = `${vx.toFixed(6)}_${vy.toFixed(6)}_${sc.toFixed(6)}_${eq.id}_${userRes}_${cs.hueOffset}_${cs.saturation}_${cs.lightness}_${cs.brightnessMode}_${W}_${H}_${axisSettings.xScale}_${axisSettings.yScale}_${axisSettings.xMultiply}_${axisSettings.yMultiply}`;
   if (_domainCache && _domainCache.key === cacheKey) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
@@ -6774,6 +7048,7 @@ window.addEventListener('mousemove', e => {
     equations.forEach(other => {
       if (other.isNumeric || other.isPoint || other.varDef) updateRow(other);
     });
+    if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
     render();
     return;
   }
@@ -6801,6 +7076,7 @@ window.addEventListener('mouseup', () => {
       else updateRow(other); // just refresh display without resetting value
     });
     _varCascading = false;
+    if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
     render();
     draggingPoint = null;
     canvas.style.cursor = 'crosshair';
@@ -6896,6 +7172,7 @@ document.getElementById('eqList').addEventListener('drop', e => {
   let _resizing = false, _resizeStartX = 0, _resizeStartW = 0;
 
   _rHandle.addEventListener('mousedown', e => {
+    if (window.innerWidth <= 700) return; // mobile: handled by vertical resizer
     _resizing    = true;
     _resizeStartX = e.clientX;
     _resizeStartW = _sidebarEl.offsetWidth;
@@ -6922,6 +7199,7 @@ document.getElementById('eqList').addEventListener('drop', e => {
 
   // Touch support
   _rHandle.addEventListener('touchstart', e => {
+    if (window.innerWidth <= 700) return; // mobile: handled by vertical resizer
     if (e.touches.length !== 1) return;
     _resizing    = true;
     _resizeStartX = e.touches[0].clientX;
@@ -6973,6 +7251,7 @@ function closeSettings() {
 
 function setAxisScale(axis, scale, btn) {
   axisSettings[axis + 'Scale'] = scale;
+  _domainCache = null;
   // Update segment button active states
   const seg = document.getElementById(axis + 'ScaleSeg');
   seg.querySelectorAll('.settings-seg-btn').forEach(b => b.classList.remove('active'));
@@ -6987,6 +7266,7 @@ function setAxisScale(axis, scale, btn) {
 
 function resetAxisMultiply(axis) {
   axisSettings[axis + 'Multiply'] = 1;
+  _domainCache = null;
   document.getElementById(axis + 'MultiplyInp').value = '1';
   render();
 }
@@ -7009,12 +7289,12 @@ function setGridVisibility(mode, btn) {
 // Wire up multiply inputs
 document.getElementById('xMultiplyInp').addEventListener('change', function() {
   const v = parseFloat(this.value);
-  if (isFinite(v) && v > 0) { axisSettings.xMultiply = v; render(); }
+  if (isFinite(v) && v > 0) { axisSettings.xMultiply = v; _domainCache = null; render(); }
   else this.value = axisSettings.xMultiply;
 });
 document.getElementById('yMultiplyInp').addEventListener('change', function() {
   const v = parseFloat(this.value);
-  if (isFinite(v) && v > 0) { axisSettings.yMultiply = v; render(); }
+  if (isFinite(v) && v > 0) { axisSettings.yMultiply = v; _domainCache = null; render(); }
   else this.value = axisSettings.yMultiply;
 });
 
@@ -7176,6 +7456,7 @@ function evalCmplx(node, z, t, env) {
         case 'sign':  return [Math.sign(a[0]), 0];
         case 'gamma': return [gammaApprox(a[0]), 0];
         case 'factorial': return [gammaApprox(a[0]+1), 0];
+        case 'dfactorial': return [doubleFactorial(a[0]), 0];
         default: {
           const _fdef = definedFns[node.name];
           if (_fdef && _fdef.arity === 1) {
@@ -7203,6 +7484,7 @@ function evalCmplx(node, z, t, env) {
         case 'max':  return C.abs(a) >= C.abs(b) ? a : b;
         case 'min':  return C.abs(a) <= C.abs(b) ? a : b;
         case 'atan2':return [Math.atan2(a[0], b[0]), 0];
+        case 'multifactorial': case 'mfact': return [multiFactorial(a[0], b[0]), 0];
         default: {
           const _fdef2 = definedFns[node.name];
           if (_fdef2 && _fdef2.arity === 2) {
@@ -7287,14 +7569,25 @@ function evalCmplx(node, z, t, env) {
       const _order = node.orderNode
         ? Math.round(evalN(node.orderNode, t, getVarsEnv()))
         : node.order;
-      const _h = 1e-5;
-      function _cmplxDeriv(bodyNode, zv, tv, ev, ord) {
-        if (ord === 0) return evalCmplx(bodyNode, zv, tv, ev);
-        const fp = _cmplxDeriv(bodyNode, C.add(zv, [_h, 0]), tv, ev, ord - 1);
-        const fm = _cmplxDeriv(bodyNode, C.sub(zv, [_h, 0]), tv, ev, ord - 1);
-        return C.div(C.sub(fp, fm), [2 * _h, 0]);
+      if (_order === 0) return evalCmplx(node.body, z, t, env);
+      if (_order < 1 || _order > 10 || !Number.isInteger(_order)) return [NaN, NaN];
+      const _fd = _FD_COEFFS[_order];
+      if (!_fd) return [NaN, NaN];
+      const _eps = 2.2e-16;
+      const _zScale = Math.max(1, Math.sqrt(z[0]*z[0]+z[1]*z[1]));
+      const _h = Math.pow(_eps, 1 / (_order + 2)) * _zScale;
+      const { c: _c, o: _o, d: _d } = _fd;
+      let _sum = [0, 0];
+      for (let _i = 0; _i < _c.length; _i++) {
+        if (_c[_i] === 0) continue;
+        const _zOff = C.add(z, [_o[_i] * _h, 0]);
+        const _fv = evalCmplx(node.body, _zOff, t, env);
+        if (!isFinite(_fv[0]) || !isFinite(_fv[1])) return [NaN, NaN];
+        _sum = C.add(_sum, C.mul([_c[_i], 0], _fv));
       }
-      return _cmplxDeriv(node.body, z, t, env, _order);
+      let _hpow = 1;
+      for (let _k = 0; _k < _order; _k++) _hpow *= _h;
+      return C.div(_sum, [_hpow * _d, 0]);
     }
     default: {
       try { return [evalN(node, t, Object.assign({}, getVarsEnv(), env)), 0]; } catch { return [NaN,NaN]; }
@@ -7505,7 +7798,7 @@ function saveSession() {
   // Variables: strip the non-serialisable BD exact value
   const varsData = {};
   for (const [k, v] of Object.entries(variables)) {
-    varsData[k] = { value: v.value, min: v.min, max: v.max, step: v.step };
+    varsData[k] = { value: v.value, min: v.min, max: v.max, step: v.step, minRaw: v.minRaw || null, maxRaw: v.maxRaw || null, stepRaw: v.stepRaw || null };
   }
 
   // Recurrences
@@ -7557,7 +7850,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.6.8',
+    _version:        '0.6.9',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
@@ -7627,7 +7920,7 @@ function _applySession(s) {
   // ── Restore variables (before compiling so expressions can reference them) ──
   if (s.variables) {
     for (const [k, v] of Object.entries(s.variables)) {
-      variables[k] = { value: v.value, min: v.min, max: v.max, step: v.step, _exact: null };
+      variables[k] = { value: v.value, min: v.min, max: v.max, step: v.step, _exact: null, minRaw: v.minRaw || null, maxRaw: v.maxRaw || null, stepRaw: v.stepRaw || null };
     }
   }
 
@@ -7824,6 +8117,92 @@ function showHelpTab(id, btn) {
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') document.getElementById('helpBackdrop').classList.remove('open');
 });
+
+// ══════════════════════════════════════════════════════
+//  MOBILE VERTICAL RESIZE (drag bar between graph & panel)
+// ══════════════════════════════════════════════════════
+{
+  const _rHandle2 = document.getElementById('sidebarResizeHandle');
+  const _sidebarEl2 = document.querySelector('.sidebar');
+  const _mainEl = document.querySelector('.main');
+  let _vResizing = false, _vStartY = 0, _vStartH = 0;
+
+  function _isMobile() { return window.innerWidth <= 700; }
+
+  function _getMainH() {
+    const headerH = document.querySelector('header').offsetHeight;
+    return window.innerHeight - headerH;
+  }
+
+  function _setPanelHeight(h) {
+    const mainH = _getMainH();
+    h = Math.max(120, Math.min(mainH * 0.80, h));
+    document.documentElement.style.setProperty('--panel-height', h + 'px');
+    _sidebarEl2.style.height = h + 'px';
+  }
+
+  _rHandle2.addEventListener('mousedown', e => {
+    if (!_isMobile()) return;
+    _vResizing = true;
+    _vStartY = e.clientY;
+    _vStartH = _sidebarEl2.offsetHeight;
+    _rHandle2.classList.add('active');
+    document.body.style.cursor = 'row-resize';
+    document.body.style.userSelect = 'none';
+    e.preventDefault();
+  });
+
+  window.addEventListener('mousemove', e => {
+    if (!_vResizing || !_isMobile()) return;
+    const delta = _vStartY - e.clientY; // dragging up = bigger panel
+    _setPanelHeight(_vStartH + delta);
+    resize();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!_vResizing) return;
+    _vResizing = false;
+    _rHandle2.classList.remove('active');
+    document.body.style.cursor = '';
+    document.body.style.userSelect = '';
+  });
+
+  _rHandle2.addEventListener('touchstart', e => {
+    if (!_isMobile() || e.touches.length !== 1) return;
+    _vResizing = true;
+    _vStartY = e.touches[0].clientY;
+    _vStartH = _sidebarEl2.offsetHeight;
+    _rHandle2.classList.add('active');
+    e.preventDefault();
+  }, { passive: false });
+
+  window.addEventListener('touchmove', e => {
+    if (!_vResizing || !_isMobile() || e.touches.length !== 1) return;
+    const delta = _vStartY - e.touches[0].clientY;
+    _setPanelHeight(_vStartH + delta);
+    resize();
+  }, { passive: false });
+
+  window.addEventListener('touchend', () => {
+    if (!_vResizing) return;
+    _vResizing = false;
+    _rHandle2.classList.remove('active');
+  });
+
+  // Set initial mobile panel height
+  function _initMobileLayout() {
+    if (_isMobile()) {
+      const mainH = _getMainH();
+      _setPanelHeight(mainH * 0.42);
+    } else {
+      // Reset sidebar to CSS default on desktop
+      _sidebarEl2.style.height = '';
+    }
+  }
+
+  window.addEventListener('resize', _initMobileLayout);
+  _initMobileLayout();
+}
 
 // ══ INIT
 window.addEventListener('resize', resize);
