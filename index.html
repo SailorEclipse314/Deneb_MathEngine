@@ -541,6 +541,65 @@ input::-webkit-inner-spin-button {
 /* ── CANVAS ── */
 .canvas-wrap { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
 #gc { position: absolute; top: 0; left: 0; cursor: crosshair; }
+#gc.ode-mode { cursor: cell; }
+
+/* ── ODE SOLVER TOOLBAR ── */
+.ode-toolbar {
+  position: absolute; top: 14px; left: 14px;
+  display: none; flex-direction: column; gap: 6px;
+  z-index: 20;
+}
+.ode-toolbar.visible { display: flex; }
+.ode-mode-badge {
+  display: none;
+  align-items: center; gap: 7px;
+  background: rgba(9,9,15,0.88);
+  border: 1px solid var(--green);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-family: var(--code-font); font-size: 10.5px;
+  color: var(--green);
+  backdrop-filter: blur(4px);
+  box-shadow: 0 0 12px rgba(93,255,160,0.12);
+  pointer-events: none;
+}
+.ode-toolbar.active .ode-mode-badge { display: flex; }
+.ode-mode-badge::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 6px var(--green);
+  animation: ode-pulse 1.4s ease-in-out infinite;
+}
+@keyframes ode-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.ode-clear-btn {
+  background: rgba(9,9,15,0.88);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--muted2);
+  font-family: var(--code-font); font-size: 10px;
+  padding: 4px 10px;
+  cursor: pointer;
+  backdrop-filter: blur(4px);
+  transition: all .15s;
+  pointer-events: all;
+}
+.ode-clear-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+.ode-count-badge {
+  display: none;
+  background: rgba(9,9,15,0.88);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  color: var(--muted2);
+  font-family: var(--code-font); font-size: 10px;
+  padding: 4px 10px;
+  backdrop-filter: blur(4px);
+  pointer-events: none;
+}
+.ode-count-badge.visible { display: block; }
 .hud {
   position: absolute; bottom: 14px; left: 14px;
   font-family: var(--code-font); font-size: 10.5px;
@@ -561,6 +620,31 @@ input::-webkit-inner-spin-button {
   position: absolute; top: 14px; right: 14px;
   font-size: 9.5px; color: var(--muted); opacity: 0.45;
   font-family: var(--code-font); pointer-events: none;
+}
+
+/* ── UNDO TOAST ── */
+.undo-toast {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  background: rgba(15,16,24,0.92);
+  border: 1px solid var(--border2);
+  border-radius: 8px;
+  padding: 7px 18px;
+  font-family: var(--code-font);
+  font-size: 12px;
+  color: var(--muted2);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+  backdrop-filter: blur(6px);
+  letter-spacing: 0.04em;
+  z-index: 50;
+}
+.undo-toast.visible {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
 }
 
 /* ── COLOR PICKER POPUP ── */
@@ -1413,7 +1497,7 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.7.0</span>
+    <span class="logo-version">v0.7.1</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
@@ -1529,6 +1613,16 @@ input::-webkit-inner-spin-button {
               Color by magnitude
             </button>
             <input type="checkbox" id="vfColorMagChk" style="display:none" onchange="vectorFieldSettings.colorByMag=this.checked;document.getElementById('vfColorMagBtn').classList.toggle('active',this.checked);render()">
+          </div>
+        </div>
+        <div style="padding-top:4px;border-top:1px solid var(--border);margin-top:4px">
+          <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--code-font);margin-bottom:7px">ODE Solver</div>
+          <button class="vf-toggle-btn" id="odeSolverToggleBtn" style="width:100%;justify-content:flex-start"
+            onclick="toggleODEMode()">
+            Click to trace solution curves
+          </button>
+          <div style="font-size:9px;color:var(--muted);font-family:var(--code-font);margin-top:6px;line-height:1.6">
+            Activate, then click anywhere on the graph to draw a solution curve through that point.
           </div>
         </div>
       </div>
@@ -1921,6 +2015,14 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">Color by magnitude</span><span class="help-desc">arrows are colored blue (slow) → cyan → green → yellow → red (fast) based on vector magnitude, overriding the equation color</span></div>
           </div>
           <div class="help-group">
+            <div class="help-group-title">ODE Solution Curves</div>
+            <div class="help-note">Open ⚙ Settings → Vector Fields → enable <em>ODE Solver</em>. Then click anywhere on the canvas to draw the solution curve (integral curve) passing through that point. Click multiple times to build a phase portrait. Press <em>Escape</em> or toggle off to exit. Use <em>Clear curves</em> to remove all solutions.</div>
+            <div class="help-row"><span class="help-key">[1, f(x,y)]</span><span class="help-desc">slope field for dy/dx = f(x,y) — click to draw solutions</span></div>
+            <div class="help-row"><span class="help-key">[y, -x]</span><span class="help-desc">rotation field — solutions are circles</span></div>
+            <div class="help-row"><span class="help-key">[1, y*(1-y)]</span><span class="help-desc">logistic equation — solutions converge to y=1</span></div>
+            <div class="help-row"><span class="help-key">[1, -x/y]</span><span class="help-desc">solutions are circles (SHM)</span></div>
+          </div>
+          <div class="help-group">
             <div class="help-group-title">Tips</div>
             <div class="help-note">Vector fields respond to slider variables. Define <em>a = 1</em> and use <em>[a*y, -x]</em> to animate how changing a parameter affects the field in real time.</div>
           </div>
@@ -1969,7 +2071,15 @@ input::-webkit-inner-spin-button {
     <canvas id="gc"></canvas>
     <div class="hud" id="hud">x: 0.000  y: 0.000</div>
     <div class="hud-r" id="hudR">zoom: 1.00×</div>
-    <div class="canvas-tip">Scroll to zoom · Drag to pan</div>
+    <div class="canvas-tip" id="canvasTip">Scroll to zoom · Drag to pan</div>
+    <!-- ODE solver overlay -->
+    <div class="ode-toolbar" id="odeToolbar">
+      <div class="ode-mode-badge" id="odeModeBadge">ODE Solver — click to place</div>
+      <div class="ode-count-badge" id="odeCountBadge">0 curves</div>
+      <button class="ode-clear-btn" onclick="clearODESolutions()">✕ Clear curves</button>
+    </div>
+    <!-- Undo/redo toast -->
+    <div class="undo-toast" id="undoToast"></div>
   </div>
 
 
@@ -1991,20 +2101,10 @@ input::-webkit-inner-spin-button {
   </button>
 </div>
 
-  <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ZKM2E40YW4');
-</script>
-
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v0.7.0
+//  MATH ENGINE v0.7.1
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -4654,6 +4754,7 @@ function compileRecurrence(rec) {
 let tables = [];
 
 function addTable() {
+  _pushHistory();
   const id = ++itemIdCtr;
   const color = COLORS[colorIdx++ % COLORS.length];
   const tbl = {
@@ -4676,6 +4777,7 @@ function addTable() {
 }
 
 function removeTable(id) {
+  _pushHistory();
   tables = tables.filter(t => t.id !== id);
   items = items.filter(it => !(it.type==='table' && it.id===id));
   items.forEach(it => {
@@ -4686,6 +4788,7 @@ function removeTable(id) {
 }
 
 function addRecurrence() {
+  _pushHistory();
   const id = ++itemIdCtr;
   const color = COLORS[colorIdx++ % COLORS.length];
   const rec = { id, raw: '', color, fname: null, error: null, parsed: null, hidden: false };
@@ -4696,6 +4799,7 @@ function addRecurrence() {
 }
 
 function removeRecurrence(id) {
+  _pushHistory();
   recurrences = recurrences.filter(r => r.id !== id);
   items = items.filter(it => !(it.type==='recurrence' && it.id===id));
   items.forEach(it => {
@@ -4829,6 +4933,7 @@ function drawRecurrencePoints(fname, color) {
 }
 
 function addEq(expr='') {
+  _pushHistory();
   const id    = ++eqIdCtr;
   const color = COLORS[colorIdx++ % COLORS.length];
   const eq    = { id, raw:expr, color, fn:null, ast:null, ast2:null, error:null,
@@ -4858,6 +4963,7 @@ function addEq(expr='') {
 }
 
 function removeEq(id) {
+  _pushHistory();
   const eq = equations.find(e=>e.id===id);
   // Stop any running animation
   stopAnim(id);
@@ -4880,12 +4986,14 @@ function removeEq(id) {
 
 // ── NOTES ──
 function addNote() {
+  _pushHistory();
   const id = ++itemIdCtr;
   items.push({ type: 'note', id, text: '' });
   rebuildUI();
   setTimeout(() => { const el = document.getElementById('nt-'+id); if (el) { el.focus(); autoResizeTA(el); } }, 40);
 }
 function removeNote(id) {
+  _pushHistory();
   items = items.filter(it => !(it.type==='note' && it.id===id));
   items.forEach(it => {
     if (it.type==='folder') it.children = it.children.filter(c => !(c.type==='note' && c.id===id));
@@ -4894,12 +5002,14 @@ function removeNote(id) {
 }
 // ── FOLDERS ──
 function addFolder() {
+  _pushHistory();
   const id = ++itemIdCtr;
   items.push({ type: 'folder', id, name: 'Group', open: true, children: [] });
   rebuildUI();
   setTimeout(() => { const el = document.getElementById('fn-'+id); if (el) { el.focus(); el.select(); } }, 40);
 }
 function removeFolder(id) {
+  _pushHistory();
   const folder = items.find(it => it.type==='folder' && it.id===id);
   if (folder) {
     const fi = items.findIndex(it => it.type==='folder' && it.id===id);
@@ -4932,6 +5042,7 @@ function extractItem(key) {
 
 // Move item identified by srcKey before/after item identified by dstKey
 function moveItem(srcKey, dstKey, before) {
+  _pushHistory();
   // Don't allow dropping a folder into itself (or its own children)
   const srcItem = items.find(it => matchesKey(it, srcKey)) ||
     items.flatMap(it => it.type==='folder' ? it.children : []).find(c => matchesKey(c, srcKey));
@@ -4961,6 +5072,7 @@ function moveItem(srcKey, dstKey, before) {
 
 // Drop item into a folder (append to end)
 function dropItemIntoFolder(srcKey, folderId) {
+  _pushHistory();
   const folder = items.find(it => it.type==='folder' && it.id===folderId);
   if (!folder) return;
   // Prevent dropping a folder into a folder
@@ -5619,6 +5731,7 @@ function startAnim(eqId) {
 
     equations.forEach(other => { if (other.id !== eqId && (other.isNumeric || other.isComplexNumeric || other.isPoint)) updateRow(other); });
     if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
+    _retraceODESolutions();
     render();
 
     if (s.playing) s.rafId = requestAnimationFrame(tick);
@@ -5684,6 +5797,7 @@ function buildSlider(eq) {
     }
     equations.forEach(other => { if (other.id !== eq.id && (other.isNumeric || other.isComplexNumeric || other.isPoint)) updateRow(other); });
     if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
+    _retraceODESolutions();
     render();
   };
   lbl.className='slider-val-lbl'; lbl.id='sv-'+eq.id;
@@ -6481,6 +6595,8 @@ function _doRender() {
   tables.forEach(tbl => { if (!tbl.hidden) drawTablePoints(tbl); });
   // Draw points on top
   drawPoints();
+  // Draw ODE solution curves on top of everything
+  drawODESolutions();
   document.getElementById('hudR').textContent = `zoom: ${(sc/80).toFixed(2)}×`;
 }
 
@@ -6610,7 +6726,10 @@ function renderRecurrenceRow(rec, container) {
   inp.value = rec.raw; inp.spellcheck = false; inp.autocomplete = 'off';
   inp.placeholder = 'F(n)=F(n-1)+F(n-2)  or  F(1)=1';
   let timer;
+  let _rHistPushed = false;
+  inp.onfocus = () => { _rHistPushed = false; };
   inp.oninput = () => {
+    if (!_rHistPushed) { _pushHistory(); _rHistPushed = true; }
     rec.raw = inp.value;
     clearTimeout(timer);
     timer = setTimeout(() => compileRecurrence(rec), 350);
@@ -7030,7 +7149,12 @@ function rebuildUI() {
     inp.type='text'; inp.className='eq-input'; inp.id='ei-'+eq.id;
     inp.value=eq.raw; inp.spellcheck=false; inp.autocomplete='off';
     let timer;
-    inp.oninput = () => { eq.raw=inp.value; clearTimeout(timer); timer=setTimeout(()=>compileEq(eq),340); };
+    let _histPushed = false; // push history only once per focus session
+    inp.onfocus = () => { _histPushed = false; };
+    inp.oninput = () => {
+      if (!_histPushed) { _pushHistory(); _histPushed = true; }
+      eq.raw=inp.value; clearTimeout(timer); timer=setTimeout(()=>compileEq(eq),340);
+    };
     inp.onkeydown = e => {
       if (e.key==='Enter') {
         e.preventDefault(); clearTimeout(timer); compileEq(eq); addEq(); return;
@@ -7089,7 +7213,9 @@ function rebuildUI() {
     const ta = document.createElement('textarea');
     ta.className = 'note-textarea'; ta.id = 'nt-'+item.id;
     ta.placeholder = 'Add a note…'; ta.value = item.text; ta.rows = 1;
-    ta.oninput = () => { item.text = ta.value; autoResizeTA(ta); };
+    let _ntHistPushed = false;
+    ta.onfocus = () => { _ntHistPushed = false; };
+    ta.oninput = () => { if (!_ntHistPushed) { _pushHistory(); _ntHistPushed = true; } item.text = ta.value; autoResizeTA(ta); };
     ta.addEventListener('mousedown', () => row.setAttribute('draggable', 'false'));
     setTimeout(() => autoResizeTA(ta), 0);
 
@@ -7342,13 +7468,228 @@ function toggleEqVisibility() {
 }
 
 // ══════════════════════════════════════════════════════
-//  PAN & ZOOM
+//  ODE SOLUTION CURVE SOLVER
 // ══════════════════════════════════════════════════════
+
+let odeSolverActive = false;
+// Each solution: { x0, y0, pts: [{x,y}], color, vfEqId }
+let odeSolutions = [];
+
+// Palette for solution curves — cycles through distinct bright colours
+const ODE_COLORS = [
+  '#5dffa0', '#5bc8f5', '#ffd166', '#f76f9b', '#ff9f5e',
+  '#d0a8ff', '#40cfcf', '#f5c2e7', '#7c6ff7', '#94e2d5'
+];
+let _odeColorIdx = 0;
+
+function toggleODEMode() {
+  odeSolverActive = !odeSolverActive;
+  const btn = document.getElementById('odeSolverToggleBtn');
+  const toolbar = document.getElementById('odeToolbar');
+  const tip = document.getElementById('canvasTip');
+  const gc = document.getElementById('gc');
+  if (odeSolverActive) {
+    btn.classList.add('active');
+    toolbar.classList.add('visible', 'active');
+    tip.textContent = 'Click to place a solution curve · Scroll to zoom · Drag to pan';
+    gc.classList.add('ode-mode');
+  } else {
+    btn.classList.remove('active');
+    toolbar.classList.remove('active');
+    // Keep toolbar visible if there are curves to clear
+    if (odeSolutions.length === 0) toolbar.classList.remove('visible');
+    tip.textContent = 'Scroll to zoom · Drag to pan';
+    gc.classList.remove('ode-mode');
+  }
+  _updateODECountBadge();
+}
+
+function clearODESolutions() {
+  odeSolutions = [];
+  _odeColorIdx = 0;
+  _updateODECountBadge();
+  render();
+}
+
+function _updateODECountBadge() {
+  const badge = document.getElementById('odeCountBadge');
+  const clearBtn = document.querySelector('.ode-clear-btn');
+  if (!badge) return;
+  if (odeSolutions.length > 0) {
+    badge.textContent = `${odeSolutions.length} curve${odeSolutions.length > 1 ? 's' : ''}`;
+    badge.classList.add('visible');
+    // Show the toolbar just for the clear button even when ODE mode is off
+    const toolbar = document.getElementById('odeToolbar');
+    if (toolbar && !odeSolverActive) toolbar.classList.add('visible');
+  } else {
+    badge.classList.remove('visible');
+    // Hide toolbar if ODE mode is also off
+    if (!odeSolverActive) {
+      const toolbar = document.getElementById('odeToolbar');
+      if (toolbar) toolbar.classList.remove('visible');
+    }
+  }
+}
+
+// RK4 step for dy/dx = f(x,y) where field is [P, Q] — slope = Q/P
+// For general vector fields we integrate the ODE: dx/dt = P, dy/dt = Q
+// (flow lines, not just slope fields). This gives the correct integral curves
+// for both proper slope fields [1, f(x,y)] and general vector fields [P, Q].
+function _odeRK4Step(pFn, qFn, x, y, h) {
+  try {
+    const k1x = pFn(x, y),           k1y = qFn(x, y);
+    const k2x = pFn(x+h*k1x/2, y+h*k1y/2), k2y = qFn(x+h*k1x/2, y+h*k1y/2);
+    const k3x = pFn(x+h*k2x/2, y+h*k2y/2), k3y = qFn(x+h*k2x/2, y+h*k2y/2);
+    const k4x = pFn(x+h*k3x, y+h*k3y),   k4y = qFn(x+h*k3x, y+h*k3y);
+    const dx = h * (k1x + 2*k2x + 2*k3x + k4x) / 6;
+    const dy = h * (k1y + 2*k2y + 2*k3y + k4y) / 6;
+    if (!isFinite(dx) || !isFinite(dy)) return null;
+    return { x: x + dx, y: y + dy };
+  } catch { return null; }
+}
+
+function _traceODE(pFn, qFn, x0, y0) {
+  // Arc-length step: we want each step to move ~ds math-units along the curve.
+  // ds is chosen so we get ~2000 steps across the visible viewport width.
+  const viewWidth = W / sc;
+  const ds = Math.max(1e-5, viewWidth / 2000);
+  const maxSteps = 3000;
+  // Stop when the curve is this many viewport-widths away from the seed
+  const maxDist = viewWidth * 5;
+
+  function integrate(dir) {
+    const pts = [];
+    let x = x0, y = y0;
+    for (let i = 0; i < maxSteps; i++) {
+      pts.push({ x, y });
+      let p, q;
+      try { p = pFn(x, y); q = qFn(x, y); } catch { break; }
+      if (!isFinite(p) || !isFinite(q)) break;
+      const mag = Math.sqrt(p * p + q * q);
+      if (mag < 1e-14) break; // equilibrium — stop
+      // Normalised step in arc-length: move ds units along the field direction
+      const h = (ds / mag) * dir;
+      const next = _odeRK4Step(pFn, qFn, x, y, h);
+      if (!next) break;
+      if (!isFinite(next.x) || !isFinite(next.y)) break;
+      // Stop if too far off-screen
+      if (Math.hypot(next.x - x0, next.y - y0) > maxDist) { pts.push(next); break; }
+      x = next.x; y = next.y;
+    }
+    return pts;
+  }
+
+  const fwd = integrate(1);
+  const bwd = integrate(-1);
+  // Combine: reverse backward half (skip duplicate seed), then append forward half
+  return [...bwd.slice(1).reverse(), ...fwd];
+}
+
+function addODESolution(mx, my) {
+  // Find the active (non-hidden) vector field equation
+  const vfEq = equations.find(eq => eq.vectorField && !eq.hidden && eq.pFn && eq.qFn);
+  if (!vfEq) return;
+
+  const color = ODE_COLORS[_odeColorIdx % ODE_COLORS.length];
+  _odeColorIdx++;
+
+  const pts = _traceODE(vfEq.pFn, vfEq.qFn, mx, my);
+  if (pts.length < 2) return;
+
+  odeSolutions.push({ x0: mx, y0: my, pts, color, vfEqId: vfEq.id });
+  _updateODECountBadge();
+  render();
+}
+
+function drawODESolutions() {
+  if (odeSolutions.length === 0) return;
+  for (const sol of odeSolutions) {
+    const { pts, color, x0, y0 } = sol;
+    if (pts.length < 2) continue;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.lineCap = 'round';
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
+
+    ctx.beginPath();
+    let pen = false, prevSx = null, prevSy = null;
+    for (const p of pts) {
+      const { x: sx, y: sy } = toScr(p.x, p.y);
+      if (!isFinite(sx) || !isFinite(sy)) { pen = false; prevSx = null; prevSy = null; continue; }
+      // Break on large screen jumps (discontinuities / wrapping)
+      if (prevSx !== null && (Math.abs(sx - prevSx) > W * 3 || Math.abs(sy - prevSy) > H * 3)) {
+        pen = false;
+      }
+      prevSx = sx; prevSy = sy;
+      if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
+    }
+    ctx.stroke();
+    ctx.shadowBlur = 0;
+
+    // Draw the seed point (where the user clicked)
+    const { x: ox, y: oy } = toScr(x0, y0);
+    if (isFinite(ox) && isFinite(oy)) {
+      // Outer ring
+      ctx.beginPath();
+      ctx.arc(ox, oy, 5, 0, 2 * Math.PI);
+      ctx.fillStyle = '#09090f';
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      ctx.stroke();
+      // Inner dot
+      ctx.beginPath();
+      ctx.arc(ox, oy, 2.5, 0, 2 * Math.PI);
+      ctx.fillStyle = color;
+      ctx.shadowBlur = 0;
+      ctx.fill();
+    }
+
+    ctx.restore();
+  }
+}
+
+// Re-trace all ODE solutions against current VF equations.
+// Called whenever equations recompile so slider-animated fields stay consistent.
+let _odeRetracePending = false;
+function _retraceODESolutions() {
+  if (odeSolutions.length === 0) return;
+  if (_odeRetracePending) return;
+  _odeRetracePending = true;
+  // Use rAF so we batch multiple recompiles into one re-trace
+  requestAnimationFrame(() => {
+    _odeRetracePending = false;
+    let changed = false;
+    odeSolutions.forEach(sol => {
+      const vfEq = equations.find(eq => eq.id === sol.vfEqId && eq.vectorField && eq.pFn && eq.qFn)
+                || equations.find(eq => eq.vectorField && eq.pFn && eq.qFn);
+      if (!vfEq) return;
+      const pts = _traceODE(vfEq.pFn, vfEq.qFn, sol.x0, sol.y0);
+      if (pts.length >= 2) { sol.pts = pts; sol.vfEqId = vfEq.id; changed = true; }
+    });
+    if (changed) render();
+  });
+}
+
 let dragging=false, dragStart=null, viewAtDrag=null;
 
 canvas.addEventListener('mousedown', e => {
   const r=canvas.getBoundingClientRect();
   const cx=e.clientX-r.left, cy=e.clientY-r.top;
+
+  // ODE solver mode: start a drag as normal; curve is placed on mouseup if no drag occurred
+  if (odeSolverActive) {
+    dragging=true; dragStart={x:e.clientX,y:e.clientY}; viewAtDrag={x:vx,y:vy};
+    canvas.style.cursor='grabbing';
+    return;
+  }
+
   // Check if clicking on a draggable point first
   const hitEq = getPointAt(cx, cy);
   if (hitEq) {
@@ -7405,10 +7746,14 @@ window.addEventListener('mousemove', e => {
     return;
   }
 
-  // Hover cursor: change to grab over draggable points
+  // Hover cursor
   if (!dragging) {
-    const hit = getPointAt(cx, cy);
-    canvas.style.cursor = hit ? 'grab' : 'crosshair';
+    if (odeSolverActive) {
+      canvas.style.cursor = 'cell';
+    } else {
+      const hit = getPointAt(cx, cy);
+      canvas.style.cursor = hit ? 'grab' : 'crosshair';
+    }
   }
 
   if (!dragging) return;
@@ -7417,7 +7762,7 @@ window.addEventListener('mousemove', e => {
   if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
   render();
 });
-window.addEventListener('mouseup', () => {
+window.addEventListener('mouseup', e => {
   if (draggingPoint) {
     // Cascade: recompile all equations EXCEPT variable definitions —
     // recompiling a varDef (e.g. "a = 0") would re-parse its literal value
@@ -7431,10 +7776,25 @@ window.addEventListener('mouseup', () => {
     if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
     render();
     draggingPoint = null;
-    canvas.style.cursor = 'crosshair';
+    canvas.style.cursor = odeSolverActive ? 'cell' : 'crosshair';
     return;
   }
-  dragging=false; canvas.style.cursor='crosshair';
+  if (dragging) {
+    // In ODE mode: if the mouse barely moved, treat as a click → place curve
+    if (odeSolverActive) {
+      const dx = e.clientX - dragStart.x, dy = e.clientY - dragStart.y;
+      if (Math.hypot(dx, dy) < 5) {
+        const r = canvas.getBoundingClientRect();
+        const cx = e.clientX - r.left, cy = e.clientY - r.top;
+        const m = toMath(cx, cy);
+        addODESolution(m.x, m.y);
+      }
+      canvas.style.cursor = 'cell';
+    } else {
+      canvas.style.cursor = 'crosshair';
+    }
+    dragging = false;
+  }
 });
 
 canvas.addEventListener('wheel', e => {
@@ -8205,7 +8565,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.7.0',
+    _version:        '0.7.1',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
@@ -8221,6 +8581,9 @@ function saveSession() {
     variables:   varsData,
     recurrences: recsData,
     tables:      tbsData,
+    // ODE solutions (seed points only — re-traced on load)
+    odeSolutions: odeSolutions.map(s => ({ x0: s.x0, y0: s.y0, color: s.color, vfEqId: s.vfEqId })),
+    _odeColorIdx: _odeColorIdx,
   };
 
   const blob = new Blob([JSON.stringify(session, null, 2)], { type: 'application/json' });
@@ -8261,6 +8624,10 @@ function _applySession(s) {
   for (const k in variables)        delete variables[k];
   for (const k in recurrenceGroups) delete recurrenceGroups[k];
   _domainCache = null;
+  // Clear ODE solutions
+  odeSolutions.length = 0;
+  _odeColorIdx = 0;
+  if (odeSolverActive) toggleODEMode(); // exit ODE mode on load
 
   // ── Counters ──
   eqIdCtr   = s.eqIdCtr   || 0;
@@ -8391,6 +8758,22 @@ function _applySession(s) {
   if (isFinite(s.vy)) vy = s.vy;
   if (isFinite(s.sc) && s.sc > 0) sc = s.sc;
 
+  // ── Restore ODE solutions (re-trace from saved seed points) ──
+  if (Array.isArray(s.odeSolutions) && s.odeSolutions.length > 0) {
+    _odeColorIdx = s._odeColorIdx || 0;
+    s.odeSolutions.forEach(sol => {
+      // Find the matching VF equation (by id if still valid, else first VF)
+      const vfEq = equations.find(eq => eq.id === sol.vfEqId && eq.vectorField && eq.pFn && eq.qFn)
+                || equations.find(eq => eq.vectorField && eq.pFn && eq.qFn);
+      if (!vfEq) return;
+      const pts = _traceODE(vfEq.pFn, vfEq.qFn, sol.x0, sol.y0);
+      if (pts.length >= 2) {
+        odeSolutions.push({ x0: sol.x0, y0: sol.y0, pts, color: sol.color, vfEqId: vfEq.id });
+      }
+    });
+    _updateODECountBadge();
+  }
+
   // ── Final single render + UI rebuild ──
   rebuildUI();
   render();
@@ -8490,7 +8873,26 @@ function showHelpTab(id, btn) {
   btn.classList.add('active');
 }
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') document.getElementById('helpBackdrop').classList.remove('open');
+  if (e.key === 'Escape') {
+    document.getElementById('helpBackdrop').classList.remove('open');
+    if (odeSolverActive) toggleODEMode();
+  }
+  // Undo: Ctrl+Z (not in a text input)
+  if ((e.ctrlKey || e.metaKey) && e.key === 'z' && !e.shiftKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      e.preventDefault();
+      historyUndo();
+    }
+  }
+  // Redo: Ctrl+Y or Ctrl+Shift+Z
+  if ((e.ctrlKey || e.metaKey) && (e.key === 'y' || (e.key === 'z' && e.shiftKey))) {
+    const tag = document.activeElement?.tagName;
+    if (tag !== 'INPUT' && tag !== 'TEXTAREA') {
+      e.preventDefault();
+      historyRedo();
+    }
+  }
 });
 
 // ══════════════════════════════════════════════════════
@@ -8577,6 +8979,97 @@ document.addEventListener('keydown', e => {
 
   window.addEventListener('resize', _initMobileLayout);
   _initMobileLayout();
+}
+
+// ══════════════════════════════════════════════════════
+//  UNDO / REDO  (snapshot-based, max 50 steps)
+// ══════════════════════════════════════════════════════
+
+const HISTORY_MAX = 50;
+let _undoStack = [];   // array of snapshots (oldest first)
+let _redoStack = [];   // array of snapshots
+let _historyPaused = false; // suppress snapshot capture during restore
+
+// Capture lightweight serialisable snapshot of all user-editable state
+function _snapshotState() {
+  function serializeItems(arr) {
+    return arr.map(it => {
+      if (it.type === 'folder') return { type:'folder', id:it.id, name:it.name, open:it.open, children:serializeItems(it.children) };
+      if (it.type === 'note')       return { type:'note', id:it.id, text:it.text };
+      if (it.type === 'eq')         return { type:'eq', eqId:it.eqId };
+      if (it.type === 'recurrence') return { type:'recurrence', id:it.id };
+      if (it.type === 'table')      return { type:'table', id:it.id };
+      return it;
+    });
+  }
+  const varsData = {};
+  for (const [k, v] of Object.entries(variables)) {
+    varsData[k] = { value:v.value, min:v.min, max:v.max, step:v.step, minRaw:v.minRaw||null, maxRaw:v.maxRaw||null, stepRaw:v.stepRaw||null };
+  }
+  return {
+    eqIdCtr, itemIdCtr, colorIdx,
+    equations:   equations.map(eq => ({ id:eq.id, raw:eq.raw, color:eq.color, hidden:!!eq.hidden, tMin:eq.tMin, tMax:eq.tMax, tMinRaw:eq.tMinRaw||null, tMaxRaw:eq.tMaxRaw||null, tSteps:eq.tSteps||0 })),
+    items:       serializeItems(items),
+    variables:   varsData,
+    recurrences: recurrences.map(r => ({ id:r.id, raw:r.raw, color:r.color, hidden:!!r.hidden })),
+    tables:      tables.map(t => ({ id:t.id, name:t.name, color:t.color, xCol:t.xCol, yCol:t.yCol, rows:t.rows.map(r=>({x:r.x,y:r.y})), connectLines:!!t.connectLines, open:t.open!==false, showAll:!!t.showAll, targetRowCount:t.targetRowCount, hidden:!!t.hidden })),
+    odeSolutions: odeSolutions.map(s => ({ x0:s.x0, y0:s.y0, color:s.color, vfEqId:s.vfEqId })),
+    _odeColorIdx,
+  };
+}
+
+// Push current state onto the undo stack (call BEFORE making a change)
+function _pushHistory() {
+  if (_historyPaused) return;
+  const snap = _snapshotState();
+  _undoStack.push(snap);
+  if (_undoStack.length > HISTORY_MAX) _undoStack.shift();
+  _redoStack = []; // any new action clears the redo stack
+  _updateUndoButtons();
+}
+
+// Restore a snapshot without touching the undo/redo stacks
+function _applySnapshot(snap) {
+  _historyPaused = true;
+  try {
+    _applySession(snap);
+  } finally {
+    _historyPaused = false;
+  }
+  _updateUndoButtons();
+}
+
+function _updateUndoButtons() {
+  // no-op: undo/redo buttons are keyboard-only (Ctrl+Z / Ctrl+Y)
+}
+
+function historyUndo() {
+  if (_undoStack.length === 0) return;
+  _redoStack.push(_snapshotState());
+  const snap = _undoStack.pop();
+  _applySnapshot(snap);
+  const left = _undoStack.length;
+  _showUndoToast(left > 0 ? `Undo  ·  ${left} left` : 'Undo');
+}
+
+function historyRedo() {
+  if (_redoStack.length === 0) return;
+  _undoStack.push(_snapshotState());
+  const snap = _redoStack.pop();
+  _applySnapshot(snap);
+  const left = _redoStack.length;
+  _showUndoToast(left > 0 ? `Redo  ·  ${left} left` : 'Redo');
+}
+
+// Brief toast notification
+let _toastTimer = null;
+function _showUndoToast(label) {
+  let toast = document.getElementById('undoToast');
+  if (!toast) return;
+  toast.textContent = label;
+  toast.classList.add('visible');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(() => toast.classList.remove('visible'), 900);
 }
 
 // ══ INIT
