@@ -3331,7 +3331,8 @@ const _ZETA_D = (() => {
 
 function zetaReal(s) {
   if (s === 1) return Infinity;
-  // Negative integers: use trivial zeros & known values via functional eq
+  // Trivial zeros: zeta(-2n) = 0 for n = 1, 2, 3, ... (negative even integers)
+  if (s < 0 && Number.isInteger(s) && s % 2 === 0) return 0;
   // Use functional equation for Re(s) < 0.5 (better convergence on the right)
   if (s < 0.5) {
     // ζ(s) = 2^s · π^(s-1) · sin(πs/2) · Γ(1-s) · ζ(1-s)
