@@ -27,11 +27,13 @@
   --code-font: 'JetBrains Mono', monospace;
 }
 * { margin:0; padding:0; box-sizing:border-box; }
+html { height: 100%; }
 body {
   background: var(--bg);
   color: var(--text);
   font-family: var(--ui-font);
-  height: 100vh;
+  height: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -81,6 +83,7 @@ header {
 .settings-panel {
   position: fixed; top: 48px; right: 14px; z-index: 501;
   width: 280px;
+  max-height: calc(100vh - 64px);
   background: var(--panel2);
   border: 1px solid var(--border2);
   border-radius: 13px;
@@ -104,7 +107,10 @@ header {
   padding: 0 2px; transition: color .12s;
 }
 .settings-close-btn:hover { color: var(--text); }
-.settings-body { padding: 12px 15px 15px; display: flex; flex-direction: column; gap: 14px; }
+.settings-body { padding: 12px 15px 15px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.settings-body::-webkit-scrollbar { width: 3px; }
+.settings-body::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.settings-body::-webkit-scrollbar-thumb:hover { background: var(--accent); }
 .settings-section-label {
   font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase;
   color: var(--muted); font-family: var(--code-font); margin-bottom: 8px;
@@ -162,7 +168,7 @@ header {
 .btn-settings.active { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
 
 /* ── LAYOUT ── */
-.main { display: flex; flex: 1; overflow: hidden; }
+.main { display: flex; flex: 1; overflow: hidden; min-height: 0; }
 
 /* ── SIDEBAR ── */
 .sidebar {     
@@ -170,6 +176,7 @@ header {
   background: var(--panel);
   border-right: 1px solid var(--border);
   display: flex; flex-direction: column; overflow: hidden;
+  min-height: 0;
 }
 .sidebar-hdr {
   padding: 11px 14px 9px;
@@ -539,7 +546,7 @@ input::-webkit-inner-spin-button {
 .ctrl-btn:hover { border-color: var(--accent); color: var(--accent); }
 
 /* ── CANVAS ── */
-.canvas-wrap { flex: 1; position: relative; overflow: hidden; background: var(--bg); }
+.canvas-wrap { flex: 1; position: relative; overflow: hidden; background: var(--bg); min-width: 0; min-height: 0; }
 #gc { position: absolute; top: 0; left: 0; cursor: crosshair; }
 #gc.ode-mode { cursor: cell; }
 
@@ -1497,7 +1504,7 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.7.1</span>
+    <span class="logo-version">v0.7.3</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
@@ -1748,6 +1755,11 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" title="Greatest Common Divisor" style="font-size:11px;font-family:var(--code-font)">gcd</button>
       <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" title="Least Common Multiple" style="font-size:11px;font-family:var(--code-font)">lcm</button>
       <button class="qi-btn" onclick="insertSnippet('prime(x)')" title="nth prime number" style="font-size:11px;font-family:var(--code-font)">prime</button>
+      <button class="qi-btn" onclick="insertSnippet('pi(x)')" title="Prime-counting function: number of primes ≤ x" style="font-size:11px;font-family:var(--code-font)">π(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('isprime(x)')" title="1 if x is prime, 0 otherwise" style="font-size:11px;font-family:var(--code-font)">isprime</button>
+      <button class="qi-btn" onclick="insertSnippet('totient(x)')" title="Euler's totient φ(x)" style="font-size:11px;font-family:var(--code-font)">φ(n)</button>
+      <button class="qi-btn" onclick="insertSnippet('sigma(x, 1)')" title="Sum of divisors σ₁(x)" style="font-size:11px;font-family:var(--code-font)">σ(n,z)</button>
+      <button class="qi-btn" onclick="insertSnippet('partition(x)')" title="Integer partition function p(x)" style="font-size:11px;font-family:var(--code-font)">p(n)</button>
       <button class="qi-btn" onclick="insertSnippet('y <= x^2')" title="Shaded inequality (≤)" style="font-size:11px;font-family:var(--code-font)">y≤f(x)</button>
       <button class="qi-btn" onclick="insertSnippet('y >= sin(x)')" title="Shaded inequality (≥)" style="font-size:11px;font-family:var(--code-font)">y≥f(x)</button>
       <button class="qi-btn" onclick="insertSnippet('x <= 3')" title="Vertical inequality" style="font-size:11px;font-family:var(--code-font)">x≤c</button>
@@ -1766,6 +1778,7 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('[x, y]')" title="Radial vector field" style="font-size:11px;font-family:var(--code-font)">[x,y]</button>
       <button class="qi-btn" onclick="insertSnippet('[1, sin(x)]')" title="Slope field for dy/dx = sin(x)" style="font-size:11px;font-family:var(--code-font)">[1,f(x,y)]</button>
       <button class="qi-btn" onclick="insertSnippet('[sin(y), cos(x)]')" title="Oscillating vector field" style="font-size:11px;font-family:var(--code-font)">[sin,cos]</button>
+      <button class="qi-btn" onclick="insertSnippet('zeta(x)')" title="Riemann zeta function" style="font-size:11px;font-family:var(--code-font)">ζ(x)</button>
     </div>
 
     <div class="help-btn-wrap">
@@ -1773,10 +1786,34 @@ input::-webkit-inner-spin-button {
         <span style="font-size:14px">?</span> How to use Deneb
       </button>
     </div>
-  </div><!-- end sidebar (closed here so modal can be outside) -->
+  </div><!-- end sidebar -->
 
-  <!-- HELP MODAL -->
-  <div class="help-modal-backdrop" id="helpBackdrop" onclick="closeHelp(event)">
+  <div class="sidebar-resize-handle" id="sidebarResizeHandle"></div>
+
+
+  <div class="canvas-wrap" id="cWrap">
+    <canvas id="gc"></canvas>
+    <div class="hud" id="hud">x: 0.000  y: 0.000</div>
+    <div class="hud-r" id="hudR">zoom: 1.00×</div>
+    <div class="canvas-tip" id="canvasTip">Scroll to zoom · Drag to pan</div>
+    <!-- ODE solver overlay -->
+    <div class="ode-toolbar" id="odeToolbar">
+      <div class="ode-mode-badge" id="odeModeBadge">ODE Solver — click to place</div>
+      <div class="ode-count-badge" id="odeCountBadge">0 curves</div>
+      <button class="ode-clear-btn" onclick="clearODESolutions()">✕ Clear curves</button>
+    </div>
+    <!-- Undo/redo toast -->
+    <div class="undo-toast" id="undoToast"></div>
+  </div>
+
+
+  </div>
+</div>
+
+
+<!-- HELP MODAL -->
+<div class="help-modal-backdrop" id="helpBackdrop" onclick="closeHelp(event)">
+
     <div class="help-modal" onclick="event.stopPropagation()">
       <div class="help-modal-hdr">
         <span class="help-modal-title">Deneb MathEngine — Guide</span>
@@ -1848,7 +1885,15 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">g(a, b)</span><span class="help-desc">evaluate 2-variable function</span></div>
           </div>
           <div class="help-group">
-            <div class="help-group-title">Trig functions</div>
+            <div class="help-group-title">Number theory functions</div>
+            <div class="help-row"><span class="help-key">pi(x)</span><span class="help-desc">prime-counting function — number of primes ≤ x (max x = 2,000,000). Note: <em>pi</em> alone still gives π</span></div>
+            <div class="help-row"><span class="help-key">isprime(n)</span><span class="help-desc">returns <em>1</em> if n is prime, <em>0</em> otherwise</span></div>
+            <div class="help-row"><span class="help-key">totient(n)</span><span class="help-desc">Euler's totient φ(n) — count of integers from 1 to n that are coprime to n</span></div>
+            <div class="help-row"><span class="help-key">sigma(n, z)</span><span class="help-desc">divisor function σ_z(n) — sum of d^z over all divisors d of n. Use z=0 for divisor count, z=1 for divisor sum</span></div>
+            <div class="help-row"><span class="help-key">partition(n)</span><span class="help-desc">integer partition function p(n) — number of ways to write n as an ordered sum of positive integers (max n = 1,000)</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Trigonometric functions</div>
             <div class="help-row"><span class="help-key">sin(x)  cos(x)  tan(x)</span><span class="help-desc">sine, cosine, tangent</span></div>
             <div class="help-row"><span class="help-key">asin(x)  acos(x)  atan(x)</span><span class="help-desc">inverse trig — also arcsin, arccos, arctan or sin^-1</span></div>
             <div class="help-row"><span class="help-key">sec  csc  cot</span><span class="help-desc">secant, cosecant, cotangent</span></div>
@@ -1879,6 +1924,7 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">gcd(n, m)</span><span class="help-desc">greatest common divisor</span></div>
             <div class="help-row"><span class="help-key">lcm(n, m)</span><span class="help-desc">least common multiple</span></div>
             <div class="help-row"><span class="help-key">prime(n)</span><span class="help-desc">nth prime number</span></div>
+            <div class="help-row"><span class="help-key">zeta(x)</span><span class="help-desc">Riemann zeta function</span></div>
           </div>
         </div>
 
@@ -2064,27 +2110,9 @@ input::-webkit-inner-spin-button {
   <!-- end help modal -->
 
   
-  <div class="sidebar-resize-handle" id="sidebarResizeHandle"></div>
-
-
-  <div class="canvas-wrap" id="cWrap">
-    <canvas id="gc"></canvas>
-    <div class="hud" id="hud">x: 0.000  y: 0.000</div>
-    <div class="hud-r" id="hudR">zoom: 1.00×</div>
-    <div class="canvas-tip" id="canvasTip">Scroll to zoom · Drag to pan</div>
-    <!-- ODE solver overlay -->
-    <div class="ode-toolbar" id="odeToolbar">
-      <div class="ode-mode-badge" id="odeModeBadge">ODE Solver — click to place</div>
-      <div class="ode-count-badge" id="odeCountBadge">0 curves</div>
-      <button class="ode-clear-btn" onclick="clearODESolutions()">✕ Clear curves</button>
-    </div>
-    <!-- Undo/redo toast -->
-    <div class="undo-toast" id="undoToast"></div>
-  </div>
-
-
-  </div>
 </div>
+
+
 
 <!-- Floating color picker -->
 <div id="colorPopup" class="color-popup" onclick="event.stopPropagation()">
@@ -2101,10 +2129,20 @@ input::-webkit-inner-spin-button {
   </button>
 </div>
 
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-ZKM2E40YW4');
+</script>
+  
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v0.7.1
+//  MATH ENGINE v0.7.3
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -2125,6 +2163,7 @@ const BUILTIN_FNS = new Set([
   'arcsin','arccos','arctan','arcsec','arccsc','arccot',
   'atan2','pow','max','min','mod','nrt',
   'factorial','dfactorial','multifactorial','mfact','gcd','lcm','prime',
+  'partition','totient','sigma','isprime','zeta',
   'deriv','derivative','diff','sum','prod','int','integral',
   'iint','iiint','iiiint','iiiiint','iiiiiint','iiiiiiint','iiiiiiiint'
 ]);
@@ -3004,6 +3043,11 @@ function evalN(node, x, env={}) {
         case 'factorial': return gammaApprox(v + 1);
         case 'dfactorial': return doubleFactorial(v);
         case 'prime':  return nthPrime(v);
+        case 'pi':        return primeCountingFn(v);
+        case 'partition': return partitionFn(v);
+        case 'totient':   return totientFn(v);
+        case 'isprime':   return isprimeFunc(v);
+        case 'zeta':      return zetaReal(v);
         default: {
           const _fdef1 = definedFns[node.name];
           if (_fdef1) {
@@ -3029,6 +3073,7 @@ function evalN(node, x, env={}) {
         case 'gcd':   { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0&&bb===0)return 0; while(bb){const r=aa%bb;aa=bb;bb=r;} return aa; }
         case 'lcm':   { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0||bb===0)return 0; let g=aa,h=bb; while(h){const r=g%h;g=h;h=r;} return (aa/g)*bb; }
         case 'multifactorial': case 'mfact': return multiFactorial(a, b);
+        case 'sigma': return sigmaFn(a, b);
         default: {
           const _fdef2 = definedFns[node.name];
           if (_fdef2) {
@@ -3170,6 +3215,84 @@ function multiFactorial(n, k) {
   return r;
 }
 
+// ── Prime counting function π(x): number of primes ≤ x ──
+function primeCountingFn(x) {
+  x = Math.floor(x);
+  if (x < 2) return 0;
+  if (x > 2000000) throw new Error('pi(x): x too large (max 2,000,000)');
+  // Sieve of Eratosthenes
+  const sieve = new Uint8Array(x + 1).fill(1);
+  sieve[0] = sieve[1] = 0;
+  for (let i = 2; i * i <= x; i++) {
+    if (sieve[i]) for (let j = i * i; j <= x; j += i) sieve[j] = 0;
+  }
+  let count = 0;
+  for (let i = 2; i <= x; i++) if (sieve[i]) count++;
+  return count;
+}
+
+// ── Integer partition function p(n): number of ways to write n as a sum of positive integers ──
+function partitionFn(n) {
+  n = Math.round(n);
+  if (n < 0) return 0;
+  if (n === 0) return 1;
+  if (n > 1000) throw new Error('partition(n): n too large (max 1,000)');
+  // Coin-change style DP
+  const p = new Float64Array(n + 1);
+  p[0] = 1;
+  for (let k = 1; k <= n; k++) {
+    for (let i = k; i <= n; i++) p[i] += p[i - k];
+  }
+  return p[n];
+}
+
+// ── Euler's totient function φ(n): count of integers 1..n coprime to n ──
+function totientFn(n) {
+  n = Math.round(Math.abs(n));
+  if (n <= 0) return 0;
+  if (n === 1) return 1;
+  let result = n, temp = n;
+  for (let p = 2; p * p <= temp; p++) {
+    if (temp % p === 0) {
+      while (temp % p === 0) temp = Math.floor(temp / p);
+      result -= Math.floor(result / p);
+    }
+  }
+  if (temp > 1) result -= Math.floor(result / temp);
+  return result;
+}
+
+// ── Divisor function σ_z(n): sum of d^z over all divisors d of n ──
+// σ_0 = number of divisors, σ_1 = sum of divisors, etc.
+function sigmaFn(n, z) {
+  n = Math.round(Math.abs(n));
+  if (n <= 0) return 0;
+  if (n > 1e13) throw new Error('sigma(n,z): n too large (max 10^13)');
+  if (!isFinite(z)) return NaN;
+  let sum = 0;
+  for (let d = 1; d * d <= n; d++) {
+    if (n % d === 0) {
+      sum += Math.pow(d, z);
+      if (d !== n / d) sum += Math.pow(n / d, z);
+    }
+  }
+  return sum;
+}
+
+// ── isprime(n): 1 if n is prime, 0 otherwise ──
+function isprimeFunc(n) {
+  n = Math.round(n);
+  if (n < 2) return 0;
+  if (n === 2) return 1;
+  if (n % 2 === 0) return 0;
+  if (n === 3) return 1;
+  if (n % 3 === 0) return 0;
+  for (let d = 5; d * d <= n; d += 6) {
+    if (n % d === 0 || n % (d + 2) === 0) return 0;
+  }
+  return 1;
+}
+
 function gammaApprox(n) {
   if (n < 0.5) return Math.PI / (Math.sin(Math.PI*n) * gammaApprox(1-n));
   n -= 1;
@@ -3178,6 +3301,56 @@ function gammaApprox(n) {
   for (let i=1; i<g+2; i++) x2+=c[i]/(n+i);
   const t=n+g+0.5;
   return Math.sqrt(2*Math.PI)*Math.pow(t,n+0.5)*Math.exp(-t)*x2;
+}
+
+// ────────────────────────────────────────────────────
+//  RIEMANN ZETA FUNCTION  (real input)
+//  Uses the Euler-Maclaurin / Borwein algorithm for Re(s)>0,
+//  then the functional equation  ζ(s) = 2^s π^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)
+//  to analytically continue to Re(s)≤0.
+//  Returns Infinity for s=1 (simple pole).
+// ────────────────────────────────────────────────────
+
+// Borwein coefficients for the alternating Dirichlet eta series method.
+// N=14 coefficients give ~14 decimal digits of accuracy for |Im(s)| not too large.
+const _ZETA_N = 25;
+const _ZETA_D = (() => {
+  const n = _ZETA_N;
+  const d = new Float64Array(n + 1);
+  // d[k] is the cumulative Borwein sum: Σ_{i=0}^{k} t_i
+  // where t_0 = 1 and t_i/t_{i-1} = 4*(n+i-1)*(n-i+1) / ((2i)*(2i-1))
+  // (derived from t_i = n*(n+i-1)!*4^i / ((n-i)!*(2i)!))
+  let term = 1.0;
+  d[0] = term;
+  for (let k = 1; k <= n; k++) {
+    term *= 4.0 * (n + k - 1) * (n - k + 1) / ((2 * k) * (2 * k - 1));
+    d[k] = d[k - 1] + term;  // running cumulative sum
+  }
+  return d;
+})();
+
+function zetaReal(s) {
+  if (s === 1) return Infinity;
+  // Negative integers: use trivial zeros & known values via functional eq
+  // Use functional equation for Re(s) < 0.5 (better convergence on the right)
+  if (s < 0.5) {
+    // ζ(s) = 2^s · π^(s-1) · sin(πs/2) · Γ(1-s) · ζ(1-s)
+    const z1ms = zetaReal(1 - s);
+    const factor = Math.pow(2, s) * Math.pow(Math.PI, s - 1) *
+                   Math.sin(Math.PI * s / 2) * gammaApprox(1 - s);
+    return factor * z1ms;
+  }
+  // Borwein method via alternating eta series: ζ(s) = η(s)/(1-2^(1-s))
+  // η(s) = Σ_{k=0}^{N-1} (-1)^k / (k+1)^s  (corrected via d_k weights)
+  const n = _ZETA_N;
+  const denom = 1 - Math.pow(2, 1 - s);
+  let eta = 0;
+  for (let k = 0; k < n; k++) {
+    const sign = (k % 2 === 0) ? 1 : -1;
+    eta += sign * (_ZETA_D[k] - _ZETA_D[n]) / Math.pow(k + 1, s);
+  }
+  eta /= -_ZETA_D[n];
+  return eta / denom;
 }
 
 // ────────────────────────────────────────────────────
@@ -3290,6 +3463,11 @@ function evalXY(node, xv, yv, env={}) {
         case 'factorial':return gammaApprox(v+1);
         case 'dfactorial':return doubleFactorial(v);
         case 'prime':return nthPrime(v);
+        case 'pi':        return primeCountingFn(v);
+        case 'partition': return partitionFn(v);
+        case 'totient':   return totientFn(v);
+        case 'isprime':   return isprimeFunc(v);
+        case 'zeta':      return zetaReal(v);
         case 'arcsec':return Math.acos(1/v); case 'arccsc':return Math.asin(1/v);
         case 'arccot':return Math.atan(1/v)+(v<0?Math.PI:0);
         default: {
@@ -3313,6 +3491,7 @@ function evalXY(node, xv, yv, env={}) {
         case 'gcd': { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0&&bb===0)return 0; while(bb){const r=aa%bb;aa=bb;bb=r;} return aa; }
         case 'lcm': { let aa=Math.round(Math.abs(a)), bb=Math.round(Math.abs(b)); if(aa===0||bb===0)return 0; let g=aa,h=bb; while(h){const r=g%h;g=h;h=r;} return (aa/g)*bb; }
         case 'multifactorial': case 'mfact': return multiFactorial(a, b);
+        case 'sigma': return sigmaFn(a, b);
         default: {
           const _fdefXY2 = definedFns[node.name];
           if (_fdefXY2) {
@@ -8094,6 +8273,71 @@ const C = {
   },
 };
 
+// ── Complex Gamma via Lanczos ──
+function cgamma(z) {
+  const re = z[0], im = z[1];
+  // Reflection formula for Re(z) < 0.5
+  if (re < 0.5) {
+    // Γ(z)Γ(1-z) = π/sin(πz)
+    const pz = C.mul([Math.PI, 0], z); // π·z
+    const sinPz = C.sin(pz);
+    const g1mz = cgamma(C.sub([1, 0], z));
+    return C.div([Math.PI, 0], C.mul(sinPz, g1mz));
+  }
+  // Lanczos approximation g=7
+  const g = 7;
+  const c = [0.99999999999980993,676.5203681218851,-1259.1392167224028,
+             771.32342877765313,-176.61502916214059,12.507343278686905,
+             -0.13857109526572012,9.9843695780195716e-6,1.5056327351493116e-7];
+  const zz = C.sub(z, [1, 0]); // z-1
+  let x = [c[0], 0];
+  for (let i = 1; i <= g + 1; i++) {
+    const denom = C.add(zz, [i, 0]);
+    x = C.add(x, C.div([c[i], 0], denom));
+  }
+  const t = C.add(zz, [g + 0.5, 0]);
+  // sqrt(2π) * t^(z-0.5) * exp(-t) * x
+  const tpow = C.exp(C.mul(C.add(zz, [0.5, 0]), C.log(t)));
+  const expt = C.exp(C.neg(t));
+  return C.mul([Math.sqrt(2 * Math.PI), 0], C.mul(tpow, C.mul(expt, x)));
+}
+
+// Complex Riemann zeta using Borwein's algorithm + functional equation
+// Works across the entire complex plane except s=1 (returns [Infinity,0])
+function zetaComplex(s) {
+  const re = s[0], im = s[1];
+  // Pole at s=1
+  if (Math.abs(re - 1) < 1e-12 && Math.abs(im) < 1e-12) return [Infinity, 0];
+  // Use functional equation for Re(s) < 0.5 to get better convergence:
+  // ζ(s) = 2^s · π^(s−1) · sin(πs/2) · Γ(1−s) · ζ(1−s)
+  if (re < 0.5) {
+    const s1ms = C.sub([1, 0], s);            // 1−s
+    const z1ms = zetaComplex(s1ms);
+    const twoS  = C.exp(C.mul(s, C.log([2, 0])));         // 2^s
+    const piSm1 = C.exp(C.mul(C.sub(s, [1, 0]), C.log([Math.PI, 0]))); // π^(s-1)
+    const sinHalf = C.sin(C.mul([Math.PI / 2, 0], s));    // sin(πs/2)
+    const gam1ms = cgamma(s1ms);                           // Γ(1−s)
+    return C.mul(twoS, C.mul(piSm1, C.mul(sinHalf, C.mul(gam1ms, z1ms))));
+  }
+  // Borwein alternating eta series for Re(s) >= 0.5
+  // ζ(s) = η(s) / (1 − 2^(1−s))
+  const n = _ZETA_N;
+  // 1 − 2^(1−s)
+  const one_minus_s = C.sub([1, 0], s);
+  const two_1ms = C.exp(C.mul(one_minus_s, C.log([2, 0])));
+  const denom = C.sub([1, 0], two_1ms);
+  let eta = [0, 0];
+  for (let k = 0; k < n; k++) {
+    const sign = (k % 2 === 0) ? 1 : -1;
+    const dk = _ZETA_D[k] - _ZETA_D[n];
+    // (k+1)^(-s) = exp(-s·ln(k+1))
+    const term = C.exp(C.mul(C.neg(s), [Math.log(k + 1), 0]));
+    eta = C.add(eta, C.mul([sign * dk, 0], term));
+  }
+  eta = C.div(eta, [-_ZETA_D[n], 0]);
+  return C.div(eta, denom);
+}
+
 // Complex evaluator: z=[re,im] is the 'z' variable, t is the real parametric/x param
 function evalCmplx(node, z, t, env) {
   if (!node) return [NaN, NaN];
@@ -8166,9 +8410,10 @@ function evalCmplx(node, z, t, env) {
         case 'ceil':  return [Math.ceil(a[0]),  0];
         case 'round': return [Math.round(a[0]), 0];
         case 'sign':  return [Math.sign(a[0]), 0];
-        case 'gamma': return [gammaApprox(a[0]), 0];
+        case 'gamma': return cgamma(a);
         case 'factorial': return [gammaApprox(a[0]+1), 0];
         case 'dfactorial': return [doubleFactorial(a[0]), 0];
+        case 'zeta':  return zetaComplex(a);
         default: {
           const _fdef = definedFns[node.name];
           if (_fdef && _fdef.arity === 1) {
@@ -8565,7 +8810,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.7.1',
+    _version:        '0.7.3',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
