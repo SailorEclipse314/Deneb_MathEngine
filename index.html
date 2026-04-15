@@ -1590,9 +1590,9 @@ input::-webkit-inner-spin-button {
         </div>
         <div class="settings-row" style="margin-bottom:4px">
           <span class="settings-row-label">Length</span>
-          <input type="range" class="settings-range" id="vfLengthInp" min="10" max="200" value="70"
+          <input type="range" class="settings-range" id="vfLengthInp" min="10" max="200" value="100"
             oninput="vectorFieldSettings.lengthScale=+this.value/100;document.getElementById('vfLengthLbl').textContent=Math.round(this.value)+'%';render()">
-          <span id="vfLengthLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">70%</span>
+          <span id="vfLengthLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">100%</span>
         </div>
         <div class="settings-row" style="margin-bottom:4px">
           <span class="settings-row-label">Opacity</span>
@@ -1602,9 +1602,9 @@ input::-webkit-inner-spin-button {
         </div>
         <div class="settings-row" style="margin-bottom:4px">
           <span class="settings-row-label">Head size</span>
-          <input type="range" class="settings-range" id="vfHeadInp" min="0" max="14" value="6"
-            oninput="vectorFieldSettings.arrowHeadSize=+this.value;document.getElementById('vfHeadLbl').textContent=this.value+'px';render()">
-          <span id="vfHeadLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">6px</span>
+          <input type="range" class="settings-range" id="vfHeadInp" min="9" max="45" value="45"
+            oninput="vectorFieldSettings.arrowHeadSize=+this.value;document.getElementById('vfHeadLbl').textContent=Math.round((+this.value-9)/36*100)+'%';render()">
+          <span id="vfHeadLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">100%</span>
         </div>
         <div style="display:flex;gap:6px;padding:2px 0">
           <div class="vf-toggle-row">
@@ -2138,7 +2138,7 @@ input::-webkit-inner-spin-button {
 
   gtag('config', 'G-ZKM2E40YW4');
 </script>
-  
+
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
@@ -3736,6 +3736,24 @@ function astHasVar(node, varName) {
   }
 }
 
+// Returns true if the AST references any user-defined variable (not builtins like pi, e, x, t…)
+function _astRefsUserVars(node) {
+  if (!node) return false;
+  switch (node.k) {
+    case 'NUM':  return false;
+    case 'VAR':  return !RESERVED_VARS.has(node.v) && !BUILTIN_CONSTS.has(node.v);
+    case 'NEG':  return _astRefsUserVars(node.c);
+    case 'BIN':  return _astRefsUserVars(node.L) || _astRefsUserVars(node.R);
+    case 'FN1':  return _astRefsUserVars(node.a);
+    case 'FN2':  return _astRefsUserVars(node.a) || _astRefsUserVars(node.b);
+    case 'FNN':  return node.args.some(_astRefsUserVars);
+    case 'SUM': case 'PROD': return _astRefsUserVars(node.body)||_astRefsUserVars(node.from)||_astRefsUserVars(node.to);
+    case 'INT':    return _astRefsUserVars(node.body);
+    case 'NDERIV': return _astRefsUserVars(node.body);
+    default: return false;
+  }
+}
+
 function compile(raw) {
   const trimmed = raw.trim();
 
@@ -4074,9 +4092,11 @@ function compile(raw) {
       const usesXv = vtoks.some(t => t.t==='VAR' && t.v==='x');
       if (usesXv) throw new Error(`Variable '${vn}' cannot depend on x. Use ${vn}(x) = … for functions.`);
       const vast  = new Parser(vtoks).parse();
+      // A derived variable references other user variables — no slider, recomputes automatically
+      const isDerived = _astRefsUserVars(vast);
       const value = evalN(vast, 0, getVarsEnv());
-      if (!isFinite(value)) throw new Error(`Variable '${vn}' must evaluate to a finite number`);
-      return { fn:null, ast:vast, varDef:true, vname:vn, value };
+      if (!isDerived && !isFinite(value)) throw new Error(`Variable '${vn}' must evaluate to a finite number`);
+      return { fn:null, ast:vast, varDef:true, vname:vn, value: isFinite(value) ? value : 0, isDerived };
     }
   }
 
@@ -4342,9 +4362,9 @@ const axisSettings = {
 
 const vectorFieldSettings = {
   gridDensity: 20,    // arrows per row and column
-  lengthScale: 0.70,  // fraction of cell size
+  lengthScale: 1.0,   // fraction of cell size
   opacity: 0.85,
-  arrowHeadSize: 6,   // pixels
+  arrowHeadSize: 45,  // 9 = 0%, 45 = 100%
   normalize: false,   // all arrows same length
   colorByMag: false,  // color by magnitude (blue→red)
 };
@@ -5339,6 +5359,9 @@ function compileEq(eq) {
     eq.vectorField  = res.vectorField  || false;
     eq.pFn          = res.pFn          || null;
     eq.qFn          = res.qFn          || null;
+    // Invalidate color-by-magnitude reference cache so it resamples with new field
+    eq._colorMagRef   = null;
+    eq._sizeMagRef    = null;
     // Point
     eq.isPoint     = res.isPoint     || false;
     eq.xVarName    = res.xVarName    || null;
@@ -5368,22 +5391,48 @@ function compileEq(eq) {
     if (res.varDef) {
       const vn = res.vname;
       const isNew = !variables[vn];
-      // Try exact arithmetic for the variable's value
+      const isDerived = res.isDerived || false;
+      // For derived variables, always evaluate using live slider values (getVarsEnv),
+      // not evalExact which uses _exact BD values that are stale after slider moves.
+      // For plain literals, evalExact gives full precision.
       let exactVal = null;
-      try { exactVal = evalExact(res.ast, getBDEnv()); } catch(_) {}
-      const floatVal = exactVal ? exactVal.toFloat() : res.value;
+      let floatVal;
+      if (isDerived) {
+        floatVal = res.value; // already computed via evalN(vast, 0, getVarsEnv()) in compile()
+        // Don't store _exact for derived vars — it would become stale when dependencies change
+      } else {
+        try { exactVal = evalExact(res.ast, getBDEnv()); } catch(_) {}
+        floatVal = exactVal ? exactVal.toFloat() : res.value;
+      }
       if (isNew) {
-        variables[vn] = { value: floatVal, min: floatVal-10, max: floatVal+10, step: 0.1, _exact: exactVal, minRaw: String(Math.round((floatVal-10)*1000)/1000), maxRaw: String(Math.round((floatVal+10)*1000)/1000), stepRaw: '0.1' };
+        if (isDerived) {
+          // Derived variables have no slider — just store computed value
+          variables[vn] = { value: isFinite(floatVal) ? floatVal : 0, isDerived: true, _exact: exactVal };
+        } else {
+          variables[vn] = { value: floatVal, min: floatVal-10, max: floatVal+10, step: 0.1, _exact: exactVal, minRaw: String(Math.round((floatVal-10)*1000)/1000), maxRaw: String(Math.round((floatVal+10)*1000)/1000), stepRaw: '0.1' };
+        }
+      } else if (isDerived) {
+        // Always update derived variables (their value follows dependencies)
+        variables[vn].value  = isFinite(floatVal) ? floatVal : variables[vn].value;
+        variables[vn]._exact = exactVal;
+        variables[vn].isDerived = true;
       } else if (!_varCascading) {
         // User directly edited this equation — update value from the literal
         variables[vn].value  = floatVal;
         variables[vn]._exact = exactVal;
       }
-      // During a cascade recompile (_varCascading=true) we leave .value alone
+      // During a cascade recompile (_varCascading=true) we leave non-derived .value alone
       // so slider-adjusted values are never silently reset by other equations compiling.
       if (!_varCascading) {
         _varCascading = true;
-        equations.forEach(other => { if (other.id !== eq.id) compileEq(other); });
+        equations.forEach(other => {
+          if (other.id === eq.id) return;
+          // Don't recompile plain slider variables — their value was set by the user
+          // and re-evaluating their literal (e.g. "c = 0") would overwrite the slider position.
+          // Derived variables (e.g. "a = c+1") must still recompile to pick up dependency changes.
+          if (other.varDef && variables[other.vname] && !variables[other.vname].isDerived) return;
+          compileEq(other);
+        });
         _varCascading = false;
       }
     }
@@ -5670,7 +5719,7 @@ function updateRow(eq, rowEl) {
 
   // Slider (variable)
   let sliderWrap = row.querySelector('.var-slider-wrap');
-  if (eq.varDef && variables[eq.vname]) {
+  if (eq.varDef && variables[eq.vname] && !variables[eq.vname].isDerived) {
     const vv = variables[eq.vname];
     if (!sliderWrap) {
       sliderWrap = buildSlider(eq);
@@ -5854,6 +5903,7 @@ function startAnim(eqId) {
   }
   s.playing = true;
   s.lastTime = null;
+  s.acc = 0;
 
   const btn = document.getElementById('anim-play-'+eqId);
   if (btn) { btn.textContent = '⏸'; btn.classList.add('playing'); }
@@ -5863,24 +5913,28 @@ function startAnim(eqId) {
     const vv = variables[eq.vname];
     if (!vv) { stopAnim(eqId); return; }
 
-    if (s.lastTime === null) { s.lastTime = ts; s.rafId = requestAnimationFrame(tick); return; }
+    if (s.lastTime === null) { s.lastTime = ts; s.acc = 0; s.rafId = requestAnimationFrame(tick); return; }
     const dt = (ts - s.lastTime) / 1000; // seconds elapsed
     s.lastTime = ts;
 
-    // speed = units-per-second scaled by slider step
-    // base: 1 unit/sec in step increments. Multiply by step so speed=1 means ~10 steps/sec
-    const delta = s.speed * (vv.max - vv.min) * dt; // range-fraction per sec scaled by speed
-    // Actually: advance by speed * (range / 10) per second — gives nice default pacing
-    // But we honor "speed" as a direct multiplier on steps/sec:
-    // steps per second = speed * 10 (at speed=1, crosses range in ~10 sec)
+    // Accumulate fractional advance; only commit whole steps so the value
+    // always lands exactly on a step boundary (important when step=1, 0.5, etc.)
     const stepsPerSec = s.speed * 10;
-    const advance = stepsPerSec * vv.step * dt * s.dir;
+    s.acc = (s.acc || 0) + stepsPerSec * vv.step * dt;
 
-    let newVal = vv.value + advance;
+    const stepsToTake = Math.floor(s.acc / vv.step);
+    if (stepsToTake < 1) {
+      // Haven't earned a full step yet — wait for next frame
+      if (s.playing) s.rafId = requestAnimationFrame(tick);
+      return;
+    }
+    s.acc -= stepsToTake * vv.step; // keep remainder for next frame
+
+    let newVal = vv.value + stepsToTake * vv.step * s.dir;
 
     if (s.mode === 'bounce') {
-      if (newVal > vv.max) { newVal = vv.max - (newVal - vv.max); s.dir = -1; }
-      if (newVal < vv.min) { newVal = vv.min + (vv.min - newVal); s.dir = 1; }
+      if (newVal > vv.max) { newVal = vv.max - (newVal - vv.max); s.dir = -1; s.acc = 0; }
+      if (newVal < vv.min) { newVal = vv.min + (vv.min - newVal); s.dir = 1; s.acc = 0; }
       newVal = Math.max(vv.min, Math.min(vv.max, newVal));
     } else if (s.mode === 'loop') {
       const range = vv.max - vv.min;
@@ -5895,8 +5949,7 @@ function startAnim(eqId) {
     }
 
     vv.value = newVal;
-
-    // Update slider thumb + label
+    vv._exact = null; // clear stale BD so derived vars recompute from live value
     const sl = document.getElementById('sl-'+eqId);
     const lbl = document.getElementById('sv-'+eqId);
     if (sl) sl.value = newVal;
@@ -5909,6 +5962,7 @@ function startAnim(eqId) {
       if (nums.length > 0) nums[nums.length-1].textContent = fmtDisplayNum(newVal, 7);
     }
 
+    _updateDerivedVars();
     equations.forEach(other => { if (other.id !== eqId && (other.isNumeric || other.isComplexNumeric || other.isPoint)) updateRow(other); });
     if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
     _retraceODESolutions();
@@ -5969,12 +6023,14 @@ function buildSlider(eq) {
   sl.min=vv.min; sl.max=vv.max; sl.step=vv.step; sl.value=vv.value;
   sl.oninput = () => {
     vv.value = parseFloat(sl.value);
+    vv._exact = null; // clear stale BD so getBDEnv uses live .value for derived vars
     lbl.textContent = fmtSliderVal(vv.value, vv.step);
     const rDiv = document.querySelector('#er-'+eq.id+' .eq-rendered .math-view');
     if (rDiv) {
       const nums = rDiv.querySelectorAll('.mn');
       if (nums.length > 0) nums[nums.length-1].textContent = fmtDisplayNum(vv.value, 7);
     }
+    _updateDerivedVars();
     equations.forEach(other => { if (other.id !== eq.id && (other.isNumeric || other.isComplexNumeric || other.isPoint)) updateRow(other); });
     if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
     _retraceODESolutions();
@@ -6647,8 +6703,75 @@ function drawVectorField(eq) {
   }
   if (maxMag === 0 || samples.length === 0) return;
 
+  // When coloring by magnitude, use a stable absolute reference scale so that
+  // zooming into a low-magnitude region (e.g. near a fixed point) correctly shows
+  // those vectors as blue/slow rather than rescaling to fill the whole spectrum.
+  // Strategy: sample a coarse fixed-size grid at the current *math* scale to
+  // estimate the 90th-percentile magnitude, then use that as the color ceiling.
+  // We cache this per-equation and invalidate when the field changes (recompile).
+  let colorMaxMag = maxMag; // fallback: viewport-relative (used when !colorByMag)
+  if (vs.colorByMag) {
+    // Build a zoom-independent reference magnitude by sampling a FIXED math-space
+    // grid centered on the origin. Computed once per equation (cleared on recompile)
+    // so the color scale never shifts as you pan or zoom.
+    if (!eq._colorMagRef) {
+      const _refMags = [];
+      // 16x16 uniform grid over [-10, 10] x [-10, 10]
+      for (let _j = 0; _j <= 15; _j++) {
+        for (let _i = 0; _i <= 15; _i++) {
+          const _mx = -10 + _i * (20 / 15);
+          const _my = -10 + _j * (20 / 15);
+          let _p, _q;
+          try { _p = eq.pFn(_mx, _my); _q = eq.qFn(_mx, _my); } catch { continue; }
+          if (!isFinite(_p) || !isFinite(_q) || isNaN(_p) || isNaN(_q)) continue;
+          const _m = Math.sqrt(_p * _p + _q * _q);
+          if (isFinite(_m) && _m > 0) _refMags.push(_m);
+        }
+      }
+      if (_refMags.length > 0) {
+        _refMags.sort((a, b) => a - b);
+        // 90th-percentile: robust against singularity spikes while capturing the fast end
+        eq._colorMagRef = _refMags[Math.floor(_refMags.length * 0.90)];
+      } else {
+        eq._colorMagRef = maxMag;
+      }
+    }
+    colorMaxMag = eq._colorMagRef;
+  }
+
+  // For head/length scaling we ALWAYS use a zoom-independent reference so that
+  // arrows shrink near singularities regardless of whether colorByMag is on.
+  // Reuse _colorMagRef if available, otherwise build a separate size reference.
+  let sizeMaxMag = colorMaxMag; // start from colorByMag reference if already built
+  if (!vs.colorByMag) {
+    // Need our own zoom-independent reference for size scaling
+    if (!eq._sizeMagRef) {
+      const _refMags2 = [];
+      for (let _j = 0; _j <= 15; _j++) {
+        for (let _i = 0; _i <= 15; _i++) {
+          const _mx = -10 + _i * (20 / 15);
+          const _my = -10 + _j * (20 / 15);
+          let _p, _q;
+          try { _p = eq.pFn(_mx, _my); _q = eq.qFn(_mx, _my); } catch { continue; }
+          if (!isFinite(_p) || !isFinite(_q) || isNaN(_p) || isNaN(_q)) continue;
+          const _m = Math.sqrt(_p * _p + _q * _q);
+          if (isFinite(_m) && _m > 0) _refMags2.push(_m);
+        }
+      }
+      if (_refMags2.length > 0) {
+        _refMags2.sort((a, b) => a - b);
+        eq._sizeMagRef = _refMags2[Math.floor(_refMags2.length * 0.90)];
+      } else {
+        eq._sizeMagRef = maxMag;
+      }
+    }
+    sizeMaxMag = eq._sizeMagRef;
+  }
+
   const arrowLen = cellPx * vs.lengthScale * 0.5;
-  const headSize = vs.arrowHeadSize;
+  // Head fraction: slider range 9 (0%) to 45 (100%), mapping to 0.05–0.62 of arrowLen.
+  // This keeps the head proportional to the stem across all density/length settings.
+  const baseHeadFrac = 0.05 + ((vs.arrowHeadSize - 9) / 36) * 0.57; // 9→0.05, 45→0.62
   const hA = Math.PI / 6; // 30° arrowhead half-angle
 
   ctx.save();
@@ -6659,32 +6782,44 @@ function drawVectorField(eq) {
   for (const { fx, fy, p, q, mag } of samples) {
     const sx = W / 2 + (fx - vx) * sc;
     const sy = H / 2 - (fy - vy) * sc;
-    const norm = mag / maxMag;
+    const colorNorm = Math.min(1, mag / colorMaxMag);
+    // Size always uses zoom-independent sizeMaxMag so arrows shrink near singularities
+    const sizeNorm = Math.min(1, mag / sizeMaxMag);
 
-    // Arrow length: normalized = fixed; otherwise scale by sqrt(norm) for visual balance
-    const len = vs.normalize ? arrowLen : arrowLen * (0.15 + 0.85 * Math.sqrt(norm));
+    // Slower magnitude scaling: higher floor (0.4) so vectors near singularities stay visible.
+    // Uses sqrt for gentle curve; the raised floor prevents near-zero vectors from vanishing.
+    const magScale = vs.normalize ? 1 : (0.4 + 0.6 * Math.sqrt(sizeNorm));
+
+    // Arrow length scales with magScale so all arrows grow/shrink together.
+    const len = vs.normalize ? arrowLen : arrowLen * magScale;
     if (len < 0.5) continue;
+
+    // Head scales exactly with the arrow length (same magScale applied), keeping the
+    // head-to-stem ratio constant regardless of the field magnitude at that point.
+    const desiredHead = len * baseHeadFrac;
+    const headSize = Math.min(desiredHead, len * 0.88);
 
     const angle = Math.atan2(-q, p); // negate q: screen y is flipped
     const cos = Math.cos(angle), sin = Math.sin(angle);
     const ex = sx + cos * len;
     const ey = sy + sin * len;
 
-    const color = vs.colorByMag ? magnitudeColor(norm) : eq.color;
+    const color = vs.colorByMag ? magnitudeColor(colorNorm) : eq.color;
     ctx.strokeStyle = color;
     ctx.fillStyle = color;
     ctx.shadowColor = color;
     ctx.shadowBlur = vs.colorByMag ? 0 : 3;
 
-    // Stem — start slightly back from center so arrowhead tip leads
+    // Stem — pull back from center and stop before arrowhead base so stem never pokes through
     const stemBack = len * 0.18;
+    const stemTip = headSize > 0 ? len - headSize * 0.85 : len;
     ctx.beginPath();
     ctx.moveTo(sx - cos * stemBack, sy - sin * stemBack);
-    ctx.lineTo(ex, ey);
+    ctx.lineTo(sx + cos * stemTip, sy + sin * stemTip);
     ctx.stroke();
 
-    // Arrowhead
-    if (headSize > 0 && len > headSize * 0.6) {
+    // Arrowhead — always drawn (min slider=9 ensures a head is always visible)
+    if (headSize > 0.8) {
       ctx.beginPath();
       ctx.moveTo(ex, ey);
       ctx.lineTo(ex - headSize * Math.cos(angle - hA), ey - headSize * Math.sin(angle - hA));
@@ -6697,6 +6832,22 @@ function drawVectorField(eq) {
   ctx.globalAlpha = 1;
   ctx.shadowBlur = 0;
   ctx.restore();
+}
+
+// Re-evaluate all derived variables (those whose value depends on other variables).
+// Call this whenever any variable's value changes (slider, animation, point drag).
+function _updateDerivedVars() {
+  equations.forEach(eq => {
+    if (!eq.varDef || !eq.ast || !variables[eq.vname]?.isDerived) return;
+    try {
+      const newVal = evalN(eq.ast, 0, getVarsEnv());
+      if (isFinite(newVal)) {
+        variables[eq.vname].value = newVal;
+        variables[eq.vname]._exact = null; // don't cache — would go stale when dependencies change
+      }
+    } catch(_) {}
+    updateRow(eq);
+  });
 }
 
 let _renderPending = false;
@@ -8647,8 +8798,11 @@ function setComplexEnabled(enabled) {
     .forEach((b, i) => b.classList.toggle('active', i === (enabled ? 1 : 0)));
   const body = document.getElementById('complexModeBody');
   if (body) body.style.display = enabled ? '' : 'none';
-  // Recompile all equations to pick up/drop complexParametric flag
+  // Recompile all equations to pick up/drop complexParametric flag.
+  // Use _varCascading=true so non-derived slider variables aren't reset to their literal values.
+  _varCascading = true;
   equations.forEach(eq => compileEq(eq));
+  _varCascading = false;
   render();
 }
 
@@ -8662,7 +8816,9 @@ function setComplexMode(mode) {
   if (dcBody) dcBody.style.display = mode === 'domain' ? '' : 'none';
   if (paramHint) paramHint.style.display = mode === 'parametric' ? '' : 'none';
   if (mode === 'domain') updateDomainEqSelect();
+  _varCascading = true;
   equations.forEach(eq => compileEq(eq));
+  _varCascading = false;
   render();
 }
 
@@ -9036,7 +9192,7 @@ function _syncSettingsPanelUI() {
   _vfSet('vfDensityInp', vf.gridDensity,    'vfDensityLbl', v => String(v));
   _vfSet('vfLengthInp',  Math.round(vf.lengthScale*100), 'vfLengthLbl', v => v+'%');
   _vfSet('vfOpacityInp', Math.round(vf.opacity*100),     'vfOpacityLbl', v => v+'%');
-  _vfSet('vfHeadInp',    vf.arrowHeadSize,  'vfHeadLbl',    v => v+'px');
+  _vfSet('vfHeadInp',    vf.arrowHeadSize,  'vfHeadLbl',    v => Math.round((v-9)/36*100)+'%');
   const vfNorm = document.getElementById('vfNormalizeChk'); if (vfNorm) vfNorm.checked = vf.normalize;
   const vfNormBtn = document.getElementById('vfNormalizeBtn'); if (vfNormBtn) vfNormBtn.classList.toggle('active', vf.normalize);
   const vfCol  = document.getElementById('vfColorMagChk');  if (vfCol)  vfCol.checked  = vf.colorByMag;
