@@ -1602,8 +1602,8 @@ input::-webkit-inner-spin-button {
         </div>
         <div class="settings-row" style="margin-bottom:4px">
           <span class="settings-row-label">Head size</span>
-          <input type="range" class="settings-range" id="vfHeadInp" min="9" max="45" value="45"
-            oninput="vectorFieldSettings.arrowHeadSize=+this.value;document.getElementById('vfHeadLbl').textContent=Math.round((+this.value-9)/36*100)+'%';render()">
+          <input type="range" class="settings-range" id="vfHeadInp" min="14" max="68" value="68"
+            oninput="vectorFieldSettings.arrowHeadSize=+this.value;document.getElementById('vfHeadLbl').textContent=Math.round((+this.value-14)/54*100)+'%';render()">
           <span id="vfHeadLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">100%</span>
         </div>
         <div style="display:flex;gap:6px;padding:2px 0">
@@ -6769,9 +6769,9 @@ function drawVectorField(eq) {
   }
 
   const arrowLen = cellPx * vs.lengthScale * 0.5;
-  // Head fraction: slider range 9 (0%) to 45 (100%), mapping to 0.05–0.62 of arrowLen.
+  // Head fraction: slider range 14 (0%) to 68 (100%), mapping to 0.05–0.62 of arrowLen.
   // This keeps the head proportional to the stem across all density/length settings.
-  const baseHeadFrac = 0.05 + ((vs.arrowHeadSize - 9) / 36) * 0.57; // 9→0.05, 45→0.62
+  const baseHeadFrac = 0.05 + ((vs.arrowHeadSize - 14) / 54) * 0.57;
   const hA = Math.PI / 6; // 30° arrowhead half-angle
 
   ctx.save();
@@ -9192,7 +9192,7 @@ function _syncSettingsPanelUI() {
   _vfSet('vfDensityInp', vf.gridDensity,    'vfDensityLbl', v => String(v));
   _vfSet('vfLengthInp',  Math.round(vf.lengthScale*100), 'vfLengthLbl', v => v+'%');
   _vfSet('vfOpacityInp', Math.round(vf.opacity*100),     'vfOpacityLbl', v => v+'%');
-  _vfSet('vfHeadInp',    vf.arrowHeadSize,  'vfHeadLbl',    v => Math.round((v-9)/36*100)+'%');
+  _vfSet('vfHeadInp', vf.arrowHeadSize, 'vfHeadLbl', v => Math.round((v-14)/54*100)+'%');
   const vfNorm = document.getElementById('vfNormalizeChk'); if (vfNorm) vfNorm.checked = vf.normalize;
   const vfNormBtn = document.getElementById('vfNormalizeBtn'); if (vfNormBtn) vfNormBtn.classList.toggle('active', vf.normalize);
   const vfCol  = document.getElementById('vfColorMagChk');  if (vfCol)  vfCol.checked  = vf.colorByMag;
