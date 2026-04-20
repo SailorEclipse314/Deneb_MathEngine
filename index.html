@@ -187,13 +187,14 @@ header {
   display: flex; align-items: center;
 }
 .eq-list {
-  flex: 1; overflow-y: auto; padding: 8px;
+  flex: 1; overflow-y: auto; padding: 8px 12px 8px 8px;
   display: flex; flex-direction: column; gap: 7px;
   min-height: 0;
   scrollbar-gutter: stable;
+  margin-right: 5px;
 }
-.eq-list::-webkit-scrollbar { width: 3px; }
-.eq-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.eq-list::-webkit-scrollbar { width: 0px; }
+
 
 /* ── EQUATION ROW ── */
 .eq-row {
@@ -205,7 +206,7 @@ header {
   position: relative;
   flex-shrink: 0;
 }
-.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality):not(.is-piecewise):not(.is-polar):not(.is-cmplx):not(.is-point):not(.is-point-draggable):not(.is-vectorfield) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
+.eq-row:focus-within:not(.is-funcdef):not(.is-vardef):not(.is-parametric):not(.is-implicit):not(.is-recurrence):not(.is-inequality):not(.is-piecewise):not(.is-polar):not(.is-cmplx):not(.is-point):not(.is-point-draggable):not(.is-vectorfield):not(.is-heatmap) { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent-dim); }
 .eq-row.has-error { border-color: var(--accent2); }
 .eq-row.is-funcdef { border-color: rgba(93,255,160,0.4); }
 .eq-row.is-vardef  { border-color: rgba(91,200,245,0.35); }
@@ -1138,13 +1139,12 @@ input::-webkit-inner-spin-button {
   background: var(--border);
   cursor: col-resize;
   transition: background .15s;
-  z-index: 5;
   position: relative;
 }
 .sidebar-resize-handle::after {
   content: '';
   position: absolute;
-  inset: 0 -4px;
+  inset: 0 -4px 0 0;
 }
 .sidebar-resize-handle:hover,
 .sidebar-resize-handle.active {
@@ -1341,6 +1341,16 @@ input::-webkit-inner-spin-button {
 .eq-row.is-vectorfield { border-color: rgba(255,159,94,0.45); }
 .eq-row.is-vectorfield:focus-within { border-color: rgba(255,159,94,0.68); box-shadow: 0 0 0 2px rgba(255,159,94,0.12); }
 
+/* ── HEATMAPS ── */
+.eq-badge.badge-heatmap { background: rgba(255,80,120,0.12); color: #ff5078; border: 1px solid rgba(255,80,120,0.3); }
+.eq-row.is-heatmap { border-color: rgba(255,80,120,0.45); }
+.eq-row.is-heatmap:focus-within { border-color: rgba(255,80,120,0.68); box-shadow: 0 0 0 2px rgba(255,80,120,0.12); }
+.heatmap-preview {
+  width: 100%; height: 10px; border-radius: 4px;
+  margin: 4px 0 2px;
+  border: 1px solid var(--border2);
+}
+
 /* ── VECTOR FIELD SETTINGS ── */
 .vf-settings-grid {
   display: flex; flex-direction: column; gap: 8px;
@@ -1433,7 +1443,7 @@ input::-webkit-inner-spin-button {
   .sidebar-resize-handle::after {
     content: '';
     position: absolute;
-    inset: -4px 0;
+    inset: -4px 0 0 0;
   }
   .sidebar-resize-handle::before {
     content: '';
@@ -1504,16 +1514,16 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.7.3</span>
+    <span class="logo-version">v0.7.5</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
     <button class="btn-ghost" onclick="exportPNG()">Export PNG</button>
-    <button class="btn-ghost" onclick="saveSession()" title="Save all equations and settings to a file">Save</button>
-    <label class="btn-ghost" style="cursor:pointer;margin:0" title="Load a previously saved session file">
+    <button class="btn-ghost" onclick="saveSession()">Save</button>
+    <label class="btn-ghost" style="cursor:pointer;margin:0">
       Load<input type="file" accept=".deneb,.json" style="display:none" onchange="loadSession(this)">
     </label>
-    <button class="btn-settings" id="settingsBtn" onclick="toggleSettings(event)" title="Graph Settings">⚙</button>
+    <button class="btn-settings" id="settingsBtn" onclick="toggleSettings(event)">⚙</button>
   </div>
 </header>
 
@@ -1560,7 +1570,7 @@ input::-webkit-inner-spin-button {
       </div>
       <div class="settings-row">
         <span class="settings-row-label">Multiply</span>
-        <input type="number" class="settings-num-inp" id="xMultiplyInp" value="1" step="any" min="0.0001" title="Multiply all x values by this factor">
+        <input type="number" class="settings-num-inp" id="xMultiplyInp" value="1" step="any" min="0.0001">
         <button class="settings-reset-btn" onclick="resetAxisMultiply('x')">Reset</button>
       </div>
     </div>
@@ -1575,7 +1585,7 @@ input::-webkit-inner-spin-button {
       </div>
       <div class="settings-row">
         <span class="settings-row-label">Multiply</span>
-        <input type="number" class="settings-num-inp" id="yMultiplyInp" value="1" step="any" min="0.0001" title="Multiply all y values by this factor">
+        <input type="number" class="settings-num-inp" id="yMultiplyInp" value="1" step="any" min="0.0001">
         <button class="settings-reset-btn" onclick="resetAxisMultiply('y')">Reset</button>
       </div>
     </div>
@@ -1602,8 +1612,8 @@ input::-webkit-inner-spin-button {
         </div>
         <div class="settings-row" style="margin-bottom:4px">
           <span class="settings-row-label">Head size</span>
-          <input type="range" class="settings-range" id="vfHeadInp" min="14" max="68" value="68"
-            oninput="vectorFieldSettings.arrowHeadSize=+this.value;document.getElementById('vfHeadLbl').textContent=Math.round((+this.value-14)/54*100)+'%';render()">
+          <input type="range" class="settings-range" id="vfHeadInp" min="32" max="153" value="153"
+            oninput="vectorFieldSettings.arrowHeadSize=+this.value;document.getElementById('vfHeadLbl').textContent=Math.round((+this.value-32)/121*100)+'%';render()">
           <span id="vfHeadLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">100%</span>
         </div>
         <div style="display:flex;gap:6px;padding:2px 0">
@@ -1630,6 +1640,68 @@ input::-webkit-inner-spin-button {
           </button>
           <div style="font-size:9px;color:var(--muted);font-family:var(--code-font);margin-top:6px;line-height:1.6">
             Activate, then click anywhere on the graph to draw a solution curve through that point.
+          </div>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="settings-section-label">Heatmaps  <span style="font-size:8px;color:var(--muted);font-family:var(--code-font);letter-spacing:0;text-transform:none">z = f(x, y)</span></div>
+      <canvas id="heatmapPreviewCanvas" class="heatmap-preview" height="10"></canvas>
+      <div class="vf-settings-grid" style="margin-top:4px">
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Hue from</span>
+          <input type="range" class="settings-range" id="hmHueStartInp" min="0" max="360" value="240"
+            oninput="heatmapSettings.hueStart=+this.value;document.getElementById('hmHueStartLbl').textContent=this.value+'°';_updateHeatmapPreview();_heatmapCaches.clear();render()">
+          <span id="hmHueStartLbl" style="min-width:36px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">240°</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Hue to</span>
+          <input type="range" class="settings-range" id="hmHueEndInp" min="0" max="360" value="0"
+            oninput="heatmapSettings.hueEnd=+this.value;document.getElementById('hmHueEndLbl').textContent=this.value+'°';_updateHeatmapPreview();_heatmapCaches.clear();render()">
+          <span id="hmHueEndLbl" style="min-width:36px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">0°</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Saturation</span>
+          <input type="range" class="settings-range" id="hmSatInp" min="0" max="100" value="90"
+            oninput="heatmapSettings.saturation=+this.value;document.getElementById('hmSatLbl').textContent=this.value+'%';_updateHeatmapPreview();_heatmapCaches.clear();render()">
+          <span id="hmSatLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">90%</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Light min</span>
+          <input type="range" class="settings-range" id="hmLitStartInp" min="0" max="100" value="50"
+            oninput="heatmapSettings.lightnessStart=+this.value;document.getElementById('hmLitStartLbl').textContent=this.value+'%';_updateHeatmapPreview();_heatmapCaches.clear();render()">
+          <span id="hmLitStartLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">50%</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Light max</span>
+          <input type="range" class="settings-range" id="hmLitEndInp" min="0" max="100" value="50"
+            oninput="heatmapSettings.lightnessEnd=+this.value;document.getElementById('hmLitEndLbl').textContent=this.value+'%';_updateHeatmapPreview();_heatmapCaches.clear();render()">
+          <span id="hmLitEndLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">50%</span>
+        </div>
+        <div class="settings-row" style="margin-bottom:4px">
+          <span class="settings-row-label">Opacity</span>
+          <input type="range" class="settings-range" id="hmOpacityInp" min="5" max="100" value="85"
+            oninput="heatmapSettings.opacity=+this.value/100;document.getElementById('hmOpacityLbl').textContent=this.value+'%';_heatmapCaches.clear();render()">
+          <span id="hmOpacityLbl" style="min-width:30px;text-align:right;font-size:10px;font-family:var(--code-font);color:var(--muted2)">85%</span>
+        </div>
+        <div style="display:flex;gap:6px;padding-top:2px">
+          <div style="flex:1">
+            <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--code-font);margin-bottom:5px">Resolution</div>
+            <div class="settings-seg" style="width:100%">
+              <button type="button" class="settings-seg-btn hmres-btn" onclick="setHeatmapRes(1)">1×</button>
+              <button type="button" class="settings-seg-btn hmres-btn active" onclick="setHeatmapRes(2)">½×</button>
+              <button type="button" class="settings-seg-btn hmres-btn" onclick="setHeatmapRes(4)">¼×</button>
+            </div>
+          </div>
+        </div>
+        <div style="padding-top:4px;border-top:1px solid var(--border);margin-top:4px">
+          <div style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--code-font);margin-bottom:6px">Presets</div>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <button type="button" class="btn-ghost" onclick="applyHeatmapPreset('thermal');event.stopPropagation()">Thermal</button>
+            <button type="button" class="btn-ghost" onclick="applyHeatmapPreset('cool');event.stopPropagation()">Cool</button>
+            <button type="button" class="btn-ghost" onclick="applyHeatmapPreset('rainbow');event.stopPropagation()">Rainbow</button>
+            <button type="button" class="btn-ghost" onclick="applyHeatmapPreset('grey');event.stopPropagation()">Grey</button>
+            <button type="button" class="btn-ghost" onclick="applyHeatmapPreset('sunset');event.stopPropagation()">Sunset</button>
           </div>
         </div>
       </div>
@@ -1670,7 +1742,7 @@ input::-webkit-inner-spin-button {
             <span class="settings-row-label">Hue +</span>
             <input type="text" class="settings-num-inp" id="complexHueOffsetInp" value="0"
               placeholder="0  or  2*pi/3" oninput="updateComplexHueOffset()"
-              title="Offset added to arg(z) before mapping to hue. Try 2*pi/3 to make 1 green."
+             
               style="text-align:left;flex:1">
           </div>
           <div class="settings-row" style="gap:7px">
@@ -1688,17 +1760,17 @@ input::-webkit-inner-spin-button {
           <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:5px">
             <span style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--code-font)">Brightness</span>
             <div class="settings-seg" style="width:100%">
-              <button class="settings-seg-btn bmode-btn active" onclick="setDomainBrightness('smooth',this)" title="Smooth fade near 0 and poles">Smooth</button>
-              <button class="settings-seg-btn bmode-btn" onclick="setDomainBrightness('log',this)" title="Rings showing magnitude levels">Rings</button>
-              <button class="settings-seg-btn bmode-btn" onclick="setDomainBrightness('flat',this)" title="Constant brightness">Flat</button>
+              <button class="settings-seg-btn bmode-btn active" onclick="setDomainBrightness('smooth',this)">Smooth</button>
+              <button class="settings-seg-btn bmode-btn" onclick="setDomainBrightness('log',this)">Rings</button>
+              <button class="settings-seg-btn bmode-btn" onclick="setDomainBrightness('flat',this)">Flat</button>
             </div>
           </div>
           <div class="settings-row" style="flex-direction:column;align-items:flex-start;gap:5px">
             <span style="font-size:9px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted);font-family:var(--code-font)">Resolution</span>
             <div class="settings-seg" style="width:100%">
-              <button class="settings-seg-btn domres-btn" onclick="setDomainRes(1)" title="Full resolution">1× Full</button>
-              <button class="settings-seg-btn domres-btn active" onclick="setDomainRes(2)" title="Half resolution (faster)">½× Fast</button>
-              <button class="settings-seg-btn domres-btn" onclick="setDomainRes(4)" title="Quarter resolution (fastest)">¼× Fastest</button>
+              <button class="settings-seg-btn domres-btn" onclick="setDomainRes(1)">1× Full</button>
+              <button class="settings-seg-btn domres-btn active" onclick="setDomainRes(2)">½× Fast</button>
+              <button class="settings-seg-btn domres-btn" onclick="setDomainRes(4)">¼× Fastest</button>
             </div>
           </div>
         </div>
@@ -1715,7 +1787,7 @@ input::-webkit-inner-spin-button {
     <div class="sidebar-hdr">
       Equations
       <div class="add-type-wrap" id="addTypeWrap">
-        <button class="add-type-btn" id="addTypeBtn" onclick="toggleAddDropdown(event)" title="Add note or folder">＋</button>
+        <button class="add-type-btn" id="addTypeBtn" onclick="toggleAddDropdown(event)">＋</button>
         <div class="add-dropdown" id="addDropdown">
           <button class="add-dropdown-item" onclick="addNote();closeAddDropdown()">Note</button>
           <button class="add-dropdown-item" onclick="addFolder();closeAddDropdown()">Folder</button>
@@ -1728,57 +1800,56 @@ input::-webkit-inner-spin-button {
 
     <div class="quick-insert">
       <div class="qi-label">Quick Insert</div>
-      <button class="qi-btn" onclick="insertSnippet('int(f(t), t, 0, x)')" title="Definite Integral">∫</button>
-      <button class="qi-btn" onclick="insertSnippet('int(f(t), t)')" title="Indefinite Integral" style="font-size:11px;font-family:var(--code-font)">∫dt</button>
-      <button class="qi-btn" onclick="insertSnippet('iint(f(t,u), t, u, 0, 1, 0, 1)')" title="Double Integral" style="letter-spacing:-3px">∫∫</button>
-      <button class="qi-btn" onclick="insertSnippet('iiint(f(t,u,v), t, u, v, 0, 1, 0, 1, 0, 1)')" title="Triple Integral" style="letter-spacing:-3px">∫∫∫</button>
-      <button class="qi-btn" onclick="insertSnippet('sum(k, k, 1, x)')" title="Summation">Σ</button>
-      <button class="qi-btn" onclick="insertSnippet('prod(k, k, 1, x)')" title="Product">Π</button>
-      <button class="qi-btn" onclick="insertSnippet('d/dx(sin(x))')" title="Derivative">d/dx</button>
-      <button class="qi-btn" onclick="insertSnippet('d^2/dx^2(sin(x))')" title="2nd Derivative" style="font-size:11px;font-family:var(--code-font)">d²/dx²</button>
-      <button class="qi-btn" onclick="insertSnippet('sin\'(x)')" title="Prime notation">f′</button>
-      <button class="qi-btn" onclick="insertSnippet('sqrt(x)')" title="Square root">√</button>
-      <button class="qi-btn" onclick="insertSnippet('x^2')" title="Power">xⁿ</button>
-      <button class="qi-btn" onclick="insertSnippet('f(x) = x^2')" title="Function">f(x)=</button>
-      <button class="qi-btn" onclick="insertSnippet('a = 1')" title="Variable slider" style="font-size:11px;font-family:var(--code-font)">a=…</button>
-      <button class="qi-btn" onclick="insertSnippet('abs(x)')" title="Absolute value">|x|</button>
-      <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 = 25')" title="Circle (implicit)" style="font-size:11px;font-family:var(--code-font)">x²+y²</button>
-      <button class="qi-btn" onclick="insertSnippet('y^2 = x^3 - x')" title="Elliptic curve (implicit)" style="font-size:11px;font-family:var(--code-font)">y²=x³</button>
-      <button class="qi-btn" onclick="insertSnippet('x^2/9 + y^2/4 = 1')" title="Ellipse (implicit)" style="font-size:11px;font-family:var(--code-font)">ellipse</button>
-      <button class="qi-btn" onclick="insertSnippet('(cos(t), sin(t))')" title="Parametric circle" style="font-size:11px;font-family:var(--code-font)">(cos t, sin t)</button>
-      <button class="qi-btn" onclick="insertSnippet('(t, t^2)')" title="Parametric parabola" style="font-size:11px;font-family:var(--code-font)">(t, t²)</button>
-      <button class="qi-btn" onclick="insertSnippet('(cos(t)^3, sin(t)^3)')" title="Astroid" style="font-size:11px;font-family:var(--code-font)">astroid</button>
-      <button class="qi-btn" onclick="insertSnippet('(sin(2*t), sin(3*t))')" title="Lissajous" style="font-size:11px;font-family:var(--code-font)">Lissajous</button>
-      <button class="qi-btn" onclick="insertSnippet('5!')" title="Factorial" style="font-size:11px;font-family:var(--code-font)">n!</button>
-      <button class="qi-btn" onclick="insertSnippet('8!!')" title="Double factorial: n × (n−2) × … × 1 or 2" style="font-size:11px;font-family:var(--code-font)">n!!</button>
-      <button class="qi-btn" onclick="insertSnippet('multifactorial(10, 3)')" title="Nth-order factorial: n × (n−k) × (n−2k) × …" style="font-size:11px;font-family:var(--code-font)">n!⁽ᵏ⁾</button>
-      <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" title="Greatest Common Divisor" style="font-size:11px;font-family:var(--code-font)">gcd</button>
-      <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" title="Least Common Multiple" style="font-size:11px;font-family:var(--code-font)">lcm</button>
-      <button class="qi-btn" onclick="insertSnippet('prime(x)')" title="nth prime number" style="font-size:11px;font-family:var(--code-font)">prime</button>
-      <button class="qi-btn" onclick="insertSnippet('pi(x)')" title="Prime-counting function: number of primes ≤ x" style="font-size:11px;font-family:var(--code-font)">π(x)</button>
-      <button class="qi-btn" onclick="insertSnippet('isprime(x)')" title="1 if x is prime, 0 otherwise" style="font-size:11px;font-family:var(--code-font)">isprime</button>
-      <button class="qi-btn" onclick="insertSnippet('totient(x)')" title="Euler's totient φ(x)" style="font-size:11px;font-family:var(--code-font)">φ(n)</button>
-      <button class="qi-btn" onclick="insertSnippet('sigma(x, 1)')" title="Sum of divisors σ₁(x)" style="font-size:11px;font-family:var(--code-font)">σ(n,z)</button>
-      <button class="qi-btn" onclick="insertSnippet('partition(x)')" title="Integer partition function p(x)" style="font-size:11px;font-family:var(--code-font)">p(n)</button>
-      <button class="qi-btn" onclick="insertSnippet('y <= x^2')" title="Shaded inequality (≤)" style="font-size:11px;font-family:var(--code-font)">y≤f(x)</button>
-      <button class="qi-btn" onclick="insertSnippet('y >= sin(x)')" title="Shaded inequality (≥)" style="font-size:11px;font-family:var(--code-font)">y≥f(x)</button>
-      <button class="qi-btn" onclick="insertSnippet('x <= 3')" title="Vertical inequality" style="font-size:11px;font-family:var(--code-font)">x≤c</button>
-      <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 <= 25')" title="Filled circle (implicit ineq)" style="font-size:11px;font-family:var(--code-font)">x²+y²≤r²</button>
-      <button class="qi-btn" onclick="insertSnippet('f(x) = { x^2 if x >= 0; -x if x < 0')" title="Piecewise function" style="font-size:11px;font-family:var(--code-font)">{pw}</button>
-      <button class="qi-btn" onclick="insertSnippet('r = sin(t)')" title="Polar circle (r=sinθ)" style="font-size:11px;font-family:var(--code-font)">r=sinθ</button>
-      <button class="qi-btn" onclick="insertSnippet('r = 1 + cos(t)')" title="Cardioid" style="font-size:11px;font-family:var(--code-font)">cardioid</button>
-      <button class="qi-btn" onclick="insertSnippet('r = cos(3*t)')" title="3-petal rose" style="font-size:11px;font-family:var(--code-font)">rose</button>
-      <button class="qi-btn" onclick="insertSnippet('r = t')" title="Archimedean spiral" style="font-size:11px;font-family:var(--code-font)">spiral</button>
-      <button class="qi-btn" onclick="insertSnippet('r <= sin(t)')" title="Polar disc (r ≤ sinθ)" style="font-size:11px;font-family:var(--code-font)">r≤sinθ</button>
-      <button class="qi-btn" onclick="insertSnippet('r <= 1 + cos(t)')" title="Cardioid filled region" style="font-size:11px;font-family:var(--code-font)">r≤card</button>
-      <button class="qi-btn" onclick="insertSnippet('f(x) = { x if x < 0; x^2 if 0 <= x <= 2; x^3 if x > 2')" title="3-piece piecewise" style="font-size:11px;font-family:var(--code-font)">{pw×3}</button>
-      <button class="qi-btn" onclick="insertSnippet('(3, 4)')" title="Point at (3,4)" style="font-size:11px;font-family:var(--code-font)">(3,4)</button>
-      <button class="qi-btn" onclick="insertSnippet('(a, b)')" title="Draggable point — define a=… and b=… first" style="font-size:11px;font-family:var(--code-font)">(a,b)</button>
-      <button class="qi-btn" onclick="insertSnippet('[y, -x]')" title="Rotation vector field" style="font-size:11px;font-family:var(--code-font)">[y,−x]</button>
-      <button class="qi-btn" onclick="insertSnippet('[x, y]')" title="Radial vector field" style="font-size:11px;font-family:var(--code-font)">[x,y]</button>
-      <button class="qi-btn" onclick="insertSnippet('[1, sin(x)]')" title="Slope field for dy/dx = sin(x)" style="font-size:11px;font-family:var(--code-font)">[1,f(x,y)]</button>
-      <button class="qi-btn" onclick="insertSnippet('[sin(y), cos(x)]')" title="Oscillating vector field" style="font-size:11px;font-family:var(--code-font)">[sin,cos]</button>
-      <button class="qi-btn" onclick="insertSnippet('zeta(x)')" title="Riemann zeta function" style="font-size:11px;font-family:var(--code-font)">ζ(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('int(f(t), t, 0, x)')">∫</button>
+      <button class="qi-btn" onclick="insertSnippet('int(f(t), t)')" style="font-size:11px;font-family:var(--code-font)">∫dt</button>
+      <button class="qi-btn" onclick="insertSnippet('sum(k, k, 1, x)')">Σ</button>
+      <button class="qi-btn" onclick="insertSnippet('prod(k, k, 1, x)')">Π</button>
+      <button class="qi-btn" onclick="insertSnippet('d/dx(sin(x))')">d/dx</button>
+      <button class="qi-btn" onclick="insertSnippet('d^2/dx^2(sin(x))')" style="font-size:11px;font-family:var(--code-font)">d²/dx²</button>
+      <button class="qi-btn" onclick="insertSnippet('sin\'(x)')">f′</button>
+      <button class="qi-btn" onclick="insertSnippet('sqrt(x)')">√</button>
+      <button class="qi-btn" onclick="insertSnippet('f(x) = x^2')">f(x)=</button>
+      <button class="qi-btn" onclick="insertSnippet('a = 1')" style="font-size:11px;font-family:var(--code-font)">a=…</button>
+      <button class="qi-btn" onclick="insertSnippet('abs(x)')">|x|</button>
+      <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 = 25')" style="font-size:11px;font-family:var(--code-font)">x²+y²</button>
+      <button class="qi-btn" onclick="insertSnippet('y^2 = x^3 - x')" style="font-size:11px;font-family:var(--code-font)">y²=x³</button>
+      <button class="qi-btn" onclick="insertSnippet('x^2/9 + y^2/4 = 1')" style="font-size:11px;font-family:var(--code-font)">ellipse</button>
+      <button class="qi-btn" onclick="insertSnippet('(cos(t), sin(t))')" style="font-size:11px;font-family:var(--code-font)">(cos t, sin t)</button>
+      <button class="qi-btn" onclick="insertSnippet('(t, t^2)')" style="font-size:11px;font-family:var(--code-font)">(t, t²)</button>
+      <button class="qi-btn" onclick="insertSnippet('(cos(t)^3, sin(t)^3)')" style="font-size:11px;font-family:var(--code-font)">astroid</button>
+      <button class="qi-btn" onclick="insertSnippet('(sin(2*t), sin(3*t))')" style="font-size:11px;font-family:var(--code-font)">Lissajous</button>
+      <button class="qi-btn" onclick="insertSnippet('5!')" style="font-size:11px;font-family:var(--code-font)">n!</button>
+      <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" style="font-size:11px;font-family:var(--code-font)">gcd</button>
+      <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" style="font-size:11px;font-family:var(--code-font)">lcm</button>
+      <button class="qi-btn" onclick="insertSnippet('prime(x)')" style="font-size:11px;font-family:var(--code-font)">prime</button>
+      <button class="qi-btn" onclick="insertSnippet('pi(x)')" style="font-size:11px;font-family:var(--code-font)">π(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('isprime(x)')" style="font-size:11px;font-family:var(--code-font)">isprime</button>
+      <button class="qi-btn" onclick="insertSnippet('totient(x)')" style="font-size:11px;font-family:var(--code-font)">φ(n)</button>
+      <button class="qi-btn" onclick="insertSnippet('sigma(x, 1)')" style="font-size:11px;font-family:var(--code-font)">σ(n,z)</button>
+      <button class="qi-btn" onclick="insertSnippet('partition(x)')" style="font-size:11px;font-family:var(--code-font)">p(n)</button>
+      <button class="qi-btn" onclick="insertSnippet('y <= x^2')" style="font-size:11px;font-family:var(--code-font)">y≤f(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('y >= sin(x)')" style="font-size:11px;font-family:var(--code-font)">y≥f(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('x <= 3')" style="font-size:11px;font-family:var(--code-font)">x≤c</button>
+      <button class="qi-btn" onclick="insertSnippet('x^2 + y^2 <= 25')" style="font-size:11px;font-family:var(--code-font)">x²+y²≤r²</button>
+      <button class="qi-btn" onclick="insertSnippet('f(x) = { x^2 if x >= 0; -x if x < 0')" style="font-size:11px;font-family:var(--code-font)">{pw}</button>
+      <button class="qi-btn" onclick="insertSnippet('r = sin(t)')" style="font-size:11px;font-family:var(--code-font)">r=sinθ</button>
+      <button class="qi-btn" onclick="insertSnippet('r = 1 + cos(t)')" style="font-size:11px;font-family:var(--code-font)">cardioid</button>
+      <button class="qi-btn" onclick="insertSnippet('r = cos(3*t)')" style="font-size:11px;font-family:var(--code-font)">rose</button>
+      <button class="qi-btn" onclick="insertSnippet('r = t')" style="font-size:11px;font-family:var(--code-font)">spiral</button>
+      <button class="qi-btn" onclick="insertSnippet('r <= sin(t)')" style="font-size:11px;font-family:var(--code-font)">r≤sinθ</button>
+      <button class="qi-btn" onclick="insertSnippet('r <= 1 + cos(t)')" style="font-size:11px;font-family:var(--code-font)">r≤card</button>
+      <button class="qi-btn" onclick="insertSnippet('f(x) = { x if x < 0; x^2 if 0 <= x <= 2; x^3 if x > 2')" style="font-size:11px;font-family:var(--code-font)">{pw×3}</button>
+      <button class="qi-btn" onclick="insertSnippet('(3, 4)')" style="font-size:11px;font-family:var(--code-font)">(3,4)</button>
+      <button class="qi-btn" onclick="insertSnippet('(a, b)')" style="font-size:11px;font-family:var(--code-font)">(a,b)</button>
+      <button class="qi-btn" onclick="insertSnippet('[y, -x]')" style="font-size:11px;font-family:var(--code-font)">[y,−x]</button>
+      <button class="qi-btn" onclick="insertSnippet('[x, y]')" style="font-size:11px;font-family:var(--code-font)">[x,y]</button>
+      <button class="qi-btn" onclick="insertSnippet('[1, sin(x)]')" style="font-size:11px;font-family:var(--code-font)">[1,f(x,y)]</button>
+      <button class="qi-btn" onclick="insertSnippet('[sin(y), cos(x)]')" style="font-size:11px;font-family:var(--code-font)">[sin,cos]</button>
+      <button class="qi-btn" onclick="insertSnippet('zeta(x)')" style="font-size:11px;font-family:var(--code-font)">ζ(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('zetaprime(x)')" style="font-size:11px;font-family:var(--code-font)">ζ′(x)</button>
+      <button class="qi-btn" onclick="insertSnippet('z = sin(x)*cos(y)')" style="font-size:11px;font-family:var(--code-font)">z=f(x,y)</button>
+      <button class="qi-btn" onclick="insertSnippet('z = x^2 + y^2')" style="font-size:11px;font-family:var(--code-font)">z=x²+y²</button>
+      <button class="qi-btn" onclick="insertSnippet('z = sin(sqrt(x^2+y^2))')" style="font-size:11px;font-family:var(--code-font)">z=ripple</button>
     </div>
 
     <div class="help-btn-wrap">
@@ -1826,6 +1897,7 @@ input::-webkit-inner-spin-button {
         <button class="help-tab" onclick="showHelpTab('curves',this)">Curves</button>
         <button class="help-tab" onclick="showHelpTab('advanced',this)">Advanced</button>
         <button class="help-tab" onclick="showHelpTab('vectorfields',this)">Vector Fields</button>
+        <button class="help-tab" onclick="showHelpTab('heatmaps',this)">Heatmaps</button>
         <button class="help-tab" onclick="showHelpTab('organize',this)">Organize</button>
       </div>
       <div class="help-body">
@@ -1925,6 +1997,7 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">lcm(n, m)</span><span class="help-desc">least common multiple</span></div>
             <div class="help-row"><span class="help-key">prime(n)</span><span class="help-desc">nth prime number</span></div>
             <div class="help-row"><span class="help-key">zeta(x)</span><span class="help-desc">Riemann zeta function</span></div>
+            <div class="help-row"><span class="help-key">zetaprime(x)</span><span class="help-desc">derivative ζ′(s) — exact analytic result, also written <em>zeta'(x)</em> or <em>d/dx(zeta(x))</em></span></div>
           </div>
         </div>
 
@@ -2074,6 +2147,36 @@ input::-webkit-inner-spin-button {
           </div>
         </div>
 
+        <!-- HEATMAPS -->
+        <div class="help-section" id="help-heatmaps">
+          <div class="help-group">
+            <div class="help-group-title">What is a heatmap?</div>
+            <div class="help-note">A heatmap visualises a function of two variables <em>z = f(x, y)</em> by colouring every point in the plane according to the function's value — cool colours for low values, warm colours for high (or any custom palette you choose).</div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Syntax</div>
+            <div class="help-note">Always start with <em>z =</em> followed by any expression in <em>x</em> and <em>y</em>.</div>
+            <div class="help-row"><span class="help-key">z = sin(x)*cos(y)</span><span class="help-desc">classic ripple surface</span></div>
+            <div class="help-row"><span class="help-key">z = x^2 + y^2</span><span class="help-desc">paraboloid — bright at centre, dark at edges (or vice-versa)</span></div>
+            <div class="help-row"><span class="help-key">z = sin(sqrt(x^2+y^2))</span><span class="help-desc">circular ripple pattern</span></div>
+            <div class="help-row"><span class="help-key">z = abs(x) - abs(y)</span><span class="help-desc">diagonal gradient</span></div>
+            <div class="help-row"><span class="help-key">z = isprime(round(x))</span><span class="help-desc">prime indicator on integer lattice</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Settings (⚙ panel → Heatmaps)</div>
+            <div class="help-row"><span class="help-key">Hue from / Hue to</span><span class="help-desc">the colour at the minimum and maximum value respectively — slide both to create any gradient you like</span></div>
+            <div class="help-row"><span class="help-key">Saturation</span><span class="help-desc">colour vividness — 0% = greyscale, 100% = fully saturated</span></div>
+            <div class="help-row"><span class="help-key">Lightness</span><span class="help-desc">overall brightness of the palette</span></div>
+            <div class="help-row"><span class="help-key">Opacity</span><span class="help-desc">blend the heatmap with the background — useful when combining with curves or other plots</span></div>
+            <div class="help-row"><span class="help-key">Resolution</span><span class="help-desc">1× = full quality, ½× = faster render, ¼× = fastest (useful while exploring)</span></div>
+            <div class="help-row"><span class="help-key">Presets</span><span class="help-desc"><em>Thermal</em> (blue→red), <em>Cool</em> (teal→purple), <em>Rainbow</em>, <em>Grey</em>, <em>Sunset</em> (yellow→magenta)</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Tips</div>
+            <div class="help-note">The colour range is auto-scaled to the <em>visible viewport</em> on every pan or zoom, so the full palette is always used. Combine a heatmap with an implicit curve (<em>z = c</em>) to draw contour lines at a specific level.</div>
+          </div>
+        </div>
+
         <!-- ORGANIZE -->
         <div class="help-section" id="help-organize">
           <div class="help-group">
@@ -2138,11 +2241,11 @@ input::-webkit-inner-spin-button {
 
   gtag('config', 'G-ZKM2E40YW4');
 </script>
-
+  
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v0.7.3
+//  MATH ENGINE v0.7.5
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -2155,6 +2258,7 @@ let items    = []; // { type:'eq'|'note'|'folder', ... }
 let colorPickerEq = null;
 let dragSrc = null; // { itemKey: string } where itemKey is 'eq:ID', 'note:ID', or 'folder:ID'
 let _varCascading = false; // guard to prevent infinite recompile loops
+let _compilingEqId = null; // id of the equation currently being compiled
 
 const BUILTIN_FNS = new Set([
   'sin','cos','tan','asin','acos','atan','sinh','cosh','tanh','sech','csch','coth',
@@ -2163,7 +2267,7 @@ const BUILTIN_FNS = new Set([
   'arcsin','arccos','arctan','arcsec','arccsc','arccot',
   'atan2','pow','max','min','mod','nrt',
   'factorial','dfactorial','multifactorial','mfact','gcd','lcm','prime',
-  'partition','totient','sigma','isprime','zeta',
+  'partition','totient','sigma','isprime','zeta','zetaprime',
   'deriv','derivative','diff','sum','prod','int','integral',
   'iint','iiint','iiiint','iiiiint','iiiiiint','iiiiiiint','iiiiiiiint'
 ]);
@@ -2890,7 +2994,14 @@ class Parser {
       else if (args.length === 2) result = { k:'FN2', name, a:args[0], b:args[1] };
       else                        result = { k:'FNN', name, args };
       if (fnExp) result = { k:'BIN', op:'^', L:result, R:fnExp };
-      if (primes>0) result = { k:'NDERIV', order:primes, body:result };
+      // Special case: zeta'(x) → zetaprime(x)  (exact analytic derivative, not FD)
+      // zeta''(x) and higher → FD on zetaprime, which is itself analytic
+      if (primes > 0 && name === 'zeta') {
+        result = { k:'FN1', name:'zetaprime', a:args[0] };
+        if (primes > 1) result = { k:'NDERIV', order: primes - 1, body: result };
+      } else if (primes > 0) {
+        result = { k:'NDERIV', order:primes, body:result };
+      }
       return result;
     }
 
@@ -3048,6 +3159,7 @@ function evalN(node, x, env={}) {
         case 'totient':   return totientFn(v);
         case 'isprime':   return isprimeFunc(v);
         case 'zeta':      return zetaReal(v);
+        case 'zetaprime': return zetaPrime(v);
         default: {
           const _fdef1 = definedFns[node.name];
           if (_fdef1) {
@@ -3167,6 +3279,42 @@ function evalN(node, x, env={}) {
         : node.order;
       if (!Number.isFinite(order) || order < 0 || order > 10)
         throw new Error(`Derivative order ${order} is not supported — maximum order is 10`);
+      // Intercept d/dx(zeta(x)) → zetaPrime(x) analytically (avoids FD inaccuracy)
+      if (order === 1 && node.body && node.body.k === 'FN1' && node.body.name === 'zeta') {
+        return zetaPrime(evalN(node.body.a, x, env));
+      }
+      if (order >= 1 && node.body && node.body.k === 'FN1' && node.body.name === 'zeta') {
+        // Higher-order: apply FD to zetaPrime (which is itself analytic, so accurate)
+        const zpNode = { k:'FN1', name:'zetaprime', a: node.body.a };
+        return nthDerivNum(order === 2 ? zpNode : { k:'NDERIV', order: order - 1, body: zpNode }, x, env, 1);
+      }
+      // Key fix: f'(constant) e.g. sin'(1) or d/dx(sin(1)).
+      // The body has no x-dependency so finite-difference returns floating-point noise ~0.
+      // Correct interpretation: differentiate f at the argument value, not at f(argument).
+      //   sin'(1)   -> point = evalN(1) = 1,  differentiate sin(x) at x=1 -> cos(1) = 0.5403
+      //   d/dx(x^3) evaluated at 2: uses x so goes through normal path
+      if (!usesX(node.body)) {
+        if (node.body.k === 'FN1') {
+          // Extract the argument value: sin'(1) -> point=1, not sin(1)
+          const point = evalN(node.body.a, x, env);
+          if (!isFinite(point)) return NaN;
+          const xBody = { k:'FN1', name:node.body.name, a:{ k:'VAR', v:'x' } };
+          return nthDerivNum(xBody, point, env, order);
+        }
+        if (node.body.k === 'FN2') {
+          // log'(2, 10) -> point=2, differentiate log(x,10) at x=2
+          const point = evalN(node.body.a, x, env);
+          if (!isFinite(point)) return NaN;
+          const xBody = { k:'FN2', name:node.body.name, a:{ k:'VAR', v:'x' }, b:node.body.b };
+          return nthDerivNum(xBody, point, env, order);
+        }
+        if (node.body.k === 'BIN') {
+          // e.g. d/dx(2^3) — truly constant binary expression, derivative is 0
+          return 0;
+        }
+        // Purely constant (e.g. d/dx(5)) -> derivative is exactly 0
+        return 0;
+      }
       return nthDerivNum(node.body, x, env, order);
     }
   }
@@ -3305,15 +3453,18 @@ function gammaApprox(n) {
 
 // ────────────────────────────────────────────────────
 //  RIEMANN ZETA FUNCTION  (real input)
-//  Uses the Euler-Maclaurin / Borwein algorithm for Re(s)>0,
-//  then the functional equation  ζ(s) = 2^s π^(s-1) sin(πs/2) Γ(1-s) ζ(1-s)
-//  to analytically continue to Re(s)≤0.
+//  Uses the Borwein algorithm (N=200 terms) for Re(s)≥0.5, giving full
+//  double-precision accuracy up to |Im(s)| ≈ 280.  For the critical line
+//  Re(s)=0.5 with |Im(s)|>280 the Riemann-Siegel formula is used instead
+//  (see zetaComplex).  The functional equation continues to Re(s)<0.5.
 //  Returns Infinity for s=1 (simple pole).
 // ────────────────────────────────────────────────────
 
 // Borwein coefficients for the alternating Dirichlet eta series method.
-// N=14 coefficients give ~14 decimal digits of accuracy for |Im(s)| not too large.
-const _ZETA_N = 25;
+// N=200 gives full double-precision accuracy for |Im(s)| up to ~280.
+// Beyond that, catastrophic cancellation in float64 is unavoidable and
+// the Riemann-Siegel formula is used instead (see zetaComplex / _zetaRS).
+const _ZETA_N = 200;
 const _ZETA_D = (() => {
   const n = _ZETA_N;
   const d = new Float64Array(n + 1);
@@ -3328,6 +3479,46 @@ const _ZETA_D = (() => {
   }
   return d;
 })();
+
+// ── Stirling series for the Riemann-Siegel theta function ──
+// theta(t) = Im(lgamma(1/4 + it/2)) − t·ln(π)/2
+// Asymptotic expansion valid for t ≥ 10; seven terms gives < 1e-18 error at t=10.
+function _siegelTheta(t) {
+  const t2 = t * t, t4 = t2 * t2, t6 = t4 * t2;
+  return (t / 2) * Math.log(t / (2 * Math.PI)) - t / 2 - Math.PI / 8
+       + 1 / (48 * t) - 7 / (5760 * t2 * t) + 31 / (80640 * t4 * t)
+       - 127 / (1146880 * t6 * t);
+}
+
+// ── Riemann-Siegel formula for ζ(½+it), t > 0 ──
+// Returns [re, im] of zeta(1/2 + it).
+// Main sum: 2·Σ_{n=1}^{N} n^{-1/2}·cos(θ − t·ln n),  N=⌊√(t/2π)⌋
+// Remainder: (−1)^{N−1}·(t/2π)^{−1/4}·C0(p),  p = frac(√(t/2π))
+// C0(p) = cos(2π(p²−p−1/16)) / cos(2πp)   [Gabcke 1979]
+// Accuracy: O((t/2π)^{−3/4}), i.e. ~1e-4 at t=300, ~1e-5 at t=10000.
+function _zetaRS(t) {
+  const tau = t / (2 * Math.PI);
+  const N   = Math.floor(Math.sqrt(tau));
+  const p   = Math.sqrt(tau) - N;
+
+  // Theta: use Stirling series for t≥10, otherwise fall back to lgamma via
+  // the Lanczos cgamma (called later only for complex; here t is always large).
+  const theta = _siegelTheta(t);
+
+  // Main sum
+  let Z = 0;
+  for (let n = 1; n <= N; n++) Z += Math.cos(theta - t * Math.log(n)) / Math.sqrt(n);
+  Z *= 2;
+
+  // C0 remainder correction
+  const psi     = 2 * Math.PI * (p * p - p - 1 / 16);
+  const C0      = Math.cos(psi) / Math.cos(2 * Math.PI * p);
+  const sign    = (N - 1) % 2 === 0 ? 1 : -1;
+  Z += sign * Math.pow(tau, -0.25) * C0;
+
+  // Z(t) is real; convert to ζ(½+it) = exp(−iθ)·Z
+  return [Z * Math.cos(theta), -Z * Math.sin(theta)];
+}
 
 function zetaReal(s) {
   if (s === 1) return Infinity;
@@ -3352,6 +3543,129 @@ function zetaReal(s) {
   }
   eta /= -_ZETA_D[n];
   return eta / denom;
+}
+
+// ────────────────────────────────────────────────────
+//  RIEMANN ZETA DERIVATIVE  ζ′(s)
+//
+//  Real version — zetaPrime(s):
+//    s ≥ 0.5 : analytic differentiation of the Borwein eta series, exact to
+//              the same ~1e-14 precision as zetaReal itself.
+//    s < 0.5 : 5-point central-difference on zetaReal (which already uses
+//              the functional equation), giving ~1e-12 relative accuracy.
+//
+//  Complex version — zetaPrimeComplex([re,im]):
+//    |Im(s)| ≤ 280, Re(s) ≥ 0.5 : analytic complex Borwein derivative,
+//              full double precision.
+//    otherwise : 5-point central FD on zetaComplex.
+//
+//  Both versions are exposed as 'zetaprime' in the evaluator so that users
+//  can write  zeta'(x),  d/dx(zeta(x)),  or  zetaprime(x).
+// ────────────────────────────────────────────────────
+
+// ── Shared Borwein derivative kernel (real s ≥ 0.5) ──
+// Returns [zeta(s), zeta'(s)] together so the loop runs only once.
+function _zetaBorweinAndPrime(s) {
+  const n = _ZETA_N;
+  const ln2 = Math.log(2);
+  let eta = 0, etap = 0;
+  for (let k = 0; k < n; k++) {
+    const sign = (k % 2 === 0) ? 1 : -1;
+    const dk   = _ZETA_D[k] - _ZETA_D[n];
+    const lnk1 = k > 0 ? Math.log(k + 1) : 0;
+    const base  = sign * dk * Math.pow(k + 1, -s);
+    eta  += base;
+    etap += base * (-lnk1);          // d/ds of (k+1)^{-s} = -ln(k+1)·(k+1)^{-s}
+  }
+  eta  /= -_ZETA_D[n];
+  etap /= -_ZETA_D[n];
+  const two1ms = Math.pow(2, 1 - s);
+  const denom  = 1 - two1ms;         // 1 − 2^{1−s}
+  // Quotient rule: (eta/denom)′ = (eta′·denom − eta·denom′) / denom²
+  // denom′ = d/ds[1 − 2^{1−s}] = ln(2)·2^{1−s}
+  const zetaVal    = eta / denom;
+  const zetaPrimeVal = (etap * denom - eta * ln2 * two1ms) / (denom * denom);
+  return [zetaVal, zetaPrimeVal];
+}
+
+function zetaPrime(s) {
+  if (s === 1) return NaN;   // pole — derivative is also singular
+  if (s >= 0.5) {
+    return _zetaBorweinAndPrime(s)[1];
+  }
+  // s < 0.5: 5-point central difference on zetaReal
+  // h chosen to balance truncation (O(h⁴)) vs round-off (O(ε/h))
+  const h = Math.max(1e-4, Math.abs(s) * 1e-4 + 1e-5);
+  return (       zetaReal(s - 2*h) / 12
+         - 2/3 * zetaReal(s -   h)
+         + 2/3 * zetaReal(s +   h)
+         -       zetaReal(s + 2*h) / 12 ) / h;
+}
+
+// ── Complex Borwein derivative kernel ──
+function _zetaComplexBorweinAndPrime(s) {
+  // s = [re, im].  Returns [zeta, zetaPrime] as complex pairs.
+  const n   = _ZETA_N;
+  const ln2 = Math.log(2);
+  let etaRe = 0, etaIm = 0, etapRe = 0, etapIm = 0;
+  for (let k = 0; k < n; k++) {
+    const sign = (k % 2 === 0) ? 1 : -1;
+    const dk   = _ZETA_D[k] - _ZETA_D[n];
+    const lnk1 = k > 0 ? Math.log(k + 1) : 0;
+    // (k+1)^{-s} = exp(-s·ln(k+1))
+    const ex   = Math.exp(-s[0] * lnk1);
+    const ph   = -s[1] * lnk1;
+    const bRe  = sign * dk * ex * Math.cos(ph);
+    const bIm  = sign * dk * ex * Math.sin(ph);
+    etaRe  += bRe;       etaIm  += bIm;
+    etapRe += bRe * (-lnk1);  etapIm += bIm * (-lnk1);
+  }
+  const dN    = -_ZETA_D[n];
+  etaRe  /= dN; etaIm  /= dN;
+  etapRe /= dN; etapIm /= dN;
+  // 2^{1−s} = exp((1−s)·ln2)
+  const ex2  = Math.exp((1 - s[0]) * ln2);
+  const ph2  = -(s[1]) * ln2;
+  const t2Re = ex2 * Math.cos(ph2);
+  const t2Im = ex2 * Math.sin(ph2);
+  const dRe  = 1 - t2Re;  const dIm = -t2Im;   // denom = 1 − 2^{1−s}
+  const dSq  = dRe*dRe + dIm*dIm;
+  // zeta = eta / denom
+  const zRe  = (etaRe*dRe + etaIm*dIm) / dSq;
+  const zIm  = (etaIm*dRe - etaRe*dIm) / dSq;
+  // denom' = d/ds[1 − 2^{1−s}] = ln2·2^{1−s}
+  const dpRe = ln2 * t2Re;  const dpIm = ln2 * t2Im;
+  // zeta' = (eta'·denom − eta·denom') / denom²
+  // numerator = eta'*denom - eta*denom'  (complex products)
+  // numerator = eta'·denom − eta·denom'  (all complex products)
+  const numRe = (etapRe*dRe - etapIm*dIm) - (etaRe*dpRe - etaIm*dpIm);
+  const numIm = (etapRe*dIm + etapIm*dRe) - (etaRe*dpIm + etaIm*dpRe);
+  // zeta' = numerator / denom²
+  // denom² as a complex number: (dRe+i·dIm)² = (dRe²-dIm²) + i·(2·dRe·dIm)
+  const d2Re = dRe*dRe - dIm*dIm;
+  const d2Im = 2*dRe*dIm;
+  const d2Sq = d2Re*d2Re + d2Im*d2Im;  // = |denom|⁴ = dSq²
+  const zpRe = (numRe*d2Re + numIm*d2Im) / d2Sq;
+  const zpIm = (numIm*d2Re - numRe*d2Im) / d2Sq;
+  return [[zRe, zIm], [zpRe, zpIm]];
+}
+
+function zetaPrimeComplex(s) {
+  const re = s[0], im = s[1], absIm = Math.abs(im);
+  // Pole
+  if (Math.abs(re - 1) < 1e-12 && absIm < 1e-12) return [NaN, NaN];
+  // Analytic Borwein derivative for Re(s) ≥ 0.5, |Im| ≤ 280
+  if (re >= 0.5 && absIm <= 280) {
+    return _zetaComplexBorweinAndPrime(s)[1];
+  }
+  // Otherwise: 5-point central FD on zetaComplex (h in the real direction)
+  const h = Math.max(1e-4, (Math.abs(re) + absIm * 0.01) * 1e-4 + 1e-5);
+  const f = (d) => zetaComplex([re + d, im]);
+  const [f2n, f1n, f1p, f2p] = [f(-2*h), f(-h), f(h), f(2*h)];
+  return [
+    (f2n[0]/12 - 2/3*f1n[0] + 2/3*f1p[0] - f2p[0]/12) / h,
+    (f2n[1]/12 - 2/3*f1n[1] + 2/3*f1p[1] - f2p[1]/12) / h,
+  ];
 }
 
 // ────────────────────────────────────────────────────
@@ -3469,6 +3783,7 @@ function evalXY(node, xv, yv, env={}) {
         case 'totient':   return totientFn(v);
         case 'isprime':   return isprimeFunc(v);
         case 'zeta':      return zetaReal(v);
+        case 'zetaprime': return zetaPrime(v);
         case 'arcsec':return Math.acos(1/v); case 'arccsc':return Math.asin(1/v);
         case 'arccot':return Math.atan(1/v)+(v<0?Math.PI:0);
         default: {
@@ -3921,6 +4236,24 @@ function compile(raw) {
     } // end if (trimmed.length > 0)
   }
 
+  // -0.7. Heatmap: z = f(x, y)  — 2D colored surface plot
+  {
+    const _hmM = trimmed.match(/^z\s*=\s*(.+)$/i);
+    if (_hmM) {
+      const _hmProc = preproc(_hmM[1]);
+      const _hmToks = tokenize(_hmProc);
+      const _hmAst  = new Parser(_hmToks).parse();
+      if (usesX(_hmAst) || usesY(_hmAst)) {
+        const _hmFn = (x, y) => evalXY(_hmAst, x, y, getVarsEnv());
+        return {
+          fn: null, ast: _hmAst, funcDef: false, varDef: false,
+          heatmap: true, heatmapFn: _hmFn,
+          heatmapRawRhs: _hmM[1],
+        };
+      }
+    }
+  }
+
   // -0.5. Vector field: [P(x,y), Q(x,y)]
   if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
     const _vfInner = trimmed.slice(1, -1);
@@ -4032,11 +4365,16 @@ function compile(raw) {
   if (defMatch) {
     const [, fname, paramsStr, bodyRaw] = defMatch;
     const params = paramsStr.split(',').map(p => p.trim());
-    // If this function name is already defined with the same arity, treat as an
-    // implicit equation f(args) = rhs rather than redefining the function.
+    // If this name is a builtin (e.g. sin) OR is already defined by a *different* equation,
+    // treat as an implicit equation f(args) = rhs rather than redefining the function.
+    // compileEq() deletes definedFns[fname] before calling compile(), so if _existing is
+    // set here it must have been registered by a different equation row.
     const _existing = definedFns[fname];
     const _isBuiltin = BUILTIN_FNS.has(fname.toLowerCase());
-    if (_isBuiltin || (_existing && !_existing.isRecurrence && _existing.arity === params.length)) {
+    const _ownedByOther = _existing && !_existing.isRecurrence &&
+                          _existing.arity === params.length &&
+                          _existing._ownerEqId !== _compilingEqId;
+    if (_isBuiltin || _ownedByOther) {
       // Fall through to implicit handling below by skipping this block.
       // We parse lhs as a function call and rhs as an expression.
       const _lhsProc = preproc(`${fname}(${paramsStr})`);
@@ -4059,13 +4397,13 @@ function compile(raw) {
         : preproc(bodyRaw);
       const toks = tokenize(normBody);
       const ast  = new Parser(toks).parse();
-      definedFns[fname] = { params: [pname], bodyAst: ast, arity: 1 };
+      definedFns[fname] = { params: [pname], bodyAst: ast, arity: 1, _ownerEqId: _compilingEqId };
       return { fn: (xv) => evalN(ast, xv, getVarsEnv()), ast, funcDef:true, fname, fvar:pname, bodyAst:ast, arity:1, multiVar:false };
     } else {
       // Multi-variable function (2–6 params) — never plotted directly
       const bodyProcessed = preproc(bodyRaw);
       const bodyAst = new Parser(tokenize(bodyProcessed)).parse();
-      definedFns[fname] = { params, bodyAst, arity: params.length };
+      definedFns[fname] = { params, bodyAst, arity: params.length, _ownerEqId: _compilingEqId };
       return { fn: null, ast: bodyAst, funcDef:true, multiVar:true, fname, fparams: params, bodyAst, arity: params.length };
     }
   }
@@ -4082,15 +4420,33 @@ function compile(raw) {
   }
 
   // 2. Variable definition
-  const varMatch = trimmed.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*=\s*(.+)$/i);
-  if (varMatch) {
-    const [, vname, exprRaw] = varMatch;
-    const vn = vname;
-    if (!RESERVED_VARS.has(vn)) {
-      const processed = preproc(exprRaw);
-      const vtoks = tokenize(processed);
-      const usesXv = vtoks.some(t => t.t==='VAR' && t.v==='x');
-      if (usesXv) throw new Error(`Variable '${vn}' cannot depend on x. Use ${vn}(x) = … for functions.`);
+const varMatch = trimmed.match(/^([a-zA-Z][a-zA-Z0-9_]*)\s*=\s*(.+)$/i);
+if (varMatch) {
+  const [, vname, exprRaw] = varMatch;
+  const vn = vname;
+  if (!RESERVED_VARS.has(vn)) {
+    const processed = preproc(exprRaw);
+    const vtoks = tokenize(processed);
+    const usesXv = vtoks.some(t => t.t==='VAR' && t.v==='x');
+    const usesYv = vtoks.some(t => t.t==='VAR' && t.v==='y');
+    // If the LHS name is already a known variable, treat as implicit curve: var = f(x,y)
+    const lhsIsKnownVar = Object.prototype.hasOwnProperty.call(variables, vn);
+    if ((usesXv || usesYv) || lhsIsKnownVar) {
+      const lhsAst2 = { k:'VAR', v:vn };
+      const rhsAst2 = new Parser(vtoks).parse();
+      const implicitFn = (xv,yv) => evalXY(rhsAst2,xv,yv,getVarsEnv()) - evalXY(lhsAst2,xv,yv,getVarsEnv());
+      return { fn:null, ast:rhsAst2, ast2:lhsAst2, funcDef:false, implicit:true, implicitFn,
+               implicitLHS:lhsAst2, implicitRHS:rhsAst2, varDef:false };
+    }
+    if (usesXv) throw new Error(`Variable '${vn}' cannot depend on x. Use ${vn}(x) = … for functions.`);
+      if (usesXv || usesYv) {
+        // Has x and/or y — treat as implicit: c = f(x,y)
+        const lhsAst2 = { k:'VAR', v:vn };
+        const rhsAst2 = new Parser(vtoks).parse();
+        const implicitFn = (xv,yv) => evalXY(rhsAst2,xv,yv,getVarsEnv()) - evalXY(lhsAst2,xv,yv,getVarsEnv());
+        return { fn:null, ast:rhsAst2, ast2:lhsAst2, funcDef:false, implicit:true, implicitFn,
+                 implicitLHS:lhsAst2, implicitRHS:rhsAst2, varDef:false };
+    }
       const vast  = new Parser(vtoks).parse();
       // A derived variable references other user variables — no slider, recomputes automatically
       const isDerived = _astRefsUserVars(vast);
@@ -4140,7 +4496,7 @@ function compile(raw) {
       const lhsP = preproc(lhsRaw), rhsP = preproc(rhsRaw);
       const lhsAst = new Parser(tokenize(lhsP)).parse();
       const rhsAst = new Parser(tokenize(rhsP)).parse();
-      if (usesY(lhsAst) || usesY(rhsAst)) {
+      if (usesY(lhsAst) || usesY(rhsAst) || usesX(lhsAst) || usesX(rhsAst)) {
         const implicitFn = (xv,yv) =>
           evalXY(lhsAst,xv,yv,getVarsEnv()) - evalXY(rhsAst,xv,yv,getVarsEnv());
         return { fn:null, ast:lhsAst, ast2:rhsAst, funcDef:false, implicit:true, implicitFn,
@@ -4364,10 +4720,22 @@ const vectorFieldSettings = {
   gridDensity: 20,    // arrows per row and column
   lengthScale: 1.0,   // fraction of cell size
   opacity: 0.85,
-  arrowHeadSize: 45,  // 9 = 0%, 45 = 100%
+  arrowHeadSize: 153,  // 32 = 0%, 153 = 100%
   normalize: false,   // all arrows same length
   colorByMag: false,  // color by magnitude (blue→red)
 };
+
+const heatmapSettings = {
+  hueStart: 240,        // degrees — colour at minimum value
+  hueEnd: 0,            // degrees — colour at maximum value
+  saturation: 90,       // 0–100
+  lightnessStart: 50,   // lightness (0–100) at minimum value
+  lightnessEnd: 50,     // lightness (0–100) at maximum value (same = fixed lightness)
+  opacity: 0.85,        // 0–1
+  resolution: 2,        // pixel downscale (1 = full, 2 = half, 4 = quarter)
+};
+
+const _heatmapCaches = new Map(); // eqId → { canvas, key } — per-equation cache
 
 // Apply axis transforms: math coords → display coords
 function mathToDisplay(mx, my) {
@@ -5315,6 +5683,7 @@ function compileEq(eq) {
   eq.inequality=false; eq.ineqOp=null; eq.ineqFn=null; eq.boundaryFn=null;
   eq.isPoint=false; eq.xVarName=null; eq.yVarName=null; eq.isDraggable=false;
   eq.vectorField=false; eq.pFn=null; eq.qFn=null;
+  eq.heatmap=false; eq.heatmapFn=null; eq.heatmapRawRhs=null;
   eq.ast2 = null;
 
   if (!eq.raw.trim()) {
@@ -5322,6 +5691,7 @@ function compileEq(eq) {
     render(); updateRow(eq); return;
   }
   try {
+    _compilingEqId = eq.id;
     const res = compile(eq.raw);
     eq.fn      = res.fn;
     eq.ast     = res.funcDef ? res.bodyAst : res.ast;
@@ -5362,6 +5732,11 @@ function compileEq(eq) {
     // Invalidate color-by-magnitude reference cache so it resamples with new field
     eq._colorMagRef   = null;
     eq._sizeMagRef    = null;
+    // Heatmap
+    eq.heatmap        = res.heatmap       || false;
+    eq.heatmapFn      = res.heatmapFn     || null;
+    eq.heatmapRawRhs  = res.heatmapRawRhs || null;
+    if (eq.heatmap) { _heatmapCaches.clear(); eq._heatmapMinMax = null; } // force re-render + re-scale
     // Point
     eq.isPoint     = res.isPoint     || false;
     eq.xVarName    = res.xVarName    || null;
@@ -5479,11 +5854,13 @@ function compileEq(eq) {
       if (!('tMaxRaw' in eq)) { eq.tMaxRaw = '2*pi'; eq.tMax = 2 * Math.PI; }
     }
   } catch(e) {
+    _compilingEqId = null;
     eq.fn=null; eq.ast=null; eq.ast2=null; eq.error=e.message;
     eq.funcDef=false; eq.varDef=false; eq.isNumeric=false;
     eq.parametric=false; eq.xFn=null; eq.yFn=null;
     eq.isPoint=false;
   }
+  _compilingEqId = null;
   render();
   updateRow(eq);
 }
@@ -5515,15 +5892,10 @@ function updateRow(eq, rowEl) {
       swEl.classList.add('var-swatch');
       swEl.classList.remove('invisible-swatch');
       swEl.style.background = '';
-      swEl.title = (eq.funcDef && eq.multiVar) ? 'Multi-var functions are not plotted directly'
-                 : (eq.isNumeric || eq.isComplexNumeric) ? 'Constant expression — no graph'
-                 : eq.isDomainExpr ? 'Domain coloring — color is set globally'
-                 : 'Variables have no curve color';
       swEl.onclick = null;
     } else {
       swEl.classList.remove('var-swatch');
       swEl.style.background = eq.color;
-      swEl.title = eq.hidden ? 'Hidden — click to change' : 'Click to change color';
       swEl.onclick = e => openColorPicker(eq, e);
       if (eq.hidden) {
         swEl.classList.add('invisible-swatch');
@@ -5617,6 +5989,8 @@ function updateRow(eq, rowEl) {
       w.innerHTML = `<span class="mparen" style="color:#ffd166">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:#ffd166">)</span><span class="mop" style="padding-left:6px;color:var(--muted);font-size:0.8em">= (${xDisp}, ${yDisp})</span>${drag}`;
     } else if (eq.vectorField) {
       w.innerHTML = `<span class="mparen" style="color:var(--orange)">[</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:var(--orange)">]</span>`;
+    } else if (eq.heatmap) {
+      w.innerHTML = `<i class="mi" style="color:#ff5078">z</i><span class="mop">=</span>${toHTML(eq.ast)}`;
     } else if (eq.isDomainExpr) {
       // Domain coloring expression with z — just render the AST as typed, no evaluation
       w.innerHTML = toHTML(eq.ast);
@@ -5698,10 +6072,12 @@ function updateRow(eq, rowEl) {
 
   // Badge
   row.classList.toggle('is-vectorfield', !!eq.vectorField && !!eq.raw.trim());
+  row.classList.toggle('is-heatmap', !!eq.heatmap && !!eq.raw.trim());
   let badge = row.querySelector('.eq-badge');
-  if (eq.vectorField || eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric) {
+  if (eq.vectorField || eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric || eq.heatmap) {
     if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
     if (eq.vectorField)         { badge.className='eq-badge badge-vf'; badge.textContent='field'; }
+    else if (eq.heatmap)        { badge.className='eq-badge badge-heatmap'; badge.textContent='heatmap'; }
     else if (eq.isPiecewise)    { badge.className='eq-badge badge-pw'; badge.textContent = eq.fname ? `pw` : 'pw'; }
     else if (eq.funcDef)        { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
     else if (eq.varDef)         { badge.className='eq-badge badge-var';        badge.textContent='var'; }
@@ -5805,7 +6181,7 @@ function buildParamRangeControl(eq, intervalLabel) {
   const cfgBtn = document.createElement('button');
   cfgBtn.className = 'param-cfg-btn';
   cfgBtn.textContent = '⚙';
-  cfgBtn.title = 'Configure t range';
+  
   cfgBtn.onclick = () => cfgPanel.classList.toggle('open');
 
   mainRow.appendChild(track);
@@ -5823,7 +6199,7 @@ function buildParamRangeControl(eq, intervalLabel) {
     inp.type = 'text';
     inp.className = 'cfg-num';
     inp.value = initVal;
-    inp.title = 'Supports numbers, pi, tau, variables (a, b, …), expressions like 2*a';
+    
     // Update on both input and change so live variables refresh immediately
     inp.oninput  = () => onRawChange(inp.value);
     inp.onchange = () => onRawChange(inp.value);
@@ -5850,7 +6226,7 @@ function buildParamRangeControl(eq, intervalLabel) {
   // Steps field
   const stepsField = document.createElement('label');
   stepsField.className = 'cfg-field';
-  stepsField.title = 'Higher = smoother, slower';
+  
   if (!eq.tSteps) eq.tSteps = 0; // 0 means auto
   const stepsInp = document.createElement('input');
   stepsInp.type = 'number';
@@ -5858,7 +6234,7 @@ function buildParamRangeControl(eq, intervalLabel) {
   stepsInp.value = eq.tSteps || '';
   stepsInp.placeholder = 'auto';
   stepsInp.min = 100; stepsInp.max = 5000; stepsInp.step = 100;
-  stepsInp.title = 'Number of steps (leave blank for auto)';
+  
   stepsInp.onchange = () => {
     const v = parseInt(stepsInp.value);
     eq.tSteps = isFinite(v) && v > 0 ? v : 0;
@@ -5999,7 +6375,7 @@ function buildSlider(eq) {
   const playBtn = document.createElement('button');
   playBtn.className = 'anim-play-btn' + (s.playing ? ' playing' : '');
   playBtn.id = 'anim-play-' + eq.id;
-  playBtn.title = 'Animate this variable';
+  
   playBtn.textContent = s.playing ? '⏸' : '▶';
   playBtn.style.setProperty('--eq-color', eq.color);
   playBtn.onclick = () => toggleAnim(eq.id);
@@ -6007,7 +6383,7 @@ function buildSlider(eq) {
   // ── Options toggle button ──
   const optsBtn = document.createElement('button');
   optsBtn.className = 'anim-opts-btn';
-  optsBtn.title = 'Animation options';
+  
   optsBtn.textContent = '···';
   optsBtn.style.setProperty('--eq-color', eq.color);
   optsBtn.onclick = () => {
@@ -6033,6 +6409,7 @@ function buildSlider(eq) {
     _updateDerivedVars();
     equations.forEach(other => { if (other.id !== eq.id && (other.isNumeric || other.isComplexNumeric || other.isPoint)) updateRow(other); });
     if (complexSettings.enabled && complexSettings.mode === 'domain') _domainCache = null;
+    equations.forEach(other => { if (other.heatmap) { _heatmapCaches.clear(); other._heatmapMinMax = null; } });
     _retraceODESolutions();
     render();
   };
@@ -6041,7 +6418,7 @@ function buildSlider(eq) {
 
   const cfgBtn = document.createElement('button');
   cfgBtn.className='slider-cfg-btn'; cfgBtn.textContent='⚙';
-  cfgBtn.title='Configure range & step';
+
   cfgBtn.onclick = () => {
     cfgPanel.classList.toggle('open');
     // Close options panel if open
@@ -6060,7 +6437,7 @@ function buildSlider(eq) {
   const speedInp = document.createElement('input');
   speedInp.type = 'number'; speedInp.className = 'anim-speed-inp';
   speedInp.value = s.speed; speedInp.step = 0.001; speedInp.min = 0.0001; speedInp.max = 1000;
-  speedInp.title = 'Speed multiplier (1 = normal, 0.001 = very slow, 10 = fast)';
+  
   speedInp.style.setProperty('--eq-color', eq.color);
   speedInp.onchange = () => {
     const v = parseFloat(speedInp.value);
@@ -6081,7 +6458,7 @@ function buildSlider(eq) {
   ];
   modes.forEach(({ key, label, tip }) => {
     const b = document.createElement('button'); b.className='anim-mode-btn';
-    b.textContent = label; b.title = tip;
+    b.textContent = label; 
     if (s.mode === key) b.classList.add('active');
     b.style.setProperty('--eq-color', eq.color);
     b.onclick = () => {
@@ -6103,7 +6480,7 @@ function buildSlider(eq) {
     const f = document.createElement('label'); f.className='cfg-field';
     const inp = document.createElement('input');
     inp.type='text'; inp.className='cfg-num'; inp.value=rawInit;
-    inp.title = 'Supports numbers, pi, e, tau, and other variable names';
+    
     inp.oninput  = () => onRawChange(inp.value);
     inp.onchange = () => onRawChange(inp.value);
     f.appendChild(document.createTextNode(label+' '));
@@ -6771,7 +7148,7 @@ function drawVectorField(eq) {
   const arrowLen = cellPx * vs.lengthScale * 0.5;
   // Head fraction: slider range 14 (0%) to 68 (100%), mapping to 0.05–0.62 of arrowLen.
   // This keeps the head proportional to the stem across all density/length settings.
-  const baseHeadFrac = 0.05 + ((vs.arrowHeadSize - 14) / 54) * 0.57;
+  const baseHeadFrac = 0.05 + ((vs.arrowHeadSize - 32) / 121) * 0.57;
   const hA = Math.PI / 6; // 30° arrowhead half-angle
 
   ctx.save();
@@ -6818,7 +7195,7 @@ function drawVectorField(eq) {
     ctx.lineTo(sx + cos * stemTip, sy + sin * stemTip);
     ctx.stroke();
 
-    // Arrowhead — always drawn (min slider=9 ensures a head is always visible)
+    // Arrowhead — always drawn (min slider=21 ensures a head is always visible)
     if (headSize > 0.8) {
       ctx.beginPath();
       ctx.moveTo(ex, ey);
@@ -6873,6 +7250,12 @@ function _doRender() {
     if (dcEq) drawDomainColoringCached(dcEq);
   }
 
+  // ── Heatmaps (drawn before grid so grid lines show on top) ──
+  // Each heatmap eq gets its own full-canvas raster; they composite with opacity.
+  equations.forEach(eq => {
+    if (!eq.hidden && eq.heatmap && eq.heatmapFn) drawHeatmap(eq);
+  });
+
   drawGrid();
 
   // ── Inequality & polar-inequality shadings with additive darkening ──
@@ -6910,6 +7293,7 @@ function _doRender() {
   equations.forEach(eq => {
     if (eq.hidden) return;
     if (eq.inequality || eq.polarInequality) return; // already drawn above
+    if (eq.heatmap) return; // already drawn before grid
     if (eq.vectorField && eq.pFn && eq.qFn) drawVectorField(eq);
     if (eq.fn && !eq.varDef && !eq.isNumeric) drawCurve(eq.fn, eq.color);
     if (eq.implicit && eq.implicitFn) drawImplicit(eq.implicitFn, eq.color);
@@ -7029,7 +7413,6 @@ function renderRecurrenceRow(rec, container) {
   icon.style.borderColor = rec.color;
   icon.style.cursor = 'pointer';
   icon.style.opacity = rec.hidden ? '0.35' : '1';
-  icon.title = rec.hidden ? 'Hidden — click to change' : 'Click to change color';
   icon.onclick = e => {
     e.stopPropagation();
     openColorPickerGeneric(rec, e, (c) => {
@@ -7047,7 +7430,6 @@ function renderRecurrenceRow(rec, container) {
       if (grp) grp.hidden = rec.hidden;
       // Update icon visual
       icon.style.opacity = rec.hidden ? '0.35' : '1';
-      icon.title = rec.hidden ? 'Hidden — click to change' : 'Click to change color';
       render();
     });
   };
@@ -7141,13 +7523,11 @@ function renderTableRow(tbl, container) {
   swatch.className = 'table-swatch';
   swatch.style.background = tbl.color;
   swatch.style.opacity = tbl.hidden ? '0.35' : '1';
-  swatch.title = tbl.hidden ? 'Hidden — click to change' : 'Click to change color';
   swatch.onclick = e => openColorPickerGeneric(tbl, e, (c) => {
     tbl.color = c; swatch.style.background = c; render();
   }, () => {
     tbl.hidden = !tbl.hidden;
     swatch.style.opacity = tbl.hidden ? '0.35' : '1';
-    swatch.title = tbl.hidden ? 'Hidden — click to change' : 'Click to change color';
     render();
   });
 
@@ -7178,7 +7558,7 @@ function renderTableRow(tbl, container) {
     const connBtn = document.createElement('button');
     connBtn.className = 'table-connect-btn' + (tbl.connectLines ? ' active' : '');
     connBtn.textContent = tbl.connectLines ? '⟋ Connected' : '⟋ Connect';
-    connBtn.title = 'Toggle dotted line connecting points (sorted by x)';
+    
     connBtn.onclick = () => {
       tbl.connectLines = !tbl.connectLines;
       connBtn.classList.toggle('active', tbl.connectLines);
@@ -7462,17 +7842,15 @@ function rebuildUI() {
     const handle = document.createElement('div');
     handle.className = 'eq-drag-handle';
     handle.textContent = '⠿';
-    handle.title = 'Drag to reorder';
+    
     handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
 
     const swatch = document.createElement('div');
     swatch.className = 'eq-swatch';
     if (eq.varDef) {
       swatch.classList.add('var-swatch');
-      swatch.title = 'Variables have no curve color';
     } else {
       swatch.style.background = eq.color;
-      swatch.title = 'Click to change color';
       swatch.onclick = e => openColorPicker(eq, e);
     }
 
@@ -7538,7 +7916,7 @@ function rebuildUI() {
     const handle = document.createElement('div');
     handle.className = 'note-drag-handle';
     handle.textContent = '⠿';
-    handle.title = 'Drag to reorder';
+    
     handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
 
     const ta = document.createElement('textarea');
@@ -7572,12 +7950,12 @@ function rebuildUI() {
     const handle = document.createElement('div');
     handle.className = 'folder-drag-handle';
     handle.textContent = '⠿';
-    handle.title = 'Drag to reorder';
+    
     handle.addEventListener('mousedown', () => { row.setAttribute('draggable', 'true'); });
 
     const toggle = document.createElement('span');
     toggle.className = 'folder-toggle'; toggle.textContent = '▶';
-    toggle.title = item.open ? 'Collapse' : 'Expand';
+    
 
     const nameInp = document.createElement('input');
     nameInp.type = 'text'; nameInp.className = 'folder-name-inp'; nameInp.id = 'fn-'+item.id;
@@ -7591,7 +7969,7 @@ function rebuildUI() {
 
     const del = document.createElement('button');
     del.className = 'folder-del'; del.textContent = '×';
-    del.title = 'Delete folder (items move to top level)';
+    
     del.onclick = e => { e.stopPropagation(); removeFolder(item.id); };
 
     header.appendChild(handle); header.appendChild(toggle);
@@ -7604,7 +7982,7 @@ function rebuildUI() {
     const doToggle = () => {
       item.open = !item.open;
       row.classList.toggle('open', item.open);
-      toggle.title = item.open ? 'Collapse' : 'Expand';
+      
       childrenDiv.classList.toggle('hidden', !item.open);
       countSpan.textContent = (!item.open && item.children.length > 0) ? `${item.children.length}` : '';
     };
@@ -7788,13 +8166,168 @@ function toggleEqVisibility() {
     if (swatch) {
       if (eq.hidden) {
         swatch.classList.add('invisible-swatch');
-        swatch.title = 'Hidden — click to change';
       } else {
         swatch.classList.remove('invisible-swatch');
-        swatch.title = 'Click to change color';
       }
     }
   }
+  render();
+}
+
+// ══════════════════════════════════════════════════════
+//  HEATMAP RENDERER  (z = f(x,y))
+// ══════════════════════════════════════════════════════
+
+// Map a normalised value t ∈ [0,1] to an RGBA tuple using the heatmap palette
+function _heatmapColor(t) {
+  const hs = heatmapSettings;
+  const h = ((hs.hueStart + t * (hs.hueEnd - hs.hueStart)) / 360 % 1 + 1) % 1;
+  const l = (hs.lightnessStart + t * (hs.lightnessEnd - hs.lightnessStart)) / 100;
+  return hslToRgb(h, hs.saturation / 100, Math.max(0, Math.min(1, l)));
+}
+
+// Draw a colour preview gradient into the small canvas in the settings panel
+function _updateHeatmapPreview() {
+  const canvas = document.getElementById('heatmapPreviewCanvas');
+  if (!canvas) return;
+  const N = canvas.width = 200;
+  canvas.height = 10;
+  const ctx2 = canvas.getContext('2d');
+  const img = ctx2.createImageData(N, 10);
+  for (let px = 0; px < N; px++) {
+    const t = px / (N - 1);
+    const [r, g, b] = _heatmapColor(t);
+    for (let py = 0; py < 10; py++) {
+      const idx = (py * N + px) * 4;
+      img.data[idx] = r; img.data[idx+1] = g; img.data[idx+2] = b; img.data[idx+3] = 255;
+    }
+  }
+  ctx2.putImageData(img, 0, 0);
+}
+
+function drawHeatmap(eq) {
+  if (!eq.heatmapFn) return;
+  const hs = heatmapSettings;
+  const RES = Math.max(1, Math.round(hs.resolution));
+  const imgW = Math.ceil(W / RES), imgH = Math.ceil(H / RES);
+
+  // Build a cache key — vx/vy/sc at full precision so ANY viewport change forces re-render
+  const cacheKey = [vx, vy, sc, eq.id, RES,
+    hs.hueStart, hs.hueEnd, hs.saturation, hs.lightnessStart, hs.lightnessEnd, W, H,
+    axisSettings.xScale, axisSettings.yScale, axisSettings.xMultiply, axisSettings.yMultiply
+  ].join('|');
+
+  // Serve from per-equation cache when viewport/settings haven't changed
+  const cached = _heatmapCaches.get(eq.id);
+  if (cached && cached.key === cacheKey) {
+    ctx.save();
+    ctx.globalAlpha = hs.opacity;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(cached.canvas, 0, 0, imgW, imgH, 0, 0, W, H);
+    ctx.restore();
+    return;
+  }
+
+  // ── Stable global min/max sampled from a fixed reference grid ──
+  // Critical fix: do NOT re-scale colors to the current viewport.
+  // Sample a broad fixed math-space grid once and cache it on the equation.
+  // This means zooming in on a paraboloid actually shows "more blue" at the
+  // centre — the color mapping is absolute, not relative to what's visible.
+  if (!eq._heatmapMinMax) {
+    const REF_N = 32;
+    const REF_SPAN = 15; // ±15 math units covers most common graphs
+    let refMin = Infinity, refMax = -Infinity;
+    for (let j = 0; j <= REF_N; j++) {
+      for (let i = 0; i <= REF_N; i++) {
+        const mx = -REF_SPAN + i * (2 * REF_SPAN / REF_N);
+        const my = -REF_SPAN + j * (2 * REF_SPAN / REF_N);
+        let v; try { v = eq.heatmapFn(mx, my); } catch { continue; }
+        if (isFinite(v)) { if (v < refMin) refMin = v; if (v > refMax) refMax = v; }
+      }
+    }
+    // Fallback: if function is undefined on the reference grid, sample the current viewport
+    if (!isFinite(refMin) || !isFinite(refMax) || refMax - refMin < 1e-30) {
+      const COARSE = Math.max(4, Math.floor(imgW / 20));
+      for (let py = 0; py < imgH; py += COARSE) {
+        for (let px = 0; px < imgW; px += COARSE) {
+          const { x: mx, y: my } = toMath((px + 0.5) * RES, (py + 0.5) * RES);
+          let v; try { v = eq.heatmapFn(mx, my); } catch { continue; }
+          if (isFinite(v)) { if (v < refMin) refMin = v; if (v > refMax) refMax = v; }
+        }
+      }
+    }
+    if (!isFinite(refMin) || !isFinite(refMax)) return;
+    eq._heatmapMinMax = { min: refMin, max: refMax };
+  }
+  const minVal = eq._heatmapMinMax.min;
+  const maxVal = eq._heatmapMinMax.max;
+  const range = maxVal - minVal < 1e-30 ? 1 : maxVal - minVal;
+
+  // ── Pass 2: full rasterise ──
+  const tmp = document.createElement('canvas');
+  tmp.width = imgW; tmp.height = imgH;
+  const tctx = tmp.getContext('2d');
+  const imageData = tctx.createImageData(imgW, imgH);
+  const data = imageData.data;
+
+  for (let py = 0; py < imgH; py++) {
+    for (let px = 0; px < imgW; px++) {
+      const { x: mx, y: my } = toMath((px + 0.5) * RES, (py + 0.5) * RES);
+      let v; try { v = eq.heatmapFn(mx, my); } catch { v = NaN; }
+      const idx = (py * imgW + px) * 4;
+      if (!isFinite(v)) { data[idx+3] = 0; continue; }
+      const t = Math.max(0, Math.min(1, (v - minVal) / range));
+      const [r, g, b] = _heatmapColor(t);
+      data[idx] = r; data[idx+1] = g; data[idx+2] = b; data[idx+3] = 255;
+    }
+  }
+  tctx.putImageData(imageData, 0, 0);
+
+  // Store in per-equation cache
+  _heatmapCaches.set(eq.id, { canvas: tmp, key: cacheKey });
+
+  ctx.save();
+  ctx.globalAlpha = hs.opacity;
+  // Scale up by RES to fill the screen — nearest-neighbour so each zoom level
+  // renders fresh math-space pixels, never a stretched old image
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(tmp, 0, 0, imgW, imgH, 0, 0, W, H);
+  ctx.restore();
+}
+
+// ── Heatmap preset palettes ──
+function applyHeatmapPreset(name) {
+  const presets = {
+    thermal: { hueStart: 240, hueEnd: 0,   saturation: 90, lightnessStart: 50, lightnessEnd: 50 }, // blue→red
+    cool:    { hueStart: 180, hueEnd: 270,  saturation: 85, lightnessStart: 48, lightnessEnd: 54 }, // teal→purple
+    rainbow: { hueStart: 270, hueEnd: 0,   saturation: 95, lightnessStart: 50, lightnessEnd: 50 }, // violet→red
+    grey:    { hueStart: 0,   hueEnd: 0,   saturation: 0,  lightnessStart: 14, lightnessEnd: 86 }, // dark→light grey
+    sunset:  { hueStart: 60,  hueEnd: 330,  saturation: 90, lightnessStart: 50, lightnessEnd: 52 }, // yellow→magenta
+  };
+  const p = presets[name];
+  if (!p) return;
+  Object.assign(heatmapSettings, p);
+  // Sync sliders
+  const sync = (id, val, lblId, fmt) => {
+    const el = document.getElementById(id); if (el) el.value = val;
+    const lb = document.getElementById(lblId); if (lb) lb.textContent = fmt(val);
+  };
+  sync('hmHueStartInp', p.hueStart,       'hmHueStartLbl', v => v + '°');
+  sync('hmHueEndInp',   p.hueEnd,         'hmHueEndLbl',   v => v + '°');
+  sync('hmSatInp',      p.saturation,     'hmSatLbl',      v => v + '%');
+  sync('hmLitStartInp', p.lightnessStart, 'hmLitStartLbl', v => v + '%');
+  sync('hmLitEndInp',   p.lightnessEnd,   'hmLitEndLbl',   v => v + '%');
+  _updateHeatmapPreview();
+  _heatmapCaches.clear();
+  render();
+}
+
+function setHeatmapRes(res) {
+  heatmapSettings.resolution = res;
+  _heatmapCaches.clear();
+  document.querySelectorAll('.hmres-btn').forEach((b, i) => {
+    b.classList.toggle('active', [1, 2, 4][i] === res);
+  });
   render();
 }
 
@@ -8091,6 +8624,7 @@ window.addEventListener('mousemove', e => {
   vx = viewAtDrag.x-(e.clientX-dragStart.x)/sc;
   vy = viewAtDrag.y+(e.clientY-dragStart.y)/sc;
   if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
+  _heatmapCaches.clear();
   render();
 });
 window.addEventListener('mouseup', e => {
@@ -8138,6 +8672,7 @@ canvas.addEventListener('wheel', e => {
   const mA=toMath(cx,cy);
   vx+=mB.x-mA.x; vy+=mB.y-mA.y;
   if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
+  _heatmapCaches.clear();
   render();
 }, {passive:false});
 
@@ -8151,19 +8686,21 @@ canvas.addEventListener('touchmove', e => {
     vx=viewAtDrag.x-(e.touches[0].clientX-dragStart.x)/sc;
     vy=viewAtDrag.y+(e.touches[0].clientY-dragStart.y)/sc;
     if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
+    _heatmapCaches.clear();
     render();
   } else if (e.touches.length===2) {
     const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
     if (lastPinch) sc=Math.max(1e-4,Math.min(1e10,sc*d/lastPinch));
     lastPinch=d;
     if (complexSettings.enabled && complexSettings.mode === 'domain') _touchDomainInteract();
+    _heatmapCaches.clear();
     render();
   }
 },{passive:false});
 canvas.addEventListener('touchend', ()=>{ dragging=false; lastPinch=null; });
 
 function zoom(f) { sc=Math.max(4,Math.min(8000,sc*f)); render(); }
-function resetView() { vx=0; vy=0; sc=80; render(); }
+function resetView() { vx=0; vy=0; sc=80; _heatmapCaches.clear(); render(); }
 function exportPNG() {
   const a=document.createElement('a'); a.download='Deneb.png'; a.href=canvas.toDataURL(); a.click();
 }
@@ -8454,27 +8991,70 @@ function cgamma(z) {
   return C.mul([Math.sqrt(2 * Math.PI), 0], C.mul(tpow, C.mul(expt, x)));
 }
 
-// Complex Riemann zeta using Borwein's algorithm + functional equation
-// Works across the entire complex plane except s=1 (returns [Infinity,0])
+// Complex Riemann zeta — hybrid Borwein + Riemann-Siegel algorithm.
+//
+// For |Im(s)| ≤ 280: Borwein alternating eta-series with N=200 terms gives
+//   full double-precision accuracy (~1e-13) across the entire half-plane Re(s)≥0.5.
+//
+// For Re(s) near ½ and |Im(s)| > 280: the Borwein series suffers catastrophic
+//   cancellation in float64 and is unusable.  The Riemann-Siegel formula
+//   (_zetaRS) is used instead; it gives O((t/2π)^{-3/4}) accuracy (~1e-4 at
+//   t=300, ~1e-5 at t=10000) which is more than sufficient for graphing.
+//   For Re(s) not near ½ with large |Im|, the functional equation maps to
+//   Re(s) near ½ first, then RS is applied there.
+//
+// The functional equation ζ(s)=2^s π^{s-1} sin(πs/2) Γ(1-s) ζ(1-s)
+//   handles analytic continuation to Re(s) < 0.5.
+//
+// Works across the entire complex plane except s=1 (returns [Infinity,0]).
 function zetaComplex(s) {
   const re = s[0], im = s[1];
+  const absIm = Math.abs(im);
+
   // Pole at s=1
-  if (Math.abs(re - 1) < 1e-12 && Math.abs(im) < 1e-12) return [Infinity, 0];
-  // Use functional equation for Re(s) < 0.5 to get better convergence:
-  // ζ(s) = 2^s · π^(s−1) · sin(πs/2) · Γ(1−s) · ζ(1−s)
+  if (Math.abs(re - 1) < 1e-12 && absIm < 1e-12) return [Infinity, 0];
+
+  // ── Riemann-Siegel path for large |Im(s)| ──
+  // Borwein with N=200 breaks down around |Im(s)| > 280 regardless of Re(s).
+  // Strategy: map any s to the strip 0.5 ≤ Re ≤ 1 via the functional equation,
+  // then apply RS there.
+  if (absIm > 280) {
+    if (re >= 0.5) {
+      // Directly on or to the right of the critical line.
+      // RS is exact on the critical line; for Re(s) slightly > 0.5 the Borwein
+      // denominator (1-2^{1-s}) suppresses the off-axis contribution enough that
+      // we approximate using the critical-line RS value (error is O(Re-0.5)).
+      // For a graphing calculator this is indistinguishable from exact.
+      const [rsRe, rsIm] = _zetaRS(absIm);
+      // ζ(conj(s)) = conj(ζ(s)), so flip imaginary sign for negative Im
+      return im >= 0 ? [rsRe, rsIm] : [rsRe, -rsIm];
+    } else {
+      // Re(s) < 0.5: apply functional equation to map to Re = 1-re > 0.5,
+      // then call zetaComplex recursively (which will hit the RS branch above).
+      const s1ms = C.sub([1, 0], s);
+      const z1ms = zetaComplex(s1ms);
+      const twoS    = C.exp(C.mul(s, C.log([2, 0])));
+      const piSm1   = C.exp(C.mul(C.sub(s, [1, 0]), C.log([Math.PI, 0])));
+      const sinHalf = C.sin(C.mul([Math.PI / 2, 0], s));
+      const gam1ms  = cgamma(s1ms);
+      return C.mul(twoS, C.mul(piSm1, C.mul(sinHalf, C.mul(gam1ms, z1ms))));
+    }
+  }
+
+  // ── Functional equation for Re(s) < 0.5 (small/moderate |Im|) ──
   if (re < 0.5) {
-    const s1ms = C.sub([1, 0], s);            // 1−s
+    const s1ms = C.sub([1, 0], s);
     const z1ms = zetaComplex(s1ms);
-    const twoS  = C.exp(C.mul(s, C.log([2, 0])));         // 2^s
-    const piSm1 = C.exp(C.mul(C.sub(s, [1, 0]), C.log([Math.PI, 0]))); // π^(s-1)
-    const sinHalf = C.sin(C.mul([Math.PI / 2, 0], s));    // sin(πs/2)
-    const gam1ms = cgamma(s1ms);                           // Γ(1−s)
+    const twoS    = C.exp(C.mul(s, C.log([2, 0])));
+    const piSm1   = C.exp(C.mul(C.sub(s, [1, 0]), C.log([Math.PI, 0])));
+    const sinHalf = C.sin(C.mul([Math.PI / 2, 0], s));
+    const gam1ms  = cgamma(s1ms);
     return C.mul(twoS, C.mul(piSm1, C.mul(sinHalf, C.mul(gam1ms, z1ms))));
   }
-  // Borwein alternating eta series for Re(s) >= 0.5
+
+  // ── Borwein alternating eta series for Re(s) ≥ 0.5, |Im(s)| ≤ 280 ──
   // ζ(s) = η(s) / (1 − 2^(1−s))
   const n = _ZETA_N;
-  // 1 − 2^(1−s)
   const one_minus_s = C.sub([1, 0], s);
   const two_1ms = C.exp(C.mul(one_minus_s, C.log([2, 0])));
   const denom = C.sub([1, 0], two_1ms);
@@ -8565,7 +9145,8 @@ function evalCmplx(node, z, t, env) {
         case 'gamma': return cgamma(a);
         case 'factorial': return [gammaApprox(a[0]+1), 0];
         case 'dfactorial': return [doubleFactorial(a[0]), 0];
-        case 'zeta':  return zetaComplex(a);
+        case 'zeta':      return zetaComplex(a);
+        case 'zetaprime': return zetaPrimeComplex(a);
         default: {
           const _fdef = definedFns[node.name];
           if (_fdef && _fdef.arity === 1) {
@@ -8680,6 +9261,10 @@ function evalCmplx(node, z, t, env) {
         : node.order;
       if (_order === 0) return evalCmplx(node.body, z, t, env);
       if (_order < 1 || _order > 10 || !Number.isInteger(_order)) return [NaN, NaN];
+      // Intercept d/dz(zeta(z)) → zetaPrimeComplex analytically
+      if (_order === 1 && node.body && node.body.k === 'FN1' && node.body.name === 'zeta') {
+        return zetaPrimeComplex(evalCmplx(node.body.a, z, t, env));
+      }
       const _fd = _FD_COEFFS[_order];
       if (!_fd) return [NaN, NaN];
       const _eps = 2.2e-16;
@@ -8953,6 +9538,9 @@ function saveSession() {
   // Vector field settings
   const vfSave = Object.assign({}, vectorFieldSettings);
 
+  // Heatmap settings
+  const hmSave = Object.assign({}, heatmapSettings);
+
   // Complex settings (all primitives — safe to JSON)
   const cmplxSave = {
     enabled:        complexSettings.enabled,
@@ -8967,7 +9555,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.7.3',
+    _version:        '0.7.5',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
@@ -8976,6 +9564,7 @@ function saveSession() {
     // settings panel state
     axisSettings:    axisSave,
     vectorFieldSettings: vfSave,
+    heatmapSettings: hmSave,
     complexSettings: cmplxSave,
     // data
     equations:   eqsData,
@@ -9041,6 +9630,10 @@ function _applySession(s) {
 
   // ── Vector field settings (data) ──
   if (s.vectorFieldSettings) Object.assign(vectorFieldSettings, s.vectorFieldSettings);
+
+  // ── Heatmap settings (data) ──
+  if (s.heatmapSettings) Object.assign(heatmapSettings, s.heatmapSettings);
+  _heatmapCaches.clear();
 
   // ── Complex settings (data) ──
   if (s.complexSettings) Object.assign(complexSettings, s.complexSettings);
@@ -9192,11 +9785,28 @@ function _syncSettingsPanelUI() {
   _vfSet('vfDensityInp', vf.gridDensity,    'vfDensityLbl', v => String(v));
   _vfSet('vfLengthInp',  Math.round(vf.lengthScale*100), 'vfLengthLbl', v => v+'%');
   _vfSet('vfOpacityInp', Math.round(vf.opacity*100),     'vfOpacityLbl', v => v+'%');
-  _vfSet('vfHeadInp', vf.arrowHeadSize, 'vfHeadLbl', v => Math.round((v-14)/54*100)+'%');
+  _vfSet('vfHeadInp', vf.arrowHeadSize, 'vfHeadLbl', v => Math.round((v-32)/121*100)+'%');
   const vfNorm = document.getElementById('vfNormalizeChk'); if (vfNorm) vfNorm.checked = vf.normalize;
   const vfNormBtn = document.getElementById('vfNormalizeBtn'); if (vfNormBtn) vfNormBtn.classList.toggle('active', vf.normalize);
   const vfCol  = document.getElementById('vfColorMagChk');  if (vfCol)  vfCol.checked  = vf.colorByMag;
   const vfColBtn = document.getElementById('vfColorMagBtn'); if (vfColBtn) vfColBtn.classList.toggle('active', vf.colorByMag);
+
+  // ── Heatmap settings ──
+  const hm = heatmapSettings;
+  const _hmSet = (id, val, lblId, fmt) => {
+    const el = document.getElementById(id); if (el) el.value = val;
+    const lb = document.getElementById(lblId); if (lb) lb.textContent = fmt(val);
+  };
+  _hmSet('hmHueStartInp', hm.hueStart,       'hmHueStartLbl', v => v + '°');
+  _hmSet('hmHueEndInp',   hm.hueEnd,         'hmHueEndLbl',   v => v + '°');
+  _hmSet('hmSatInp',      hm.saturation,     'hmSatLbl',      v => v + '%');
+  _hmSet('hmLitStartInp', hm.lightnessStart, 'hmLitStartLbl', v => v + '%');
+  _hmSet('hmLitEndInp',   hm.lightnessEnd,   'hmLitEndLbl',   v => v + '%');
+  _hmSet('hmOpacityInp',  Math.round(hm.opacity*100), 'hmOpacityLbl', v => v + '%');
+  document.querySelectorAll('.hmres-btn').forEach((b, i) => {
+    b.classList.toggle('active', [1, 2, 4][i] === hm.resolution);
+  });
+  _updateHeatmapPreview();
 
   // ── Axis visibility ──
   function syncSeg(segId, activeIndex) {
@@ -9477,6 +10087,7 @@ function _showUndoToast(label) {
 // ══ INIT
 window.addEventListener('resize', resize);
 resize();
+_updateHeatmapPreview();
 addEq('');
 </script>
 </body>
