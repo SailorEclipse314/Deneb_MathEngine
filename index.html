@@ -8764,7 +8764,7 @@ document.getElementById('eqList').addEventListener('drop', e => {
 
   window.addEventListener('mousemove', e => {
     if (!_resizing) return;
-    const newW = Math.max(200, Math.min(660, _resizeStartW + e.clientX - _resizeStartX));
+    const newW = Math.max(200, Math.min(1320, _resizeStartW + e.clientX - _resizeStartX));
     _sidebarEl.style.width = newW + 'px';
     resize();
   });
@@ -8790,7 +8790,7 @@ document.getElementById('eqList').addEventListener('drop', e => {
 
   window.addEventListener('touchmove', e => {
     if (!_resizing || e.touches.length !== 1) return;
-    const newW = Math.max(200, Math.min(660, _resizeStartW + e.touches[0].clientX - _resizeStartX));
+    const newW = Math.max(200, Math.min(1320, _resizeStartW + e.touches[0].clientX - _resizeStartX));
     _sidebarEl.style.width = newW + 'px';
     resize();
   }, { passive: false });
