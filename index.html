@@ -321,6 +321,10 @@ header {
 .eq-badge.badge-parametric { background: rgba(255,159,94,0.12); color: var(--orange); border: 1px solid rgba(255,159,94,0.3); }
 .eq-badge.badge-rec        { background: rgba(247,111,155,0.12); color: var(--accent2); border: 1px solid rgba(247,111,155,0.3); }
 .eq-badge.badge-ineq       { background: rgba(93,255,160,0.1);  color: var(--green);  border: 1px solid rgba(93,255,160,0.25); }
+.eq-badge.badge-ode        { background: rgba(91,200,245,0.12); color: var(--blue);   border: 1px solid rgba(91,200,245,0.3); }
+.eq-badge.badge-ode-ivp    { background: rgba(93,255,160,0.12); color: var(--green);  border: 1px solid rgba(93,255,160,0.3); }
+.eq-row.is-ode             { border-color: rgba(91,200,245,0.45); }
+.eq-row.is-ode:focus-within{ border-color: rgba(91,200,245,0.75); box-shadow: 0 0 0 2px rgba(91,200,245,0.12); }
 
 /* ── VARIABLE SLIDER ── */
 .var-slider-wrap { padding: 2px 10px 14px 10px; }
@@ -1340,6 +1344,8 @@ input::-webkit-inner-spin-button {
 .eq-badge.badge-vf { background:rgba(255,159,94,0.12); color:#ff9f5e; border:1px solid rgba(255,159,94,0.3); }
 .eq-row.is-vectorfield { border-color: rgba(255,159,94,0.45); }
 .eq-row.is-vectorfield:focus-within { border-color: rgba(255,159,94,0.68); box-shadow: 0 0 0 2px rgba(255,159,94,0.12); }
+.eq-row.is-ode { border-color: rgba(91,200,245,0.45) !important; }
+.eq-row.is-ode:focus-within { border-color: rgba(91,200,245,0.75) !important; box-shadow: 0 0 0 2px rgba(91,200,245,0.12) !important; }
 
 /* ── HEATMAPS ── */
 .eq-badge.badge-heatmap { background: rgba(255,80,120,0.12); color: #ff5078; border: 1px solid rgba(255,80,120,0.3); }
@@ -1514,7 +1520,7 @@ input::-webkit-inner-spin-button {
   <div class="logo">
     <div class="logo-icon">∫</div>
     Deneb MathEngine
-    <span class="logo-version">v0.7.5</span>
+    <span class="logo-version">v0.7.6</span>
   </div>
   <div class="hdr-right">
     <button class="btn-ghost" onclick="resetView()">Reset View</button>
@@ -1639,13 +1645,19 @@ input::-webkit-inner-spin-button {
             Click to trace solution curves
           </button>
           <div style="font-size:9px;color:var(--muted);font-family:var(--code-font);margin-top:6px;line-height:1.6">
-            Activate, then click anywhere on the graph to draw a solution curve through that point.
+            Type <b style="color:var(--blue)">y' = f(x,y)</b> or <b style="color:var(--blue)">y'' = f</b> for ODEs, or activate and click the canvas to draw a solution curve. Add <b style="color:var(--green)">, y(0)=1</b> for an IVP.
           </div>
         </div>
       </div>
     </div>
     <div>
       <div class="settings-section-label">Heatmaps  <span style="font-size:8px;color:var(--muted);font-family:var(--code-font);letter-spacing:0;text-transform:none">z = f(x, y)</span></div>
+      <div class="settings-row" style="margin-bottom:6px">
+        <span class="settings-row-label">Equation</span>
+        <select id="heatmapEqSelect" class="complex-select" onchange="onHeatmapEqChange()">
+          <option value="">&#8212; auto (first z = &#8230;) &#8212;</option>
+        </select>
+      </div>
       <canvas id="heatmapPreviewCanvas" class="heatmap-preview" height="10"></canvas>
       <div class="vf-settings-grid" style="margin-top:4px">
         <div class="settings-row" style="margin-bottom:4px">
@@ -2142,6 +2154,19 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">[1, -x/y]</span><span class="help-desc">solutions are circles (SHM)</span></div>
           </div>
           <div class="help-group">
+            <div class="help-group-title">ODE Native Syntax (new in v8)</div>
+            <div class="help-note">You can now type ODEs directly — no need to write them as vector fields. The slope field renders automatically and the ODE solver activates. Append initial conditions inline for an IVP auto-draw.</div>
+            <div class="help-row"><span class="help-key">y' = f(x, y)</span><span class="help-desc">1st-order ODE — slope field + click to trace</span></div>
+            <div class="help-row"><span class="help-key">dy/dx = f(x, y)</span><span class="help-desc">Leibniz notation for y' = f</span></div>
+            <div class="help-row"><span class="help-key">y' = -y</span><span class="help-desc">exponential decay slope field</span></div>
+            <div class="help-row"><span class="help-key">y' = y*(1 - y/k)</span><span class="help-desc">logistic growth (define k as a variable for a slider)</span></div>
+            <div class="help-row"><span class="help-key">y'' = -y</span><span class="help-desc">simple harmonic oscillator — phase portrait in (y, y') plane</span></div>
+            <div class="help-row"><span class="help-key">y'' = -b*yp - k*y</span><span class="help-desc">damped oscillator (yp = y' inside the RHS)</span></div>
+            <div class="help-row"><span class="help-key">y'' = -sin(y)</span><span class="help-desc">nonlinear pendulum — shows libration and rotation orbits</span></div>
+            <div class="help-row"><span class="help-key">y''' = -y'' - y' + cos(x)</span><span class="help-desc">3rd-order forced equation (use yp, ypp in RHS)</span></div>
+            <div class="help-note" style="margin-top:6px"><b>IVP syntax:</b> append initial conditions after a comma: <em>y' = -y, y(0) = 2</em> draws the specific solution through (0, 2) automatically. For 2nd order: <em>y'' = -y, y(0)=1, y'(0)=0</em></div>
+          </div>
+          <div class="help-group">
             <div class="help-group-title">Tips</div>
             <div class="help-note">Vector fields respond to slider variables. Define <em>a = 1</em> and use <em>[a*y, -x]</em> to animate how changing a parameter affects the field in real time.</div>
           </div>
@@ -2173,7 +2198,7 @@ input::-webkit-inner-spin-button {
           </div>
           <div class="help-group">
             <div class="help-group-title">Tips</div>
-            <div class="help-note">The colour range is auto-scaled to the <em>visible viewport</em> on every pan or zoom, so the full palette is always used. Combine a heatmap with an implicit curve (<em>z = c</em>) to draw contour lines at a specific level.</div>
+            <div class="help-note">The colour range is auto-scaled to the <em>visible viewport</em> on every pan or zoom, so the full palette is always used. Combine a heatmap with an implicit curve (<em>f(x,y) = c</em>) to draw contour lines at a specific level.</div>
           </div>
         </div>
 
@@ -2245,7 +2270,7 @@ input::-webkit-inner-spin-button {
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
-//  MATH ENGINE v0.7.5
+//  MATH ENGINE v0.7.6
 // ══════════════════════════════════════════════════════
 
 const definedFns = {};
@@ -2808,7 +2833,13 @@ function tokenize(src) {
       let s = '';
       while (i < src.length && /[a-zA-Z0-9_]/.test(src[i])) s += src[i++];
       const sLow = s.toLowerCase();
-      if (BUILTIN_FNS.has(sLow) || BUILTIN_CONSTS.has(sLow)) s = sLow;
+      // Only normalise to lowercase if the identifier is a recognised builtin.
+      // User-defined names (variables, functions, recurrences) keep their original case.
+      if (BUILTIN_FNS.has(sLow) || BUILTIN_CONSTS.has(sLow)) {
+        // Special case: 'e' is Euler's number only when written lowercase.
+        // 'E' (uppercase) is left as-is so the user can define it as a variable.
+        if (sLow !== 'e' || s === 'e') s = sLow;
+      }
       let primes = 0;
       while (i < src.length && src[i] === "'") { primes++; i++; }
       let j = i; while (j < src.length && src[j] === ' ') j++;
@@ -4136,6 +4167,139 @@ function compile(raw) {
     }
   }
 
+  // -1.7. ODE / IVP detection
+  // Supports: y' = f(x,y)   y'' = f(x,y,yp)   y''' = f(x,y,yp,ypp)
+  //           dy/dx = f      d2y/dx2 = f
+  // With optional inline IVPs:  y' = f, y(0) = 1   or   y'' = f, y(0)=1, y'(0)=0
+  {
+    // State-variable names in RHS: y = state[0], yp = y', ypp = y'', y3 = y''', y4 = y''''
+    const ODE_STATE_NAMES = ['y','yp','ypp','y3','y4','y5'];
+
+    // Substitute prime notation in RHS: y'''' → y4, y''' → y3, y'' → ypp, y' → yp
+    function _subODEVars(s) {
+      return s.replace(/y''''/g,'y4').replace(/y'''/g,'y3').replace(/y''/g,'ypp').replace(/y'/g,'yp');
+    }
+
+    let _odeStr = trimmed;
+    const _odeICs = []; // [{order, x0Ast, y0Ast}]
+
+    // Strip trailing ICs: ", y(expr) = expr" or ", y'(expr) = expr" etc.
+    let _icMore = true;
+    while (_icMore) {
+      _icMore = false;
+      const _icM = _odeStr.match(/,\s*y('*)\s*\(\s*([^)]+)\s*\)\s*=\s*([^,]+)\s*$/);
+      if (_icM) {
+        try {
+          const _icOrder = _icM[1].length;
+          const _icX0Ast = new Parser(tokenize(preproc(_icM[2].trim()))).parse();
+          const _icY0Ast = new Parser(tokenize(preproc(_icM[3].trim()))).parse();
+          _odeICs.unshift({ order: _icOrder, x0Ast: _icX0Ast, y0Ast: _icY0Ast });
+          _odeStr = _odeStr.slice(0, _odeStr.lastIndexOf(_icM[0])).trimEnd();
+          _icMore = true;
+        } catch(_) {}
+      }
+    }
+
+    let _odeOrder = 0;
+    let _odeRhsRaw = null;
+
+    // Prime notation: y' = rhs, y'' = rhs, ...
+    const _primeM = _odeStr.match(/^y(''+)\s*=\s*([\s\S]+)$/);
+    if (_primeM) { _odeOrder = _primeM[1].length; _odeRhsRaw = _primeM[2].trim(); }
+
+    // 1st order prime: y' (single prime)
+    if (!_odeRhsRaw) {
+      const _p1 = _odeStr.match(/^y'\s*=\s*([\s\S]+)$/);
+      if (_p1) { _odeOrder = 1; _odeRhsRaw = _p1[1].trim(); }
+    }
+
+    // Leibniz: dy/dx = rhs
+    if (!_odeRhsRaw) {
+      const _lM1 = _odeStr.match(/^d\s*y\s*\/\s*d\s*x\s*=\s*([\s\S]+)$/i);
+      if (_lM1) { _odeOrder = 1; _odeRhsRaw = _lM1[1].trim(); }
+    }
+
+    // Leibniz higher: d2y/dx2 = rhs or d^2y/dx^2 = rhs
+    if (!_odeRhsRaw) {
+      const _lMn = _odeStr.match(/^d\s*\^?\s*([2-6])\s*y\s*\/\s*d\s*x\s*\^?\s*([2-6])\s*=\s*([\s\S]+)$/i);
+      if (_lMn && _lMn[1] === _lMn[2]) { _odeOrder = parseInt(_lMn[1]); _odeRhsRaw = _lMn[3].trim(); }
+    }
+
+    if (_odeRhsRaw && _odeOrder >= 1 && _odeOrder <= 6) {
+      // Substitute y', y'', etc. in RHS before parsing
+      const _rhsSubstituted = _subODEVars(_odeRhsRaw);
+      let _rhsAst;
+      try {
+        _rhsAst = new Parser(tokenize(preproc(_rhsSubstituted))).parse();
+      } catch(e) {
+        throw new Error('ODE RHS parse error: ' + e.message);
+      }
+
+      // RHS evaluator: takes (x, state[]) and returns dy^(n)/dx^n
+      const _odeRhsFn = (x, state) => {
+        const env = { ...getVarsEnv() };
+        for (let _si = 0; _si < state.length; _si++) env[ODE_STATE_NAMES[_si]] = state[_si];
+        env.y = state[0];
+        return evalN(_rhsAst, x, env);
+      };
+
+      // Full system: state' = [state[1], state[2], ..., rhs(x, state)]
+      const _odeSystemFn = (x, state) => {
+        const derivs = state.slice(1);
+        derivs.push(_odeRhsFn(x, state));
+        return derivs;
+      };
+
+      // RK4 on the full state system
+      const _odeRK4System = (x, state, h) => {
+        const n = state.length;
+        const _sf = (xx, ss) => _odeSystemFn(xx, ss);
+        const k1 = _sf(x, state);
+        const k2 = _sf(x + h/2, state.map((s,i) => s + h/2*k1[i]));
+        const k3 = _sf(x + h/2, state.map((s,i) => s + h/2*k2[i]));
+        const k4 = _sf(x + h, state.map((s,i) => s + h*k3[i]));
+        return state.map((s,i) => s + h/6*(k1[i]+2*k2[i]+2*k3[i]+k4[i]));
+      };
+
+      // Build pFn/qFn for vector field / slope field rendering:
+      // 1st order: [1, f(x,y)] — standard slope field
+      // 2nd order+: [yp, f(x,y,yp)] phase portrait in (y, yp) coordinates
+      //   (treating x as the parameter, canvas x-axis=y, y-axis=y')
+      let _pFn, _qFn;
+      if (_odeOrder === 1) {
+        _pFn = () => 1;
+        _qFn = (x, y) => {
+          const env = { ...getVarsEnv(), y };
+          return evalN(_rhsAst, x, env);
+        };
+      } else {
+        // Phase portrait: canvas x = y, canvas y = yp
+        _pFn = (yv, ypv) => ypv;
+        _qFn = (yv, ypv) => {
+          const state = [yv, ypv];
+          for (let _fi = 2; _fi < _odeOrder; _fi++) state.push(0);
+          return _odeRhsFn(0, state);
+        };
+      }
+
+      return {
+        fn: null, ast: _rhsAst, ast2: null,
+        funcDef: false, varDef: false,
+        vectorField: true, pFn: _pFn, qFn: _qFn,
+        pRaw: _odeOrder === 1 ? '1' : 'yp',
+        qRaw: _odeRhsRaw,
+        isODE: true,
+        odeOrder: _odeOrder,
+        odeRhsRaw: _odeRhsRaw,
+        odeRhsAst: _rhsAst,
+        odeSystemFn: _odeSystemFn,
+        odeRK4System: _odeRK4System,
+        odeICs: _odeICs,
+        odeStateNames: ODE_STATE_NAMES.slice(0, _odeOrder),
+      };
+    }
+  }
+
   // -1.5. Polar inequality MUST come before general inequality detection
   //       so "r <= sin(t)" isn't captured as a plain LHS/RHS inequality.
   {
@@ -4343,7 +4507,7 @@ function compile(raw) {
       const _rrhsProc = preproc(_rrhsRaw);
       const _rrhsToks = tokenize(_rrhsProc);
       // Self-reference check: does the RHS call the function by name?
-      const _isSelf = _rrhsToks.some(t => t.t === 'FN' && t.v.toLowerCase() === _rfname.toLowerCase());
+      const _isSelf = _rrhsToks.some(t => t.t === 'FN' && t.v === _rfname);
       if (_isSelf) {
         let _rrhsAst = null;
         try { _rrhsAst = new Parser(tokenize(_rrhsProc)).parse(); } catch(_) {}
@@ -4392,7 +4556,7 @@ function compile(raw) {
     if (params.length === 1) {
       // Single-variable function (existing behaviour, body normalised to use x)
       const pname = params[0];
-      const normBody = pname.toLowerCase() !== 'x'
+      const normBody = pname !== 'x'
         ? preproc(bodyRaw).replace(new RegExp(`\\b${pname}\\b`, 'g'), 'x')
         : preproc(bodyRaw);
       const toks = tokenize(normBody);
@@ -4429,23 +4593,13 @@ if (varMatch) {
     const vtoks = tokenize(processed);
     const usesXv = vtoks.some(t => t.t==='VAR' && t.v==='x');
     const usesYv = vtoks.some(t => t.t==='VAR' && t.v==='y');
-    // If the LHS name is already a known variable, treat as implicit curve: var = f(x,y)
-    const lhsIsKnownVar = Object.prototype.hasOwnProperty.call(variables, vn);
-    if ((usesXv || usesYv) || lhsIsKnownVar) {
+    if (usesXv || usesYv) {
+      // Has x and/or y — treat as implicit: c = f(x,y)
       const lhsAst2 = { k:'VAR', v:vn };
       const rhsAst2 = new Parser(vtoks).parse();
       const implicitFn = (xv,yv) => evalXY(rhsAst2,xv,yv,getVarsEnv()) - evalXY(lhsAst2,xv,yv,getVarsEnv());
       return { fn:null, ast:rhsAst2, ast2:lhsAst2, funcDef:false, implicit:true, implicitFn,
                implicitLHS:lhsAst2, implicitRHS:rhsAst2, varDef:false };
-    }
-    if (usesXv) throw new Error(`Variable '${vn}' cannot depend on x. Use ${vn}(x) = … for functions.`);
-      if (usesXv || usesYv) {
-        // Has x and/or y — treat as implicit: c = f(x,y)
-        const lhsAst2 = { k:'VAR', v:vn };
-        const rhsAst2 = new Parser(vtoks).parse();
-        const implicitFn = (xv,yv) => evalXY(rhsAst2,xv,yv,getVarsEnv()) - evalXY(lhsAst2,xv,yv,getVarsEnv());
-        return { fn:null, ast:rhsAst2, ast2:lhsAst2, funcDef:false, implicit:true, implicitFn,
-                 implicitLHS:lhsAst2, implicitRHS:rhsAst2, varDef:false };
     }
       const vast  = new Parser(vtoks).parse();
       // A derived variable references other user variables — no slider, recomputes automatically
@@ -4575,6 +4729,12 @@ function needsParen(node, parentOp, side) {
 function toHTML(node) {
   if (!node) return '';
   switch (node.k) {
+    case 'ODEVAR': {
+      // y with prime notation: y', y'', y''', y''''
+      const _primeStr = "'".repeat(node.primes || 0);
+      const _primeSup = _primeStr ? `<sup class="msup" style="font-size:.75em;letter-spacing:-1px">${_primeStr}</sup>` : '';
+      return `<i class="mi">y</i>${_primeSup}`;
+    }
     case 'NUM': {
       // Use raw string if available (preserves full precision for large numbers)
       if (node.raw !== undefined) {
@@ -4733,6 +4893,7 @@ const heatmapSettings = {
   lightnessEnd: 50,     // lightness (0–100) at maximum value (same = fixed lightness)
   opacity: 0.85,        // 0–1
   resolution: 2,        // pixel downscale (1 = full, 2 = half, 4 = quarter)
+  heatmapEqId: null,    // null = auto (first heatmap eq)
 };
 
 const _heatmapCaches = new Map(); // eqId → { canvas, key } — per-equation cache
@@ -5684,6 +5845,8 @@ function compileEq(eq) {
   eq.isPoint=false; eq.xVarName=null; eq.yVarName=null; eq.isDraggable=false;
   eq.vectorField=false; eq.pFn=null; eq.qFn=null;
   eq.heatmap=false; eq.heatmapFn=null; eq.heatmapRawRhs=null;
+  eq.isODE=false; eq.odeOrder=0; eq.odeRhsRaw=null; eq.odeRhsAst=null;
+  eq.odeSystemFn=null; eq.odeRK4System=null; eq.odeICs=[];
   eq.ast2 = null;
 
   if (!eq.raw.trim()) {
@@ -5732,6 +5895,15 @@ function compileEq(eq) {
     // Invalidate color-by-magnitude reference cache so it resamples with new field
     eq._colorMagRef   = null;
     eq._sizeMagRef    = null;
+    // ODE fields
+    eq.isODE        = res.isODE        || false;
+    eq.odeOrder     = res.odeOrder     || 0;
+    eq.odeRhsRaw    = res.odeRhsRaw    || null;
+    eq.odeRhsAst    = res.odeRhsAst    || null;
+    eq.odeSystemFn  = res.odeSystemFn  || null;
+    eq.odeRK4System = res.odeRK4System || null;
+    eq.odeICs       = res.odeICs       || [];
+    eq.odeStateNames= res.odeStateNames|| [];
     // Heatmap
     eq.heatmap        = res.heatmap       || false;
     eq.heatmapFn      = res.heatmapFn     || null;
@@ -5853,6 +6025,28 @@ function compileEq(eq) {
       if (!('tMinRaw' in eq)) { eq.tMinRaw = '0';    eq.tMin = 0; }
       if (!('tMaxRaw' in eq)) { eq.tMaxRaw = '2*pi'; eq.tMax = 2 * Math.PI; }
     }
+    // ODE: auto-activate slope field mode and draw IVP curves
+    if (eq.isODE) {
+      if (!odeSolverActive) toggleODEMode();
+      // Auto-draw solution curves for IVPs when sufficient ICs are provided
+      if (eq.odeICs && eq.odeICs.length >= eq.odeOrder) {
+        const _ivpState = new Array(eq.odeOrder).fill(0);
+        let _ivpX0 = 0;
+        for (const ic of eq.odeICs) {
+          if (ic.order < eq.odeOrder) _ivpState[ic.order] = evalN(ic.y0Ast, 0, getVarsEnv());
+          if (ic.order === 0) _ivpX0 = evalN(ic.x0Ast, 0, getVarsEnv());
+        }
+        if (isFinite(_ivpX0) && _ivpState.every(isFinite)) {
+          odeSolutions = odeSolutions.filter(s => s.ivpEqId !== eq.id);
+          const _ivpPts = _traceODESystem(eq, _ivpX0, _ivpState);
+          if (_ivpPts.length >= 2) {
+            odeSolutions.push({ x0: _ivpX0, y0: _ivpState[0], pts: _ivpPts,
+              color: eq.color, vfEqId: eq.id, ivpEqId: eq.id, isIVP: true });
+            _updateODECountBadge();
+          }
+        }
+      }
+    }
   } catch(e) {
     _compilingEqId = null;
     eq.fn=null; eq.ast=null; eq.ast2=null; eq.error=e.message;
@@ -5882,7 +6076,7 @@ function updateRow(eq, rowEl) {
   row.classList.toggle('is-point', !!eq.isPoint && !eq.isDraggable);
   row.classList.toggle('is-point-draggable', !!eq.isPoint && !!eq.isDraggable);
 
-  const _isNoColor = (eq.varDef || eq.isNumeric || eq.isComplexNumeric || eq.isDomainExpr || (eq.funcDef && eq.multiVar) || eq.isRecurInit) && !eq.isPiecewise;
+  const _isNoColor = (eq.varDef || eq.isNumeric || eq.isComplexNumeric || eq.isDomainExpr || eq.heatmap || (eq.funcDef && eq.multiVar) || eq.isRecurInit) && !eq.isPiecewise;
   if (!_isNoColor) row.style.setProperty('--eq-color', eq.color);
   else row.style.removeProperty('--eq-color');
 
@@ -5987,6 +6181,24 @@ function updateRow(eq, rowEl) {
       const yDisp = isFinite(yv) ? fmtDisplayNum(yv, 6) : '?';
       const drag = eq.isDraggable ? ' <span style="font-size:0.7em;color:var(--green);font-family:var(--code-font)">drag</span>' : '';
       w.innerHTML = `<span class="mparen" style="color:#ffd166">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:#ffd166">)</span><span class="mop" style="padding-left:6px;color:var(--muted);font-size:0.8em">= (${xDisp}, ${yDisp})</span>${drag}`;
+    } else if (eq.isODE) {
+      // Render ODE with proper derivative notation
+      const _ordSup = n => n <= 1 ? '' : `<sup class="msup"><span class="mn">${n}</span></sup>`;
+      const _dydx = n => {
+        if (n === 1) return `<span class="mfrac"><span class="mnum">d<i class="mi">y</i></span><span class="mden">d<i class="mi">x</i></span></span>`;
+        return `<span class="mfrac"><span class="mnum">d${_ordSup(n)}<i class="mi">y</i></span><span class="mden">d<i class="mi">x</i>${_ordSup(n)}</span></span>`;
+      };
+      // RHS: substitute yp→y', ypp→y'', etc. for display
+      const _rhsHTML = toHTML(_rhsAst_display(eq));
+      w.innerHTML = `${_dydx(eq.odeOrder)}<span class="mop">=</span>${_rhsHTML}`;
+      if (eq.odeICs && eq.odeICs.length > 0) {
+        // Append IVP conditions
+        const _icParts = eq.odeICs.map(ic => {
+          const _primes = "'".repeat(ic.order);
+          return `<i class="mi">y</i><span style="font-size:0.65em">${_primes}</span><span class="mparen">(</span>${toHTML(ic.x0Ast)}<span class="mparen">)</span><span class="mop">=</span>${toHTML(ic.y0Ast)}`;
+        });
+        w.innerHTML += `<span class="mop" style="padding-left:4px;color:var(--muted);font-size:0.82em">${_icParts.join('<span class="mop">,</span>')}</span>`;
+      }
     } else if (eq.vectorField) {
       w.innerHTML = `<span class="mparen" style="color:var(--orange)">[</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:var(--orange)">]</span>`;
     } else if (eq.heatmap) {
@@ -6071,12 +6283,16 @@ function updateRow(eq, rowEl) {
   } else if (errEl) errEl.remove();
 
   // Badge
-  row.classList.toggle('is-vectorfield', !!eq.vectorField && !!eq.raw.trim());
+  row.classList.toggle('is-vectorfield', !!eq.vectorField && !eq.isODE && !!eq.raw.trim());
+  row.classList.toggle('is-ode', !!eq.isODE && !!eq.raw.trim());
   row.classList.toggle('is-heatmap', !!eq.heatmap && !!eq.raw.trim());
   let badge = row.querySelector('.eq-badge');
-  if (eq.vectorField || eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric || eq.heatmap) {
+  if (eq.vectorField || eq.isODE || eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric || eq.heatmap) {
     if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
-    if (eq.vectorField)         { badge.className='eq-badge badge-vf'; badge.textContent='field'; }
+    if (eq.isODE && eq.odeICs && eq.odeICs.length > 0)
+                                 { badge.className='eq-badge badge-ode-ivp'; badge.textContent=`ode${eq.odeOrder} ivp`; }
+    else if (eq.isODE)           { badge.className='eq-badge badge-ode'; badge.textContent=`ode${eq.odeOrder}`; }
+    else if (eq.vectorField)    { badge.className='eq-badge badge-vf'; badge.textContent='field'; }
     else if (eq.heatmap)        { badge.className='eq-badge badge-heatmap'; badge.textContent='heatmap'; }
     else if (eq.isPiecewise)    { badge.className='eq-badge badge-pw'; badge.textContent = eq.fname ? `pw` : 'pw'; }
     else if (eq.funcDef)        { badge.className='eq-badge badge-fn'; badge.textContent = eq.multiVar ? `fn(${eq.arity})` : 'fn'; }
@@ -7250,11 +7466,13 @@ function _doRender() {
     if (dcEq) drawDomainColoringCached(dcEq);
   }
 
-  // ── Heatmaps (drawn before grid so grid lines show on top) ──
-  // Each heatmap eq gets its own full-canvas raster; they composite with opacity.
-  equations.forEach(eq => {
-    if (!eq.hidden && eq.heatmap && eq.heatmapFn) drawHeatmap(eq);
-  });
+  // ── Heatmap (only one active at a time — selected or auto-first) ──
+  {
+    const _hmId = heatmapSettings.heatmapEqId;
+    let _hmEq = _hmId ? equations.find(e => e.id === _hmId && !e.hidden && e.heatmap && e.heatmapFn) : null;
+    if (!_hmEq) _hmEq = equations.find(e => !e.hidden && e.heatmap && e.heatmapFn);
+    if (_hmEq) drawHeatmap(_hmEq);
+  }
 
   drawGrid();
 
@@ -8336,6 +8554,71 @@ function setHeatmapRes(res) {
 // ══════════════════════════════════════════════════════
 
 let odeSolverActive = false;
+
+// ── ODE DISPLAY HELPER ──
+// Rewrites AST nodes that reference state-variable names (yp, ypp, y3…)
+// back to prime-notation HTML for the math renderer.
+function _rhsAst_display(eq) {
+  if (!eq.odeRhsAst) return { k:'NUM', v:0 };
+  // Clone AST and replace VAR nodes: yp→y', ypp→y'', y3→y''', y4→y''''
+  const _primeMap = { yp: 1, ypp: 2, y3: 3, y4: 4, y5: 5 };
+  function _cloneForDisplay(node) {
+    if (!node) return node;
+    if (node.k === 'VAR' && _primeMap[node.v] !== undefined) {
+      // Return a special display node — toHTML will render it as y with primes
+      return { k: 'ODEVAR', v: 'y', primes: _primeMap[node.v] };
+    }
+    const c = { ...node };
+    if (c.L) c.L = _cloneForDisplay(c.L);
+    if (c.R) c.R = _cloneForDisplay(c.R);
+    if (c.c) c.c = _cloneForDisplay(c.c);
+    if (c.a) c.a = _cloneForDisplay(c.a);
+    if (c.b) c.b = _cloneForDisplay(c.b);
+    if (c.body) c.body = _cloneForDisplay(c.body);
+    if (c.from) c.from = _cloneForDisplay(c.from);
+    if (c.to)   c.to   = _cloneForDisplay(c.to);
+    if (c.args) c.args = c.args.map(_cloneForDisplay);
+    return c;
+  }
+  return _cloneForDisplay(eq.odeRhsAst);
+}
+
+// ── HIGHER-ORDER ODE SYSTEM TRACER ──
+// Integrates dy^(n)/dx^n = f using RK4 on the full state vector.
+// For 1st order, delegates to the existing _traceODE.
+// For 2nd+ order, integrates in x (always) and returns {x,y} points
+// (x on x-axis, y=state[0] on y-axis — the solution time series).
+function _traceODESystem(eq, x0, state0) {
+  if (!eq.odeRK4System) return [];
+  if (eq.odeOrder === 1) {
+    // Use the existing 2D tracer (pFn=1, qFn=rhs)
+    return _traceODE(eq.pFn, eq.qFn, x0, state0[0]);
+  }
+  const viewWidth = W / sc;
+  const ds = Math.max(1e-5, viewWidth / 1500);
+  const maxSteps = 4000;
+  const maxDist = viewWidth * 6;
+  const _rk4 = eq.odeRK4System;
+
+  function _integrate(dir) {
+    const pts = [];
+    let x = x0, state = [...state0];
+    for (let i = 0; i < maxSteps; i++) {
+      pts.push({ x, y: state[0] });
+      const newState = _rk4(x, state, ds * dir);
+      if (!newState || !newState.every(isFinite)) break;
+      if (Math.abs(newState[0] - state0[0]) > maxDist * 2) { pts.push({ x: x + ds*dir, y: newState[0] }); break; }
+      x += ds * dir;
+      state = newState;
+    }
+    return pts;
+  }
+  const fwd = _integrate(1);
+  const bwd = _integrate(-1);
+  return [...bwd.slice(1).reverse(), ...fwd];
+}
+
+
 // Each solution: { x0, y0, pts: [{x,y}], color, vfEqId }
 let odeSolutions = [];
 
@@ -8450,14 +8733,23 @@ function _traceODE(pFn, qFn, x0, y0) {
 }
 
 function addODESolution(mx, my) {
-  // Find the active (non-hidden) vector field equation
+  // Find the active (non-hidden) vector field or ODE equation
   const vfEq = equations.find(eq => eq.vectorField && !eq.hidden && eq.pFn && eq.qFn);
   if (!vfEq) return;
 
   const color = ODE_COLORS[_odeColorIdx % ODE_COLORS.length];
   _odeColorIdx++;
 
-  const pts = _traceODE(vfEq.pFn, vfEq.qFn, mx, my);
+  let pts;
+  if (vfEq.isODE && vfEq.odeOrder >= 2) {
+    // For higher-order ODEs: mx = x0 (independent var), my = y0 (solution value)
+    // Use y'(x0) = 0 as default initial derivative (user clicked x-y canvas)
+    const state0 = new Array(vfEq.odeOrder).fill(0);
+    state0[0] = my; // y(x0) = my
+    pts = _traceODESystem(vfEq, mx, state0);
+  } else {
+    pts = _traceODE(vfEq.pFn, vfEq.qFn, mx, my);
+  }
   if (pts.length < 2) return;
 
   odeSolutions.push({ x0: mx, y0: my, pts, color, vfEqId: vfEq.id });
@@ -8526,7 +8818,6 @@ function _retraceODESolutions() {
   if (odeSolutions.length === 0) return;
   if (_odeRetracePending) return;
   _odeRetracePending = true;
-  // Use rAF so we batch multiple recompiles into one re-trace
   requestAnimationFrame(() => {
     _odeRetracePending = false;
     let changed = false;
@@ -8534,7 +8825,14 @@ function _retraceODESolutions() {
       const vfEq = equations.find(eq => eq.id === sol.vfEqId && eq.vectorField && eq.pFn && eq.qFn)
                 || equations.find(eq => eq.vectorField && eq.pFn && eq.qFn);
       if (!vfEq) return;
-      const pts = _traceODE(vfEq.pFn, vfEq.qFn, sol.x0, sol.y0);
+      let pts;
+      if (vfEq.isODE && vfEq.odeOrder >= 2) {
+        const state0 = new Array(vfEq.odeOrder).fill(0);
+        state0[0] = sol.y0;
+        pts = _traceODESystem(vfEq, sol.x0, state0);
+      } else {
+        pts = _traceODE(vfEq.pFn, vfEq.qFn, sol.x0, sol.y0);
+      }
       if (pts.length >= 2) { sol.pts = pts; sol.vfEqId = vfEq.id; changed = true; }
     });
     if (changed) render();
@@ -9474,6 +9772,33 @@ function onDomainEqChange() {
 // Called from rebuildUI to refresh the equation selector whenever equations change
 function _refreshDomainSelect() {
   if (complexSettings.enabled && complexSettings.mode === 'domain') updateDomainEqSelect();
+  updateHeatmapEqSelect();
+}
+
+function updateHeatmapEqSelect() {
+  const sel = document.getElementById('heatmapEqSelect');
+  if (!sel) return;
+  const curId = heatmapSettings.heatmapEqId;
+  sel.innerHTML = '<option value="">\u2014 auto (first z = \u2026) \u2014</option>';
+  equations.forEach(eq => {
+    if (!eq.raw.trim() || !eq.heatmap) return;
+    const opt = document.createElement('option');
+    opt.value = String(eq.id);
+    opt.textContent = eq.raw.length > 30 ? eq.raw.slice(0, 28) + '\u2026' : eq.raw;
+    if (eq.id === curId) opt.selected = true;
+    sel.appendChild(opt);
+  });
+  // If the currently selected eq no longer qualifies, clear it
+  const qualifies = equations.some(e => e.id === curId && e.heatmap);
+  if (!qualifies) heatmapSettings.heatmapEqId = null;
+}
+
+function onHeatmapEqChange() {
+  const sel = document.getElementById('heatmapEqSelect');
+  if (!sel) return;
+  heatmapSettings.heatmapEqId = sel.value ? parseInt(sel.value) : null;
+  _heatmapCaches.clear();
+  render();
 }
 
 // ══════════════════════════════════════════════════════
@@ -9555,7 +9880,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.7.5',
+    _version:        '0.7.6',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
@@ -9807,6 +10132,7 @@ function _syncSettingsPanelUI() {
     b.classList.toggle('active', [1, 2, 4][i] === hm.resolution);
   });
   _updateHeatmapPreview();
+  updateHeatmapEqSelect();
 
   // ── Axis visibility ──
   function syncSeg(segId, activeIndex) {
