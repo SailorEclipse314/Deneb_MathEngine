@@ -2272,7 +2272,7 @@ input::-webkit-inner-spin-button {
     <span id="cpVisibilityLabel">Hide</span>
   </button>
 </div>
-  
+
  <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
 <script>
@@ -2282,7 +2282,7 @@ input::-webkit-inner-spin-button {
 
   gtag('config', 'G-ZKM2E40YW4');
 </script>
-
+  
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
@@ -3216,6 +3216,7 @@ function evalN(node, x, env={}) {
           if (_fdef1) {
             if (_fdef1.isRecurrence) return _fdef1.evalFn(v);
             if (_fdef1.isPiecewise)  return _fdef1.evalFn(v);
+            if (_fdef1._boundedFn)   return _fdef1._boundedFn(v);
             if (_fdef1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdef1.arity} args, got 1`);
             return evalN(_fdef1.bodyAst, v, env);
           }
@@ -3842,6 +3843,7 @@ function evalXY(node, xv, yv, env={}) {
           if (_fdefXY1) {
             if (_fdefXY1.isRecurrence) return _fdefXY1.evalFn(v);
             if (_fdefXY1.isPiecewise)  return _fdefXY1.evalFn(v);
+            if (_fdefXY1._boundedFn)   return _fdefXY1._boundedFn(v);
             if (_fdefXY1.arity !== 1) throw new Error(`'${node.name}' expects ${_fdefXY1.arity} args`);
             return evalXY(_fdefXY1.bodyAst, v, yv, env);
           }
@@ -4192,12 +4194,12 @@ function compile(raw) {
   //           dy/dx = f      d2y/dx2 = f
   // With optional inline IVPs:  y' = f, y(0) = 1   or   y'' = f, y(0)=1, y'(0)=0
   {
-    // State-variable names in RHS: y = state[0], yp = y', ypp = y'', y3 = y''', y4 = y''''
-    const ODE_STATE_NAMES = ['y','yp','ypp','y3','y4','y5'];
+    // State-variable names in RHS: y=state[0], yp=y', ypp=y'', y3=y''', y4..y8 for higher orders
+    const ODE_STATE_NAMES = ['y','yp','ypp','y3','y4','y5','y6','y7','y8'];
 
     // Substitute prime notation in RHS: y'''' → y4, y''' → y3, y'' → ypp, y' → yp
     function _subODEVars(s) {
-      return s.replace(/y''''/g,'y4').replace(/y'''/g,'y3').replace(/y''/g,'ypp').replace(/y'/g,'yp');
+      return s.replace(/y''''''''/g,'y8').replace(/y'''''''/g,'y7').replace(/y''''''/g,'y6').replace(/y'''''/g,'y5').replace(/y''''/g,'y4').replace(/y'''/g,'y3').replace(/y''/g,'ypp').replace(/y'/g,'yp');
     }
 
     let _odeStr = trimmed;
@@ -4241,7 +4243,7 @@ function compile(raw) {
 
     // Leibniz higher: d2y/dx2 = rhs or d^2y/dx^2 = rhs
     if (!_odeRhsRaw) {
-      const _lMn = _odeStr.match(/^d\s*\^?\s*([2-6])\s*y\s*\/\s*d\s*x\s*\^?\s*([2-6])\s*=\s*([\s\S]+)$/i);
+      const _lMn = _odeStr.match(/^d\s*\^?\s*([2-8])\s*y\s*\/\s*d\s*x\s*\^?\s*([2-8])\s*=\s*([\s\S]+)$/i);
       if (_lMn && _lMn[1] === _lMn[2]) { _odeOrder = parseInt(_lMn[1]); _odeRhsRaw = _lMn[3].trim(); }
     }
 
@@ -4264,8 +4266,12 @@ function compile(raw) {
       if (_eqIdx2 !== -1) {
         const _subLhs = _subbed.slice(0, _eqIdx2).trim();
         const _subRhs = _subbed.slice(_eqIdx2 + 1).trim();
-        // Detect highest-order state variable: y4 > y3 > ypp > yp
+        // Detect highest-order state variable: y8 > y7 > y6 > y5 > y4 > y3 > ypp > yp
         const _svCandidates = [
+          { order: 8, name: 'y8'  },
+          { order: 7, name: 'y7'  },
+          { order: 6, name: 'y6'  },
+          { order: 5, name: 'y5'  },
           { order: 4, name: 'y4'  },
           { order: 3, name: 'y3'  },
           { order: 2, name: 'ypp' },
@@ -4280,14 +4286,18 @@ function compile(raw) {
           const _svWRe = new RegExp('(?<![a-zA-Z0-9_])' + _svFound.name + '(?![a-zA-Z0-9_])', 'g');
           const _lhsCount = (_subLhs.match(_svWRe) || []).length;
           const _rhsCount = (_subRhs.match(_svWRe) || []).length;
-          // Isolate: one occurrence on LHS, none on RHS
-          // sv = (rhs - lhs_at_sv0) / (lhs_at_sv1 - lhs_at_sv0)
-          if (_lhsCount === 1 && _rhsCount === 0) {
+          // Generalised linear isolation — works for any number of occurrences on either side:
+          //   y'+y'=x  (lhsCount=2),  x=y'+y  (rhsCount=1),  y'+y=x+y'  (both sides), etc.
+          // Formula: sv = (rhs_at_0 − lhs_at_0) / ((lhs_at_1 − lhs_at_0) − (rhs_at_1 − rhs_at_0))
+          // This is exact for any equation that is linear in the highest-order derivative.
+          if (_lhsCount + _rhsCount >= 1) {
             try {
               const _lhsAt0 = _subLhs.replace(_svWRe, '0');
               const _lhsAt1 = _subLhs.replace(_svWRe, '1');
-              const _newRhs = '(' + _subRhs + ' - (' + _lhsAt0 + ')) / ((' + _lhsAt1 + ') - (' + _lhsAt0 + '))';
-              new Parser(tokenize(preproc(_newRhs))).parse(); // verify
+              const _rhsAt0 = _subRhs.replace(_svWRe, '0');
+              const _rhsAt1 = _subRhs.replace(_svWRe, '1');
+              const _newRhs = '((' + _rhsAt0 + ') - (' + _lhsAt0 + ')) / (((' + _lhsAt1 + ') - (' + _lhsAt0 + ')) - ((' + _rhsAt1 + ') - (' + _rhsAt0 + ')))';
+              new Parser(tokenize(preproc(_newRhs))).parse(); // verify parseable
               _odeOrder = _svFound.order;
               _odeRhsRaw = _newRhs;
               _odeRhsAlreadySub = true;
@@ -4298,7 +4308,7 @@ function compile(raw) {
     }
 
 
-    if (_odeRhsRaw && _odeOrder >= 1 && _odeOrder <= 6) {
+    if (_odeRhsRaw && _odeOrder >= 1 && _odeOrder <= 8) {
       // Substitute y', y'', etc. in RHS before parsing (skip if already done)
       const _rhsSubstituted = _odeRhsAlreadySub ? _odeRhsRaw : _subODEVars(_odeRhsRaw);
       let _rhsAst;
@@ -4530,6 +4540,63 @@ function compile(raw) {
             strict: _strict,
           };
         }
+      }
+    }
+
+    // --- Case D: regular curve/function with x-bounds: expr {a<=x<=b} or f(x)=expr {a<=x<=b} ---
+    // Handles: x^2 {1<=x<=2}, sin(x) {x>0}, f(x)=x^2 {1<=x<=2}, y=x^2 {0<=x<=5}
+    if (_braceM && _constraint1 && (_constraint1.var === 'x' || _constraint1.var === 'X')) {
+      try {
+        const _bcRes = compile(_mainExpr); // recursive call WITHOUT the brace
+        if (_bcRes && !_bcRes.boundedLine && !_bcRes.boundedStripe &&
+            (_bcRes.fn || _bcRes.funcDef || _bcRes.isPiecewise || _bcRes.parametric)) {
+          const _bcLoOp = _constraint1.loOp || '<=';
+          const _bcHiOp = _constraint1.hiOp || '<=';
+
+          // Wrap fn to return NaN outside bounds (re-evaluates live for variable references)
+          const _bcWrapFn = (origFn) => {
+            if (!origFn) return null;
+            return (x) => {
+              let lo = -Infinity, hi = Infinity;
+              try { lo = _constraint1.loAst ? evalN(_constraint1.loAst, 0, getVarsEnv()) : -Infinity; } catch { lo = -Infinity; }
+              try { hi = _constraint1.hiAst ? evalN(_constraint1.hiAst, 0, getVarsEnv()) : Infinity; } catch { hi = Infinity; }
+              const loOk = !isFinite(lo) || (_bcLoOp === '<' ? x > lo : x >= lo);
+              const hiOk = !isFinite(hi) || (_bcHiOp === '<' ? x < hi : x <= hi);
+              return (loOk && hiOk) ? origFn(x) : NaN;
+            };
+          };
+
+          // For funcDef: wrap the registered fn
+          if (_bcRes.funcDef && _bcRes.fname && definedFns[_bcRes.fname]) {
+            const _origBodyAst = definedFns[_bcRes.fname].bodyAst;
+            const _wrappedFn = _bcWrapFn((x) => evalN(_origBodyAst, x, getVarsEnv()));
+            definedFns[_bcRes.fname] = Object.assign({}, definedFns[_bcRes.fname], {
+              _boundedFn: _wrappedFn,
+              _loAst: _constraint1.loAst, _hiAst: _constraint1.hiAst,
+              _loOp: _bcLoOp, _hiOp: _bcHiOp,
+            });
+            return Object.assign({}, _bcRes, {
+              fn: _wrappedFn,
+              boundedCurve: true,
+              bcLoAst: _constraint1.loAst, bcHiAst: _constraint1.hiAst,
+              bcLoOp: _bcLoOp, bcHiOp: _bcHiOp,
+            });
+          }
+
+          // Regular curve or piecewise
+          const _actualFn = _bcRes.fn ? _bcWrapFn(_bcRes.fn) :
+                            (_bcRes.isPiecewise && _bcRes.pieces
+                              ? _bcWrapFn((x) => evalPiecewise(_bcRes.pieces, x, _bcRes.fvar || 'x', {}))
+                              : null);
+          return Object.assign({}, _bcRes, {
+            fn: _actualFn,
+            boundedCurve: true,
+            bcLoAst: _constraint1.loAst, bcHiAst: _constraint1.hiAst,
+            bcLoOp: _bcLoOp, bcHiOp: _bcHiOp,
+          });
+        }
+      } catch(_) {
+        // inner compile failed — fall through to normal handling
       }
     }
   }
@@ -5936,7 +6003,8 @@ function addEq(expr='') {
                   polar:false, polarFn:null, polarInequality:false,
                   isPoint:false, xVarName:null, yVarName:null, isDraggable:false,
                   vectorField:false, pFn:null, qFn:null,
-                  _exact: null
+                  _exact: null,
+                  boundedCurve:false, bcLoAst:null, bcHiAst:null, bcLoOp:'<=', bcHiOp:'<='
                 };
   equations.push(eq);
   items.push({ type: 'eq', eqId: id });
@@ -6101,6 +6169,7 @@ function compileEq(eq) {
   eq.boundedStripe=false; eq.stripeAxis=null; eq.stripeLoBound=null; eq.stripeConstraint=null;
   eq.vectorField=false; eq.pFn=null; eq.qFn=null;
   eq.heatmap=false; eq.heatmapFn=null; eq.heatmapRawRhs=null;
+  eq.boundedCurve=false; eq.bcLoAst=null; eq.bcHiAst=null; eq.bcLoOp='<='; eq.bcHiOp='<=';
   eq.isODE=false; eq.odeOrder=0; eq.odeRhsRaw=null; eq.odeRhsAst=null;
   eq.odeSystemFn=null; eq.odeRK4System=null; eq.odeICs=[];
   eq.ast2 = null;
@@ -6166,6 +6235,11 @@ function compileEq(eq) {
     eq.heatmap        = res.heatmap       || false;
     eq.heatmapFn      = res.heatmapFn     || null;
     eq.heatmapRawRhs  = res.heatmapRawRhs || null;
+    eq.boundedCurve   = res.boundedCurve  || false;
+    eq.bcLoAst        = res.bcLoAst       || null;
+    eq.bcHiAst        = res.bcHiAst       || null;
+    eq.bcLoOp         = res.bcLoOp        || '<=';
+    eq.bcHiOp         = res.bcHiOp        || '<=';
     if (eq.heatmap) { _heatmapCaches.clear(); eq._heatmapMinMax = null; } // force re-render + re-scale
     // Point
     eq.isPoint     = res.isPoint     || false;
@@ -6462,6 +6536,19 @@ function updateRow(eq, rowEl) {
       } else {
         w.innerHTML = `${renderName(eq.fname)}<span class="mparen">(</span><i class="mi">x</i><span class="mparen">)</span><span class="mop">=</span>${toHTML(eq.ast)}`;
       }
+      // Append domain constraint if present
+      if (eq.boundedCurve && (eq.bcLoAst || eq.bcHiAst)) {
+        const _bOpSym2 = op => ({'<':'&lt;','<=':'&le;','>':'&gt;','>=':'&ge;'}[op] || op);
+        let _domStr2 = '';
+        if (eq.bcLoAst && eq.bcHiAst) {
+          _domStr2 = `${toHTML(eq.bcLoAst)}<span class="mop">${_bOpSym2(eq.bcLoOp)}</span><i class="mi">x</i><span class="mop">${_bOpSym2(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+        } else if (eq.bcLoAst) {
+          _domStr2 = `<i class="mi">x</i><span class="mop">${_bOpSym2(eq.bcLoOp)}</span>${toHTML(eq.bcLoAst)}`;
+        } else if (eq.bcHiAst) {
+          _domStr2 = `<i class="mi">x</i><span class="mop">${_bOpSym2(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+        }
+        if (_domStr2) w.innerHTML += `<span style="margin-left:6px;font-size:0.82em;color:var(--muted)">{${_domStr2}}</span>`;
+      }
     } else if (eq.varDef) {
       const vv = variables[eq.vname];
       let dispVal;
@@ -6526,8 +6613,8 @@ function updateRow(eq, rowEl) {
         // Split the raw input on prime-derivative tokens (y'''', y''', y'', y')
         // using a regex that captures them so we can interleave with the rest.
         // We process from highest order to lowest to avoid y'' matching inside y''''.
-        const _primedRe = /(y''''|y'''|y''|y')/g;
-        const _primeToOrder = { "y''''": 4, "y'''": 3, "y''": 2, "y'": 1 };
+        const _primedRe = /(y''''''''|y'''''''|y''''''|y'''''|y''''|y'''|y''|y')/g;
+        const _primeToOrder = { "y''''''''": 8, "y'''''''": 7, "y''''''": 6, "y'''''": 5, "y''''": 4, "y'''": 3, "y''": 2, "y'": 1 };
 
         let _html = '';
         let _lastIdx = 0;
@@ -6631,6 +6718,19 @@ function updateRow(eq, rowEl) {
       w.innerHTML = toHTML(eq.ast);
     } else {
       w.innerHTML = `<i class="mi">y</i><span class="mop">=</span>${toHTML(eq.ast)}`;
+      // Append domain constraint if present
+      if (eq.boundedCurve && (eq.bcLoAst || eq.bcHiAst)) {
+        const _bOpSym = op => ({'<':'&lt;','<=':'&le;','>':'&gt;','>=':'&ge;'}[op] || op);
+        let _domStr = '';
+        if (eq.bcLoAst && eq.bcHiAst) {
+          _domStr = `${toHTML(eq.bcLoAst)}<span class="mop">${_bOpSym(eq.bcLoOp)}</span><i class="mi">x</i><span class="mop">${_bOpSym(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+        } else if (eq.bcLoAst) {
+          _domStr = `<i class="mi">x</i><span class="mop">${_bOpSym(eq.bcLoOp)}</span>${toHTML(eq.bcLoAst)}`;
+        } else if (eq.bcHiAst) {
+          _domStr = `<i class="mi">x</i><span class="mop">${_bOpSym(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+        }
+        if (_domStr) w.innerHTML += `<span style="margin-left:6px;font-size:0.82em;color:var(--muted)">{${_domStr}}</span>`;
+      }
     }
     rDiv.appendChild(w);
   }
@@ -9134,7 +9234,7 @@ let odeSolverActive = false;
 function _rhsAst_display(eq) {
   if (!eq.odeRhsAst) return { k:'NUM', v:0 };
   // Clone AST and replace VAR nodes: yp→y', ypp→y'', y3→y''', y4→y''''
-  const _primeMap = { yp: 1, ypp: 2, y3: 3, y4: 4, y5: 5 };
+  const _primeMap = { yp: 1, ypp: 2, y3: 3, y4: 4, y5: 5, y6: 6, y7: 7, y8: 8 };
   function _cloneForDisplay(node) {
     if (!node) return node;
     if (node.k === 'VAR' && _primeMap[node.v] !== undefined) {
@@ -10453,7 +10553,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0.7.6',
+    _version:        '0. 7.6',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
