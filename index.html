@@ -1660,7 +1660,7 @@ input::-webkit-inner-spin-button {
             Click to trace solution curves
           </button>
           <div style="font-size:9px;color:var(--muted);font-family:var(--code-font);margin-top:6px;line-height:1.6">
-            Type <b style="color:var(--blue)">y' = f(x,y)</b> or <b style="color:var(--blue)">y'' = f</b> for ODEs, or activate and click the canvas to draw a solution curve. Add <b style="color:var(--green)">, y(0)=1</b> for an IVP.
+            Type <b style="color:var(--blue)">y' = f(x,y)</b> or <b style="color:var(--blue)">y'' = f</b> for ODEs, or activate and click the canvas to draw a solution curve. Add, <b style="color:var(--green)">y(0)=1</b> for an IVP.
           </div>
         </div>
       </div>
@@ -2027,6 +2027,11 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">zeta(x)</span><span class="help-desc">Riemann zeta function</span></div>
             <div class="help-row"><span class="help-key">zetaprime(x)</span><span class="help-desc">derivative ζ′(s) — exact analytic result, also written <em>zeta'(x)</em> or <em>d/dx(zeta(x))</em></span></div>
           </div>
+          <div class="help-group">
+            <div class="help-group-title">bounds on functions or graphs</div>
+            <div class="help-note">To bound a function or graph, type {value1&lt;x&lt;value2}</div>
+            <div class="help-row"><span class="help-key">y=x {0&lt;x&lt;5}</span><span class="help-desc">defines a function y=x with bounds 0 &lt; x &lt; 5</span></div>
+            <div class="help-row"><span class="help-key">f(x)=sin(x) {x≥0}</span><span class="help-desc">plots the function, sin(x), only for x≥0</span></div>
         </div>
 
         <!-- CALCULUS -->
@@ -2273,7 +2278,7 @@ input::-webkit-inner-spin-button {
   </button>
 </div>
 
- <!-- Google tag (gtag.js) -->
+<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
 <script>
   window.dataLayer = window.dataLayer || [];
@@ -2282,7 +2287,7 @@ input::-webkit-inner-spin-button {
 
   gtag('config', 'G-ZKM2E40YW4');
 </script>
-  
+
 <script>
 'use strict';
 // ══════════════════════════════════════════════════════
@@ -4308,6 +4313,20 @@ function compile(raw) {
     }
 
 
+    // Bare ODE LHS with no RHS (e.g. "y'", "y''", "dy/dx") → treat as = 0
+    if (!_odeRhsRaw) {
+      const _prime1Bare  = _odeStr.match(/^y'\s*$/);
+      const _primeNBare  = _odeStr.match(/^y(''+)\s*$/);
+      const _leibniz1Bare = _odeStr.match(/^d\s*y\s*\/\s*d\s*x\s*$/i);
+      const _leibnizNBare = _odeStr.match(/^d\s*\^?\s*([2-8])\s*y\s*\/\s*d\s*x\s*\^?\s*([2-8])\s*$/i);
+      if      (_prime1Bare)  { _odeOrder = 1; _odeRhsRaw = '0'; }
+      else if (_primeNBare)  { _odeOrder = _primeNBare[1].length; _odeRhsRaw = '0'; }
+      else if (_leibniz1Bare){ _odeOrder = 1; _odeRhsRaw = '0'; }
+      else if (_leibnizNBare && _leibnizNBare[1] === _leibnizNBare[2]) {
+        _odeOrder = parseInt(_leibnizNBare[1]); _odeRhsRaw = '0';
+      }
+    }
+
     if (_odeRhsRaw && _odeOrder >= 1 && _odeOrder <= 8) {
       // Substitute y', y'', etc. in RHS before parsing (skip if already done)
       const _rhsSubstituted = _odeRhsAlreadySub ? _odeRhsRaw : _subODEVars(_odeRhsRaw);
@@ -4527,10 +4546,14 @@ function compile(raw) {
       }
     } else {
       // Has a brace constraint: check if _mainExpr is a compound or one-sided inequality (stripe with x/y limit)
+      // Only treat as a stripe if the bound values are pure constants (don't use x or y),
+      // so "y <= x^2 {-1<=x<=1}" is NOT mistaken for a y-stripe.
       const _mainBound = _parseBound(_mainExpr);
       if (_mainBound && (_mainBound.loAst || _mainBound.hiAst)) {
         const _bv = _mainBound.var;
-        if (_bv === 'y' || _bv === 'x') {
+        const _loUsesXY = _mainBound.loAst && (usesX(_mainBound.loAst) || usesY(_mainBound.loAst));
+        const _hiUsesXY = _mainBound.hiAst && (usesX(_mainBound.hiAst) || usesY(_mainBound.hiAst));
+        if ((_bv === 'y' || _bv === 'x') && !_loUsesXY && !_hiUsesXY) {
           const _strict = (_mainBound.loOp === '<' || _mainBound.hiOp === '<' ||
                            (_constraint1 && (_constraint1.loOp === '<' || _constraint1.hiOp === '<')));
           return {
@@ -4547,7 +4570,10 @@ function compile(raw) {
     // Handles: x^2 {1<=x<=2}, sin(x) {x>0}, f(x)=x^2 {1<=x<=2}, y=x^2 {0<=x<=5}
     if (_braceM && _constraint1 && (_constraint1.var === 'x' || _constraint1.var === 'X')) {
       try {
-        const _bcRes = compile(_mainExpr); // recursive call WITHOUT the brace
+        // Strip leading "y =" prefix so "y=sin(x) {0<=x<=pi}" compiles as sin(x) not as implicit
+        const _yPfxM = _mainExpr.match(/^y\s*=\s*/i);
+        const _innerExpr = _yPfxM ? _mainExpr.slice(_yPfxM[0].length) : _mainExpr;
+        const _bcRes = compile(_innerExpr); // recursive call WITHOUT the brace
         if (_bcRes && !_bcRes.boundedLine && !_bcRes.boundedStripe &&
             (_bcRes.fn || _bcRes.funcDef || _bcRes.isPiecewise || _bcRes.parametric)) {
           const _bcLoOp = _constraint1.loOp || '<=';
@@ -4579,7 +4605,7 @@ function compile(raw) {
               fn: _wrappedFn,
               boundedCurve: true,
               bcLoAst: _constraint1.loAst, bcHiAst: _constraint1.hiAst,
-              bcLoOp: _bcLoOp, bcHiOp: _bcHiOp,
+              bcLoOp: _bcLoOp, bcHiOp: _bcHiOp, bcBoundVar: 'x',
             });
           }
 
@@ -4592,11 +4618,152 @@ function compile(raw) {
             fn: _actualFn,
             boundedCurve: true,
             bcLoAst: _constraint1.loAst, bcHiAst: _constraint1.hiAst,
-            bcLoOp: _bcLoOp, bcHiOp: _bcHiOp,
+            bcLoOp: _bcLoOp, bcHiOp: _bcHiOp, bcBoundVar: 'x',
           });
         }
       } catch(_) {
         // inner compile failed — fall through to normal handling
+      }
+    }
+
+    // --- Case D2: y-bounded curves: expr {a<=y<=b} ---
+    // e.g. "x {1<=y<=2}" → draws y=x only where 1 ≤ y ≤ 2
+    if (_braceM && _constraint1 && (_constraint1.var === 'y' || _constraint1.var === 'Y')) {
+      try {
+        const _yPfxM2 = _mainExpr.match(/^y\s*=\s*/i);
+        const _innerExpr2 = _yPfxM2 ? _mainExpr.slice(_yPfxM2[0].length) : _mainExpr;
+        const _bcRes2 = compile(_innerExpr2);
+        if (_bcRes2 && !_bcRes2.boundedLine && !_bcRes2.boundedStripe &&
+            (_bcRes2.fn || _bcRes2.funcDef || _bcRes2.isPiecewise || _bcRes2.parametric)) {
+          const _bcYLoOp = _constraint1.loOp || '<=';
+          const _bcYHiOp = _constraint1.hiOp || '<=';
+
+          // Wrap fn to return NaN when y-value is outside the y-bounds
+          const _bcYWrapFn = (origFn) => {
+            if (!origFn) return null;
+            return (x) => {
+              const y = origFn(x);
+              if (!isFinite(y)) return NaN;
+              let yLo = -Infinity, yHi = Infinity;
+              try { yLo = _constraint1.loAst ? evalN(_constraint1.loAst, 0, getVarsEnv()) : -Infinity; } catch { yLo = -Infinity; }
+              try { yHi = _constraint1.hiAst ? evalN(_constraint1.hiAst, 0, getVarsEnv()) : Infinity; } catch { yHi = Infinity; }
+              const yLoOk = !isFinite(yLo) || (_bcYLoOp === '<' ? y > yLo : y >= yLo);
+              const yHiOk = !isFinite(yHi) || (_bcYHiOp === '<' ? y < yHi : y <= yHi);
+              return (yLoOk && yHiOk) ? y : NaN;
+            };
+          };
+
+          if (_bcRes2.funcDef && _bcRes2.fname && definedFns[_bcRes2.fname]) {
+            const _origBodyAstY = definedFns[_bcRes2.fname].bodyAst;
+            const _wrappedFnY = _bcYWrapFn((x) => evalN(_origBodyAstY, x, getVarsEnv()));
+            definedFns[_bcRes2.fname] = Object.assign({}, definedFns[_bcRes2.fname], {
+              _boundedFn: _wrappedFnY,
+              _loAst: _constraint1.loAst, _hiAst: _constraint1.hiAst,
+              _loOp: _bcYLoOp, _hiOp: _bcYHiOp,
+            });
+            return Object.assign({}, _bcRes2, {
+              fn: _wrappedFnY,
+              boundedCurve: true,
+              bcLoAst: _constraint1.loAst, bcHiAst: _constraint1.hiAst,
+              bcLoOp: _bcYLoOp, bcHiOp: _bcYHiOp, bcBoundVar: 'y',
+            });
+          }
+
+          const _actualFnY = _bcRes2.fn ? _bcYWrapFn(_bcRes2.fn) :
+                             (_bcRes2.isPiecewise && _bcRes2.pieces
+                               ? _bcYWrapFn((x) => evalPiecewise(_bcRes2.pieces, x, _bcRes2.fvar || 'x', {}))
+                               : null);
+          return Object.assign({}, _bcRes2, {
+            fn: _actualFnY,
+            boundedCurve: true,
+            bcLoAst: _constraint1.loAst, bcHiAst: _constraint1.hiAst,
+            bcLoOp: _bcYLoOp, bcHiOp: _bcYHiOp, bcBoundVar: 'y',
+          });
+        }
+      } catch(_) {
+        // inner compile failed — fall through
+      }
+    }
+
+    // --- Case D3: inequality with x-bounds: "y <= f(x) {a<=x<=b}" ---
+    // e.g. "y <= x^2 {-1<=x<=1}" shades below parabola only between x=-1 and x=1
+    if (_braceM && _constraint1 && (_constraint1.var === 'x' || _constraint1.var === 'X')) {
+      try {
+        const _bcIneqRes = compile(_mainExpr); // recursive call WITHOUT the brace
+        if (_bcIneqRes && _bcIneqRes.inequality && _bcIneqRes.ineqFn) {
+          const _bcILoOp = _constraint1.loOp || '<=';
+          const _bcIHiOp = _constraint1.hiOp || '<=';
+          const _origIneqFn = _bcIneqRes.ineqFn;
+          const _origBoundaryFn = _bcIneqRes.boundaryFn;
+          // Wrap ineqFn: outside x-bounds, return a large negative value (treated as "not shaded")
+          const _boundedIneqFn = (xv, yv) => {
+            let lo = -Infinity, hi = Infinity;
+            try { lo = _constraint1.loAst ? evalN(_constraint1.loAst, 0, getVarsEnv()) : -Infinity; } catch { lo = -Infinity; }
+            try { hi = _constraint1.hiAst ? evalN(_constraint1.hiAst, 0, getVarsEnv()) : Infinity; } catch { hi = Infinity; }
+            const loOk = !isFinite(lo) || (_bcILoOp === '<' ? xv > lo : xv >= lo);
+            const hiOk = !isFinite(hi) || (_bcIHiOp === '<' ? xv < hi : xv <= hi);
+            if (!loOk || !hiOk) return -1; // outside x-bounds → not shaded
+            return _origIneqFn(xv, yv);
+          };
+          // Wrap boundaryFn similarly so the boundary line is also clipped
+          const _boundedBoundaryFn = _origBoundaryFn ? (x) => {
+            let lo = -Infinity, hi = Infinity;
+            try { lo = _constraint1.loAst ? evalN(_constraint1.loAst, 0, getVarsEnv()) : -Infinity; } catch { lo = -Infinity; }
+            try { hi = _constraint1.hiAst ? evalN(_constraint1.hiAst, 0, getVarsEnv()) : Infinity; } catch { hi = Infinity; }
+            const loOk = !isFinite(lo) || (_bcILoOp === '<' ? x > lo : x >= lo);
+            const hiOk = !isFinite(hi) || (_bcIHiOp === '<' ? x < hi : x <= hi);
+            return (loOk && hiOk) ? _origBoundaryFn(x) : NaN;
+          } : null;
+          return Object.assign({}, _bcIneqRes, {
+            ineqFn: _boundedIneqFn,
+            boundaryFn: _boundedBoundaryFn,
+            ineqXBound: {
+              loAst: _constraint1.loAst, loOp: _bcILoOp,
+              hiAst: _constraint1.hiAst, hiOp: _bcIHiOp,
+            },
+          });
+        }
+      } catch(_) {
+        // inner compile failed — fall through
+      }
+    }
+
+    // --- Case D4: inequality with y-bounds: "y <= f(x) {a<=y<=b}" ---
+    // e.g. "y <= x^2 {-1<=y<=1}" shades where y≤x² AND -1≤y≤1
+    if (_braceM && _constraint1 && (_constraint1.var === 'y' || _constraint1.var === 'Y')) {
+      try {
+        const _bcIneqResYB = compile(_mainExpr);
+        if (_bcIneqResYB && _bcIneqResYB.inequality && _bcIneqResYB.ineqFn) {
+          const _bcYBLoOp = _constraint1.loOp || '<=';
+          const _bcYBHiOp = _constraint1.hiOp || '<=';
+          const _origIneqFnYB = _bcIneqResYB.ineqFn;
+          const _yBoundedIneqFn = (xv, yv) => {
+            let yLo = -Infinity, yHi = Infinity;
+            try { yLo = _constraint1.loAst ? evalN(_constraint1.loAst, 0, getVarsEnv()) : -Infinity; } catch { yLo = -Infinity; }
+            try { yHi = _constraint1.hiAst ? evalN(_constraint1.hiAst, 0, getVarsEnv()) : Infinity; } catch { yHi = Infinity; }
+            const yLoOk = !isFinite(yLo) || (_bcYBLoOp === '<' ? yv > yLo : yv >= yLo);
+            const yHiOk = !isFinite(yHi) || (_bcYBHiOp === '<' ? yv < yHi : yv <= yHi);
+            if (!yLoOk || !yHiOk) return -1;
+            return _origIneqFnYB(xv, yv);
+          };
+          // Force implicit (marching-squares) rendering so the y-clip is respected.
+          // Clearing lhsIsY/rhsIsY prevents the boundary-curve fill path (which
+          // ignores y-bounds); both fill and boundary go through the implicit path.
+          return Object.assign({}, _bcIneqResYB, {
+            ineqFn: _yBoundedIneqFn,
+            lhsIsY: false,
+            rhsIsY: false,
+            hasY: true,
+            isVertical: false,
+            boundaryFn: null,
+            ineqYBound: {
+              loAst: _constraint1.loAst, loOp: _bcYBLoOp,
+              hiAst: _constraint1.hiAst, hiOp: _bcYBHiOp,
+            },
+          });
+        }
+      } catch(_) {
+        // inner compile failed — fall through
       }
     }
   }
@@ -4776,7 +4943,7 @@ function compile(raw) {
   }
 
 
-  // 0.5. Recurrence initial value  —  F(1) = 5
+  // 0.5. Recurrence initial value  —  F(1) = 5  or  F(0) = F_0  (variable)
   {
     const _rInitM = trimmed.match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*(-?\d+)\s*\)\s*=\s*(.+)$/);
     if (_rInitM) {
@@ -4787,9 +4954,11 @@ function compile(raw) {
       const _rVal  = evalN(_rAst, 0, getVarsEnv());
       if (!isFinite(_rVal)) throw new Error('Recurrence initial value must be finite');
       if (!recurrenceGroups[_rfname]) {
-        recurrenceGroups[_rfname] = { cache: new Map(), initialValues: new Map(), rhsRaw: null };
+        recurrenceGroups[_rfname] = { cache: new Map(), initialValues: new Map(), initialAsts: new Map(), rhsRaw: null };
       }
+      recurrenceGroups[_rfname].initialAsts = recurrenceGroups[_rfname].initialAsts || new Map();
       recurrenceGroups[_rfname].initialValues.set(_rn, _rVal);
+      recurrenceGroups[_rfname].initialAsts.set(_rn, _rAst);
       recurrenceGroups[_rfname].cache.clear();
       _registerRecurrenceFn(_rfname);
       return { fn: null, ast: _rAst, funcDef: false, varDef: false,
@@ -5351,7 +5520,7 @@ function drawGrid() {
           const sx = W/2+(fx-vx)*sc;
           const sy = Math.min(Math.max(Oy+13, 14), H-6);
           const realVal = fx / axisSettings.xMultiply;
-          ctx.fillText(fmtN(realVal), sx, sy);
+          ctx.fillText(fmtGridLabel(realVal, step / axisSettings.xMultiply), sx, sy);
         }
       }
     }
@@ -5378,7 +5547,7 @@ function drawGrid() {
           const sy = H/2-(fy-vy)*sc;
           const sx = Math.min(Math.max(Ox-7, 32), W-6);
           const realVal = fy / axisSettings.yMultiply;
-          ctx.fillText(fmtN(realVal), sx, sy+4);
+          ctx.fillText(fmtGridLabel(realVal, step / axisSettings.yMultiply), sx, sy+4);
         }
       }
     }
@@ -5388,6 +5557,24 @@ function drawGrid() {
 function fmtN(n) {
   if (Math.abs(n)>=10000||(Math.abs(n)<0.001&&n!==0)) return n.toExponential(1);
   return String(parseFloat(n.toPrecision(5)));
+}
+
+// Grid-label formatter that uses the tick step to determine how many decimal
+// places are needed so adjacent labels always look distinct even at extreme zoom.
+// realStep = step (display units) / axisMultiply — the gap between two ticks
+// expressed in the same units as val.
+function fmtGridLabel(val, realStep) {
+  if (!isFinite(val) || !isFinite(realStep) || realStep <= 0) return fmtN(val);
+  const absVal = Math.abs(val);
+  // Decimal places needed: smallest d such that realStep * 10^d >= 1
+  const d = Math.max(0, Math.ceil(-Math.log10(realStep)));
+  if (absVal >= 10000 || (absVal < 0.001 && val !== 0)) {
+    // Exponential notation — enough digits to distinguish adjacent ticks
+    return val.toExponential(Math.max(1, d));
+  }
+  if (d === 0) return String(Math.round(val));
+  // Fixed notation with trailing zeros stripped
+  return val.toFixed(d).replace(/\.?0+$/, '') || '0';
 }
 
 function drawCurve(fn, color) {
@@ -5682,7 +5869,15 @@ function evalRecurrence(fname, n, depth=0) {
   if (!grp) return NaN;
   if (grp.cache.has(n)) return grp.cache.get(n);
   if (grp.initialValues.has(n)) {
-    const v = grp.initialValues.get(n);
+    // Re-evaluate from AST if available so slider-driven variables update live
+    let v;
+    if (grp.initialAsts && grp.initialAsts.has(n)) {
+      try { v = evalN(grp.initialAsts.get(n), 0, getVarsEnv()); }
+      catch { v = grp.initialValues.get(n); }
+      if (isFinite(v)) grp.initialValues.set(n, v); // sync the float
+    } else {
+      v = grp.initialValues.get(n);
+    }
     grp.cache.set(n, v);
     return v;
   }
@@ -5883,11 +6078,14 @@ function getTablePlotData(tbl) {
   const recurFnMatch = tbl.yCol.trim().match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)$/i);
   const isRecurMode = tbl.xCol.trim().toLowerCase() === 'n' && recurFnMatch;
   const fname = isRecurMode ? recurFnMatch[1] : null;
+  // Start index: use the group's minimum initial-value key (0 if F(0) defined, 1 if F(1), etc.)
+  const _tblStartN = (fname && recurrenceGroups[fname] && recurrenceGroups[fname].initialValues.size > 0)
+    ? Math.min(...recurrenceGroups[fname].initialValues.keys()) : 1;
 
   tbl.rows.forEach((row, idx) => {
     let xv, yv;
     if (isRecurMode && fname && recurrenceGroups[fname]) {
-      xv = idx + 1; // n = 1-based index
+      xv = _tblStartN + idx;
       try { yv = evalRecurrence(fname, xv); } catch { yv = NaN; }
     } else {
       xv = evalTableCell(row.x);
@@ -5941,7 +6139,9 @@ function drawRecurrencePoints(fname, color) {
   // Determine reasonable range from the math-space viewport
   const { x: mxMin } = displayToMath(vx - W/(2*sc), 0);
   const { x: mxMax } = displayToMath(vx + W/(2*sc), 0);
-  const nMin = Math.max(1, Math.floor(isFinite(mxMin) ? mxMin : 1));
+  // Start from the group's minimum initial value index (e.g. 0 if F(0) is defined, 1 if F(1))
+  const _grpFloor = grp.initialValues.size > 0 ? Math.min(...grp.initialValues.keys()) : 1;
+  const nMin = Math.max(_grpFloor, Math.floor(isFinite(mxMin) ? mxMin : _grpFloor));
   const nMax = Math.min(Math.ceil(isFinite(mxMax) ? mxMax : 200), nMin + 200);
   if (nMin > nMax) return;
 
@@ -6004,7 +6204,7 @@ function addEq(expr='') {
                   isPoint:false, xVarName:null, yVarName:null, isDraggable:false,
                   vectorField:false, pFn:null, qFn:null,
                   _exact: null,
-                  boundedCurve:false, bcLoAst:null, bcHiAst:null, bcLoOp:'<=', bcHiOp:'<='
+                  boundedCurve:false, bcLoAst:null, bcHiAst:null, bcLoOp:'<=', bcHiOp:'<=', bcBoundVar:'x'
                 };
   equations.push(eq);
   items.push({ type: 'eq', eqId: id });
@@ -6024,6 +6224,8 @@ function removeEq(id) {
   } else if (eq?.varDef && eq.vname) {
     delete variables[eq.vname];
     if (eq.fname) delete definedFns[eq.fname];
+  } else if (eq?.funcDef && eq.fname) {
+    delete definedFns[eq.fname];
   }
   equations = equations.filter(e=>e.id!==id);
   // Remove from top-level items or from inside any folder
@@ -6163,13 +6365,13 @@ function compileEq(eq) {
   eq.implicit=false; eq.implicitFn=null; eq.implicitLHS=null; eq.implicitRHS=null;
   eq.parametric=false; eq.xFn=null; eq.yFn=null;
   eq.polar=false; eq.polarFn=null; eq.polarInequality=false;
-  eq.inequality=false; eq.ineqOp=null; eq.ineqFn=null; eq.boundaryFn=null;
+  eq.inequality=false; eq.ineqOp=null; eq.ineqFn=null; eq.boundaryFn=null; eq.ineqXBound=null;
   eq.isPoint=false; eq.xVarName=null; eq.yVarName=null; eq.isDraggable=false;
   eq.boundedLine=false; eq.lineAxis=null; eq.lineValAst=null; eq.lineBound=null;
   eq.boundedStripe=false; eq.stripeAxis=null; eq.stripeLoBound=null; eq.stripeConstraint=null;
   eq.vectorField=false; eq.pFn=null; eq.qFn=null;
   eq.heatmap=false; eq.heatmapFn=null; eq.heatmapRawRhs=null;
-  eq.boundedCurve=false; eq.bcLoAst=null; eq.bcHiAst=null; eq.bcLoOp='<='; eq.bcHiOp='<=';
+  eq.boundedCurve=false; eq.bcLoAst=null; eq.bcHiAst=null; eq.bcLoOp='<='; eq.bcHiOp='<='; eq.bcBoundVar='x';
   eq.isODE=false; eq.odeOrder=0; eq.odeRhsRaw=null; eq.odeRhsAst=null;
   eq.odeSystemFn=null; eq.odeRK4System=null; eq.odeICs=[];
   eq.ast2 = null;
@@ -6240,6 +6442,7 @@ function compileEq(eq) {
     eq.bcHiAst        = res.bcHiAst       || null;
     eq.bcLoOp         = res.bcLoOp        || '<=';
     eq.bcHiOp         = res.bcHiOp        || '<=';
+    eq.bcBoundVar     = res.bcBoundVar     || 'x';
     if (eq.heatmap) { _heatmapCaches.clear(); eq._heatmapMinMax = null; } // force re-render + re-scale
     // Point
     eq.isPoint     = res.isPoint     || false;
@@ -6261,6 +6464,7 @@ function compileEq(eq) {
     eq.isGt        = res.isGt        || false;
     eq.ineqFn      = res.ineqFn      || null;
     eq.boundaryFn  = res.boundaryFn  || null;
+    eq.ineqXBound  = res.ineqXBound  || null;
     eq.lhsAst      = res.lhsAst      || null;
     eq.rhsAst      = res.rhsAst      || null;
     eq.lhsRaw      = res.lhsRaw      || null;
@@ -6539,13 +6743,14 @@ function updateRow(eq, rowEl) {
       // Append domain constraint if present
       if (eq.boundedCurve && (eq.bcLoAst || eq.bcHiAst)) {
         const _bOpSym2 = op => ({'<':'&lt;','<=':'&le;','>':'&gt;','>=':'&ge;'}[op] || op);
+        const _bv2 = eq.bcBoundVar || 'x';
         let _domStr2 = '';
         if (eq.bcLoAst && eq.bcHiAst) {
-          _domStr2 = `${toHTML(eq.bcLoAst)}<span class="mop">${_bOpSym2(eq.bcLoOp)}</span><i class="mi">x</i><span class="mop">${_bOpSym2(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+          _domStr2 = `${toHTML(eq.bcLoAst)}<span class="mop">${_bOpSym2(eq.bcLoOp)}</span><i class="mi">${_bv2}</i><span class="mop">${_bOpSym2(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
         } else if (eq.bcLoAst) {
-          _domStr2 = `<i class="mi">x</i><span class="mop">${_bOpSym2(eq.bcLoOp)}</span>${toHTML(eq.bcLoAst)}`;
+          _domStr2 = `<i class="mi">${_bv2}</i><span class="mop">${_bOpSym2(eq.bcLoOp)}</span>${toHTML(eq.bcLoAst)}`;
         } else if (eq.bcHiAst) {
-          _domStr2 = `<i class="mi">x</i><span class="mop">${_bOpSym2(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+          _domStr2 = `<i class="mi">${_bv2}</i><span class="mop">${_bOpSym2(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
         }
         if (_domStr2) w.innerHTML += `<span style="margin-left:6px;font-size:0.82em;color:var(--muted)">{${_domStr2}}</span>`;
       }
@@ -6591,19 +6796,30 @@ function updateRow(eq, rowEl) {
         const _opMap = { '+':'+', '-':'−', '*':'·', '/':'/', '=':'=', '^':'^' };
         const _segToHTML = (s) => {
           if (!s.trim()) return '';
-          // Tokenise the segment into: identifiers/numbers, operators, whitespace, parens
-          const _parts = s.split(/([+\-*/=^()\s])/);
+          // If the segment contains '=', split on it and process each side recursively
+          // so the = sign is rendered as an operator while each side gets math-parsed.
+          if (s.includes('=')) {
+            return s.split('=').map((part, i, arr) => {
+              const html = _segToHTML(part);
+              return i < arr.length - 1 ? html + '<span class="mop">=</span>' : html;
+            }).join('');
+          }
+          // Try to parse the whole trimmed segment as a math expression first.
+          // This correctly handles x^3 (superscript), sin(x), 2*x, etc.
+          const trimmed = s.trim();
+          if (trimmed) {
+            try {
+              return toHTML(new Parser(tokenize(preproc(trimmed))).parse());
+            } catch(_) {}
+          }
+          // Fallback: split on +, -, *, / and spaces (not ^ — handled by parser above)
+          const _parts = s.split(/([+\-*/\s])/);
           return _parts.map(p => {
             if (!p || /^\s+$/.test(p)) return '';
-            if (/^[+\-*/^]$/.test(p)) return `<span class="mop">${_opMap[p]||p}</span>`;
-            if (p === '=') return `<span class="mop">=</span>`;
-            if (p === '(') return `<span class="mparen">(</span>`;
-            if (p === ')') return `<span class="mparen">)</span>`;
-            // Try to parse as a math expression (handles numbers, variable names, function calls)
+            if (/^[+\-*/]$/.test(p)) return `<span class="mop">${_opMap[p]||p}</span>`;
             try {
               return toHTML(new Parser(tokenize(preproc(p))).parse());
             } catch(_) {
-              // Single letter fallback
               if (/^[a-zA-Z]$/.test(p)) return `<i class="mi">${p}</i>`;
               return `<span class="mn">${p}</span>`;
             }
@@ -6721,13 +6937,14 @@ function updateRow(eq, rowEl) {
       // Append domain constraint if present
       if (eq.boundedCurve && (eq.bcLoAst || eq.bcHiAst)) {
         const _bOpSym = op => ({'<':'&lt;','<=':'&le;','>':'&gt;','>=':'&ge;'}[op] || op);
+        const _bv = eq.bcBoundVar || 'x';
         let _domStr = '';
         if (eq.bcLoAst && eq.bcHiAst) {
-          _domStr = `${toHTML(eq.bcLoAst)}<span class="mop">${_bOpSym(eq.bcLoOp)}</span><i class="mi">x</i><span class="mop">${_bOpSym(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+          _domStr = `${toHTML(eq.bcLoAst)}<span class="mop">${_bOpSym(eq.bcLoOp)}</span><i class="mi">${_bv}</i><span class="mop">${_bOpSym(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
         } else if (eq.bcLoAst) {
-          _domStr = `<i class="mi">x</i><span class="mop">${_bOpSym(eq.bcLoOp)}</span>${toHTML(eq.bcLoAst)}`;
+          _domStr = `<i class="mi">${_bv}</i><span class="mop">${_bOpSym(eq.bcLoOp)}</span>${toHTML(eq.bcLoAst)}`;
         } else if (eq.bcHiAst) {
-          _domStr = `<i class="mi">x</i><span class="mop">${_bOpSym(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
+          _domStr = `<i class="mi">${_bv}</i><span class="mop">${_bOpSym(eq.bcHiOp)}</span>${toHTML(eq.bcHiAst)}`;
         }
         if (_domStr) w.innerHTML += `<span style="margin-left:6px;font-size:0.82em;color:var(--muted)">{${_domStr}}</span>`;
       }
@@ -7308,30 +7525,38 @@ function _drawInequalityFill(eq, tgt) {
   if (eq.lhsIsY || eq.rhsIsY) {
     const shadeAbove = (eq.lhsIsY && eq.isGt) || (eq.rhsIsY && !eq.isGt);
     const N = W;
-    const pts = [];
+    // Build array of {sx, sy} or null for gaps (NaN boundary values)
+    const allPts = [];
     for (let px = 0; px <= N; px++) {
       const fx = fxMin + (px / N) * (fxMax - fxMin);
       const mx = axisSettings.xScale === 'log' ? Math.pow(10, fx) / axisSettings.xMultiply : fx / axisSettings.xMultiply;
-      if (!isFinite(mx)) continue;
+      if (!isFinite(mx)) { allPts.push(null); continue; }
       let my; try { my = eq.boundaryFn(mx); } catch { my = NaN; }
-      if (!isFinite(my)) continue;
+      if (!isFinite(my)) { allPts.push(null); continue; }
       const { x: sx, y: sy } = toScr(mx, my);
-      if (!isFinite(sx) || !isFinite(sy)) continue;
-      pts.push({ sx, sy });
+      if (!isFinite(sx) || !isFinite(sy)) { allPts.push(null); continue; }
+      allPts.push({ sx, sy });
     }
-    if (pts.length > 1) {
-      tgt.fillStyle = hexToRgba(color, alpha);
+    // Split into continuous segments separated by nulls, draw each as its own polygon
+    tgt.fillStyle = hexToRgba(color, alpha);
+    const edgeY = shadeAbove ? 0 : H;
+    let segStart = 0;
+    const drawSeg = (from, to) => {
+      const seg = allPts.slice(from, to + 1).filter(p => p !== null);
+      if (seg.length < 2) return;
       tgt.beginPath();
-      if (shadeAbove) {
-        tgt.moveTo(pts[0].sx, 0); tgt.lineTo(pts[0].sx, pts[0].sy);
-        for (let i = 1; i < pts.length; i++) tgt.lineTo(pts[i].sx, pts[i].sy);
-        tgt.lineTo(pts[pts.length - 1].sx, 0);
-      } else {
-        tgt.moveTo(pts[0].sx, H); tgt.lineTo(pts[0].sx, pts[0].sy);
-        for (let i = 1; i < pts.length; i++) tgt.lineTo(pts[i].sx, pts[i].sy);
-        tgt.lineTo(pts[pts.length - 1].sx, H);
+      tgt.moveTo(seg[0].sx, edgeY);
+      tgt.lineTo(seg[0].sx, seg[0].sy);
+      for (let i = 1; i < seg.length; i++) tgt.lineTo(seg[i].sx, seg[i].sy);
+      tgt.lineTo(seg[seg.length - 1].sx, edgeY);
+      tgt.closePath();
+      tgt.fill();
+    };
+    for (let i = 0; i <= allPts.length; i++) {
+      if (i === allPts.length || allPts[i] === null) {
+        if (i > segStart) drawSeg(segStart, i - 1);
+        segStart = i + 1;
       }
-      tgt.closePath(); tgt.fill();
     }
 
   } else if (eq.isVertical) {
@@ -7445,6 +7670,35 @@ function _drawInequalityBoundary(eq) {
       if (!pen) { ctx.moveTo(sx, sy); pen = true; } else ctx.lineTo(sx, sy);
     }
     ctx.stroke(); ctx.setLineDash([]); ctx.shadowBlur = 0;
+
+    // Draw vertical edge lines at x-bound boundaries (from ineqXBound)
+    if (eq.ineqXBound) {
+      const shadeAbove = (eq.lhsIsY && eq.isGt) || (eq.rhsIsY && !eq.isGt);
+      const edgeY = shadeAbove ? 0 : H;
+      const xb = eq.ineqXBound;
+      ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+      ctx.shadowColor = color; ctx.shadowBlur = 10;
+      for (const [ast, op] of [[xb.loAst, xb.loOp], [xb.hiAst, xb.hiOp]]) {
+        if (!ast) continue;
+        let bx; try { bx = evalN(ast, 0, getVarsEnv()); } catch { continue; }
+        if (!isFinite(bx)) continue;
+        // Get curve y at this boundary x directly from the underlying AST
+        let by = NaN;
+        try {
+          if (eq.lhsIsY && eq.rhsAst) by = evalN(eq.rhsAst, bx, getVarsEnv());
+          else if (eq.rhsIsY && eq.lhsAst) by = evalN(eq.lhsAst, bx, getVarsEnv());
+        } catch {}
+        const { x: sx } = toScr(bx, 0);
+        const curveY = isFinite(by) ? toScr(bx, by).y : edgeY;
+        const strict = op === '<' || op === '>';
+        ctx.setLineDash(strict ? [6, 5] : []);
+        ctx.beginPath();
+        ctx.moveTo(sx, curveY);
+        ctx.lineTo(sx, edgeY);
+        ctx.stroke();
+      }
+      ctx.setLineDash([]); ctx.shadowBlur = 0;
+    }
 
   } else if (eq.isVertical) {
     const isXonLeft = /^x$/i.test(eq.lhsRaw.trim());
@@ -7802,6 +8056,14 @@ function drawBoundedStripe(eq) {
     try { if (c.hiAst) cHi = evalN(c.hiAst, 0, env); } catch(_) {}
     cLoOp = c.loOp || '<=';
     cHiOp = c.hiOp || '<=';
+  }
+
+  // If the constraint is on the same axis as the stripe (e.g. "x<3 {-1<=x<=1}" or
+  // "y<2 {-1<=y<=1}"), intersect the bounds instead of treating it as a perpendicular clip.
+  if (c && c.var === eq.stripeAxis) {
+    if (isFinite(cLo) && cLo > lo) { lo = cLo; loOp = cLoOp; }
+    if (isFinite(cHi) && cHi < hi) { hi = cHi; hiOp = cHiOp; }
+    cLo = -Infinity; cHi = Infinity; // no perpendicular clipping
   }
 
   const isY = eq.stripeAxis === 'y'; // stripe parallel to x-axis (bounded in y)
@@ -8451,13 +8713,16 @@ function renderTableRow(tbl, container) {
     const recurFnMatch = tbl.yCol.trim().match(/^([A-Za-z][A-Za-z0-9_]*)\s*\(\s*n\s*\)$/i);
     const isRecurMode = tbl.xCol.trim().toLowerCase() === 'n' && recurFnMatch;
     const fname = isRecurMode ? recurFnMatch[1] : null;
+    // Determine the starting n from the group's minimum initial-value key
+    const grpStartN = (fname && recurrenceGroups[fname] && recurrenceGroups[fname].initialValues.size > 0)
+      ? Math.min(...recurrenceGroups[fname].initialValues.keys()) : 1;
 
     // Sync rows to targetRowCount (if recurrence mode, auto-populate)
     if (isRecurMode && fname && recurrenceGroups[fname]) {
       // Ensure rows array has enough entries
       while (tbl.rows.length < tbl.targetRowCount) tbl.rows.push({ x:'', y:'' });
-      // Auto-fill from recurrence
-      tbl.rows.forEach((r, i) => { const n = i + 1; r.x = String(n); r.y = ''; });
+      // Auto-fill x from the correct starting index
+      tbl.rows.forEach((r, i) => { r.x = String(grpStartN + i); r.y = ''; });
     }
     while (tbl.rows.length < tbl.targetRowCount) tbl.rows.push({ x:'', y:'' });
 
@@ -8468,13 +8733,13 @@ function renderTableRow(tbl, container) {
       const dr = document.createElement('div'); dr.className = 'table-data-row';
       const xCell = document.createElement('input');
       xCell.type = 'text'; xCell.className = 'table-cell';
-      xCell.value = isRecurMode ? String(idx + 1) : rowObj.x;
+      xCell.value = isRecurMode ? String(grpStartN + idx) : rowObj.x;
       if (isRecurMode) xCell.readOnly = true;
       xCell.oninput = () => { rowObj.x = xCell.value; render(); };
       const yCell = document.createElement('input');
       yCell.type = 'text'; yCell.className = 'table-cell';
       if (isRecurMode && fname && recurrenceGroups[fname]) {
-        try { const v = evalRecurrence(fname, idx + 1); yCell.value = fmtTableVal(v); }
+        try { const v = evalRecurrence(fname, grpStartN + idx); yCell.value = fmtTableVal(v); }
         catch { yCell.value = ''; }
         yCell.readOnly = true;
       } else {
@@ -10553,7 +10818,7 @@ function saveSession() {
   };
 
   const session = {
-    _version:        '0. 7.6',
+    _version:        '0.7.6',
     _savedAt:        new Date().toISOString(),
     // counters
     eqIdCtr, itemIdCtr, colorIdx,
