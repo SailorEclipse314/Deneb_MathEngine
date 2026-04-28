@@ -1846,6 +1846,7 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('(cos(t)^3, sin(t)^3)')" style="font-size:11px;font-family:var(--code-font)">astroid</button>
       <button class="qi-btn" onclick="insertSnippet('(sin(2*t), sin(3*t))')" style="font-size:11px;font-family:var(--code-font)">Lissajous</button>
       <button class="qi-btn" onclick="insertSnippet('5!')" style="font-size:11px;font-family:var(--code-font)">n!</button>
+      <button class="qi-btn" onclick="insertSnippet('2^^3')" style="font-size:11px;font-family:var(--code-font)">x^^n</button>
       <button class="qi-btn" onclick="insertSnippet('gcd(12, 8)')" style="font-size:11px;font-family:var(--code-font)">gcd</button>
       <button class="qi-btn" onclick="insertSnippet('lcm(4, 6)')" style="font-size:11px;font-family:var(--code-font)">lcm</button>
       <button class="qi-btn" onclick="insertSnippet('prime(x)')" style="font-size:11px;font-family:var(--code-font)">prime</button>
@@ -1939,6 +1940,7 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">a * b</span><span class="help-desc">multiplication</span></div>
             <div class="help-row"><span class="help-key">a / b</span><span class="help-desc">division</span></div>
             <div class="help-row"><span class="help-key">a^b</span><span class="help-desc">a to the power of b</span></div>
+            <div class="help-row"><span class="help-key">a^^n</span><span class="help-desc">tetration — power tower of height n (e.g. 2^^3 = 2^(2^2) = 16). n must be a non-negative integer ≤ 100</span></div>
             <div class="help-row"><span class="help-key">n % m</span><span class="help-desc">n mod m</span></div>
             <div class="help-row"><span class="help-key">1.5e10</span><span class="help-desc">scientific notation</span></div>
           </div>
@@ -2033,8 +2035,8 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">y=x {0&lt;x&lt;5}</span><span class="help-desc">defines a function y=x with bounds 0 &lt; x &lt; 5</span></div>
             <div class="help-row"><span class="help-key">f(x)=sin(x) {x≥0}</span><span class="help-desc">plots the function, sin(x), only for x≥0</span></div>
           </div>
-        </div>  
-
+        </div>
+        
         <!-- CALCULUS -->
         <div class="help-section" id="help-calculus">
           <div class="help-group">
@@ -2253,15 +2255,13 @@ input::-webkit-inner-spin-button {
             <div class="help-note">The button strip above this guide lets you instantly insert common expressions into the focused equation — integrals, sums, parametric curves, polar curves, and more.</div>
           </div>
         </div>
-
       </div>
     </div>
   </div>
   <!-- end help modal -->
 
-  
-</div>
 
+</div>
 
 
 <!-- Floating color picker -->
@@ -2278,16 +2278,6 @@ input::-webkit-inner-spin-button {
     <span id="cpVisibilityLabel">Hide</span>
   </button>
 </div>
-
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-ZKM2E40YW4');
-</script>
 
 <script>
 'use strict';
@@ -2873,6 +2863,9 @@ function tokenize(src) {
       continue;
     }
 
+    if (c === '^' && i + 1 < src.length && src[i+1] === '^') {
+      toks.push({ t:'OP', v:'^^' }); i += 2; continue;
+    }
     if ('+-*/^%(),|=!'.includes(c)) {
       // Handle postfix !...! — count all consecutive bangs, emit one token
       if (c === '!') {
@@ -2924,8 +2917,13 @@ class Parser {
     return L;
   }
   parsePow() {
-    const base = this.parseUnary();
+    const base = this.parseTetration();
     if (this.check('^')) { this.eat(); return { k:'BIN', op:'^', L:base, R:this.parsePow() }; }
+    return base;
+  }
+  parseTetration() {
+    const base = this.parseUnary();
+    if (this.check('^^')) { this.eat(); return { k:'BIN', op:'^^', L:base, R:this.parseTetration() }; }
     return base;
   }
   parseUnary() {
@@ -3172,6 +3170,7 @@ function evalN(node, x, env={}) {
         case '+': return l+r; case '-': return l-r;
         case '*': return l*r; case '/': return r===0?NaN:l/r;
         case '%': return l%r; case '^': return Math.pow(l,r);
+        case '^^': return tetrate(l, r);
       }
       break;
     }
@@ -3398,6 +3397,18 @@ function nthPrime(n) {
 
 // Double factorial: n!! = n × (n−2) × (n−4) × … × 1 (odd n) or × 2 (even n)
 // Convention: 0!! = 1, (−1)!! = 1
+// Tetration: x^^n = x^(x^(x^...)) — a power tower of height n
+// x^^0 = 1 (empty tower), x^^1 = x, x^^2 = x^x, x^^3 = x^(x^x), …
+// Only defined for non-negative integer n (0 ≤ n ≤ 100).
+function tetrate(x, n) {
+  n = Math.round(n);
+  if (!isFinite(n) || n < 0 || n > 100) return NaN;
+  if (n === 0) return 1;
+  let result = x;
+  for (let k = 1; k < n; k++) result = Math.pow(x, result);
+  return result;
+}
+
 function doubleFactorial(n) {
   n = Math.round(n);
   if (n < -1 || !isFinite(n)) return NaN;
@@ -3816,6 +3827,7 @@ function evalXY(node, xv, yv, env={}) {
         case '+':return l+r; case '-':return l-r;
         case '*':return l*r; case '/':return r===0?NaN:l/r;
         case '%':return l%r; case '^':return Math.pow(l,r);
+        case '^^': return tetrate(l, r);
       }
       break;
     }
@@ -4257,6 +4269,7 @@ function compile(raw) {
     // Approach: substitute prime notation to state-var names (yp/ypp/y3/y4),
     // find the top-level '=', isolate the highest-order state variable algebraically.
     let _odeRhsAlreadySub = false;
+    let _odeImplicitZeroRhs = false;
     if (!_odeRhsRaw) {
       const _subbed = _subODEVars(_odeStr);
       // Find top-level '=' (not inside parens, not part of <=/>=/!=)
@@ -4269,9 +4282,9 @@ function compile(raw) {
                  !'<>!'.includes(_subbed[_ei-1]||'') &&
                  _subbed[_ei+1] !== '=') { _eqIdx2 = _ei; break; }
       }
-      if (_eqIdx2 !== -1) {
-        const _subLhs = _subbed.slice(0, _eqIdx2).trim();
-        const _subRhs = _subbed.slice(_eqIdx2 + 1).trim();
+      if (_eqIdx2 !== -1 || _subbed !== _odeStr) {
+        const _subLhs = _eqIdx2 !== -1 ? _subbed.slice(0, _eqIdx2).trim() : _subbed.trim();
+        const _subRhs = _eqIdx2 !== -1 ? _subbed.slice(_eqIdx2 + 1).trim() : '0';
         // Detect highest-order state variable: y8 > y7 > y6 > y5 > y4 > y3 > ypp > yp
         const _svCandidates = [
           { order: 8, name: 'y8'  },
@@ -4307,6 +4320,7 @@ function compile(raw) {
               _odeOrder = _svFound.order;
               _odeRhsRaw = _newRhs;
               _odeRhsAlreadySub = true;
+              if (_eqIdx2 === -1) _odeImplicitZeroRhs = true;
             } catch(_) {}
           }
         }
@@ -4401,6 +4415,7 @@ function compile(raw) {
         odeStateNames: ODE_STATE_NAMES.slice(0, _odeOrder),
         odeRawInput: _odeStr,
         odeWasRearranged: _odeRhsAlreadySub,
+        odeImplicitZeroRhs: _odeImplicitZeroRhs,
       };
     }
   }
@@ -5208,7 +5223,7 @@ function renderName(name) {
   return `<i class="mi">${name.slice(0,idx)}<sub class="msub-val">${name.slice(idx+1)}</sub></i>`;
 }
 
-const OP_PREC = {'+':1,'-':1,'*':2,'/':2,'%':2,'^':3};
+const OP_PREC = {'+':1,'-':1,'*':2,'/':2,'%':2,'^':3,'^^':4};
 function needsParen(node, parentOp, side) {
   if (node.k!=='BIN') return false;
   const mp=OP_PREC[node.op]||0, pp=OP_PREC[parentOp]||0;
@@ -5249,9 +5264,9 @@ function toHTML(node) {
       const wR=needsParen(R,op,'right')?`<span class="mparen">(</span>${rH}<span class="mparen">)</span>`:rH;
       if (op==='/') return `<span class="mfrac"><span class="mnum">${lH}</span><span class="mden">${rH}</span></span>`;
       if (op==='^') return `<span class="mpow">${wL}<sup class="msup">${rH}</sup></span>`;
+      if (op==='^^') return `<span class="mrow">${wL}<span class="mop" style="letter-spacing:0;padding:0 2px">↑↑</span>${wR}</span>`;
       if (op==='*') {
-        const ok=L.k==='NUM'&&(R.k==='VAR'||R.k==='FN1'||R.k==='FN2');
-        return ok?`<span class="mrow">${lH}${rH}</span>`:`<span class="mrow">${wL}<span class="mop">·</span>${wR}</span>`;
+        return `<span class="mrow">${wL}<span class="mop">·</span>${wR}</span>`;
       }
       const sym={'+':'+','-':'−','%':'mod'}[op]||op;
       return `<span class="mrow">${wL}<span class="mop">${sym}</span>${wR}</span>`;
@@ -5260,7 +5275,7 @@ function toHTML(node) {
       const a=toHTML(node.a);
       switch (node.name) {
         case 'sqrt':   return `<span class="msqrt"><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
-        case 'cbrt':   return `<span class="msqrt"><sup class="msup" style="font-size:.65em;vertical-align:.8em">3</sup><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
+        case 'cbrt':   return `<span class="msqrt"><span style="font-size:.65em;line-height:1;align-self:flex-start;padding-right:1px">3</span><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
         case 'abs':    return `<span>|${a}|</span>`;
         case 'floor':  return `<span>⌊${a}⌋</span>`;
         case 'ceil':   return `<span>⌈${a}⌉</span>`;
@@ -5284,7 +5299,7 @@ function toHTML(node) {
       const a=toHTML(node.a), b=toHTML(node.b);
       if (node.name==='log') return `<span><span class="mfn">log</span><sub class="msub-val">${b}</sub><span class="mparen">(</span>${a}<span class="mparen">)</span></span>`;
       if (node.name==='pow') return `<span class="mpow">${a}<sup class="msup">${b}</sup></span>`;
-      if (node.name==='nrt') return `<span class="msqrt"><sup class="msup" style="font-size:.65em;vertical-align:.8em">${b}</sup><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
+      if (node.name==='nrt') return `<span class="msqrt"><span style="font-size:.65em;line-height:1;align-self:flex-start;padding-right:1px">${b}</span><span class="msqrt-rad">√</span><span class="msqrt-body">${a}</span></span>`;
       if (node.name==='gcd') return `<span><span class="mfn">gcd</span><span class="mparen">(</span>${a}<span class="mop">,</span>${b}<span class="mparen">)</span></span>`;
       if (node.name==='lcm') return `<span><span class="mfn">lcm</span><span class="mparen">(</span>${a}<span class="mop">,</span>${b}<span class="mparen">)</span></span>`;
       if (node.name==='multifactorial'||node.name==='mfact') {
@@ -6434,6 +6449,7 @@ function compileEq(eq) {
     eq.odeStateNames   = res.odeStateNames   || [];
     eq.odeRawInput     = res.odeRawInput     || null;
     eq.odeWasRearranged= res.odeWasRearranged|| false;
+    eq.odeImplicitZeroRhs = res.odeImplicitZeroRhs || false;
     // Heatmap
     eq.heatmap        = res.heatmap       || false;
     eq.heatmapFn      = res.heatmapFn     || null;
@@ -6849,6 +6865,11 @@ function updateRow(eq, rowEl) {
         const _after = _raw.slice(_lastIdx);
         if (_after) _html += _segToHTML(_after);
 
+        // When the original input had no '=' (e.g. bare "y'" or "y''"),
+        // the rearranged renderer only emits the LHS derivatives; append "= 0".
+        if (eq.odeImplicitZeroRhs) {
+          _html += '<span class="mop">=</span><span class="mn">0</span>';
+        }
         w.innerHTML = _html;
       } else {
         // Standard isolated form: dy/dx = rhs
@@ -10338,6 +10359,7 @@ function evalCmplx(node, z, t, env) {
         case '*': return C.mul(L, R);
         case '/': return C.div(L, R);
         case '^': return C.pow(L, R);
+        case '^^': return [tetrate(L[0], R[0]), 0];
         case '%': return [L[0] % R[0], 0];
         default:  return [NaN, NaN];
       }
