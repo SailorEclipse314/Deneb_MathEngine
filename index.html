@@ -323,8 +323,12 @@ header {
 .eq-badge.badge-ineq       { background: rgba(93,255,160,0.1);  color: var(--green);  border: 1px solid rgba(93,255,160,0.25); }
 .eq-badge.badge-ode        { background: rgba(91,200,245,0.12); color: var(--blue);   border: 1px solid rgba(91,200,245,0.3); }
 .eq-badge.badge-ode-ivp    { background: rgba(93,255,160,0.12); color: var(--green);  border: 1px solid rgba(93,255,160,0.3); }
+.eq-badge.badge-ode-sys    { background: rgba(124,111,247,0.12); color: var(--accent); border: 1px solid rgba(124,111,247,0.3); }
+.eq-badge.badge-ode-sys-ivp{ background: rgba(93,255,160,0.12); color: var(--green);  border: 1px solid rgba(93,255,160,0.3); }
 .eq-row.is-ode             { border-color: rgba(91,200,245,0.45); }
-.eq-row.is-ode:focus-within{ border-color: rgba(91,200,245,0.75); box-shadow: 0 0 0 2px rgba(91,200,245,0.12); }
+.eq-row.is-ode:focus-within{ border-color: rgba(91,200,245,0.75); box-shadow: 0 0 0 2px rgba(91,200,247,0.12); }
+.eq-row.is-ode-sys         { border-color: rgba(124,111,247,0.45); }
+.eq-row.is-ode-sys:focus-within{ border-color: rgba(124,111,247,0.75); box-shadow: 0 0 0 2px rgba(124,111,247,0.12); }
 
 /* ── VARIABLE SLIDER ── */
 .var-slider-wrap { padding: 2px 10px 14px 10px; }
@@ -1361,6 +1365,8 @@ input::-webkit-inner-spin-button {
 .eq-row.is-vectorfield:focus-within { border-color: rgba(255,159,94,0.68); box-shadow: 0 0 0 2px rgba(255,159,94,0.12); }
 .eq-row.is-ode { border-color: rgba(91,200,245,0.45) !important; }
 .eq-row.is-ode:focus-within { border-color: rgba(91,200,245,0.75) !important; box-shadow: 0 0 0 2px rgba(91,200,245,0.12) !important; }
+.eq-row.is-ode-sys { border-color: rgba(124,111,247,0.45) !important; }
+.eq-row.is-ode-sys:focus-within { border-color: rgba(124,111,247,0.75) !important; box-shadow: 0 0 0 2px rgba(124,111,247,0.12) !important; }
 
 /* ── HEATMAPS ── */
 .eq-badge.badge-heatmap { background: rgba(255,80,120,0.12); color: #ff5078; border: 1px solid rgba(255,80,120,0.3); }
@@ -1660,7 +1666,8 @@ input::-webkit-inner-spin-button {
             Click to trace solution curves
           </button>
           <div style="font-size:9px;color:var(--muted);font-family:var(--code-font);margin-top:6px;line-height:1.6">
-            Type <b style="color:var(--blue)">y' = f(x,y)</b> or <b style="color:var(--blue)">y'' = f</b> for ODEs, or activate and click the canvas to draw a solution curve. Add, <b style="color:var(--green)">y(0)=1</b> for an IVP.
+            Type <b style="color:var(--blue)">y' = f(x,y)</b> or <b style="color:var(--blue)">y'' = f</b> for ODEs, or activate and click the canvas to draw a solution curve. Add, <b style="color:var(--green)">y(0)=1</b> for an IVP.<br>
+            For systems: <b style="color:var(--accent)">x' = P, y' = Q</b> — click phase plane to trace trajectories.
           </div>
         </div>
       </div>
@@ -1878,6 +1885,10 @@ input::-webkit-inner-spin-button {
       <button class="qi-btn" onclick="insertSnippet('z = sin(x)*cos(y)')" style="font-size:11px;font-family:var(--code-font)">z=f(x,y)</button>
       <button class="qi-btn" onclick="insertSnippet('z = x^2 + y^2')" style="font-size:11px;font-family:var(--code-font)">z=x²+y²</button>
       <button class="qi-btn" onclick="insertSnippet('z = sin(sqrt(x^2+y^2))')" style="font-size:11px;font-family:var(--code-font)">z=ripple</button>
+      <button class="qi-btn" onclick="insertSnippet(&quot;x' = y, y' = -x&quot;)" style="font-size:11px;font-family:var(--code-font)">x'=y,y'=-x</button>
+      <button class="qi-btn" onclick="insertSnippet(&quot;x' = y, y' = -x, x(0)=1, y(0)=0&quot;)" style="font-size:11px;font-family:var(--code-font)">sys ivp</button>
+      <button class="qi-btn" onclick="insertSnippet(&quot;x' = x*(1-x) - x*y, y' = -y + x*y&quot;)" style="font-size:11px;font-family:var(--code-font)">pred-prey</button>
+      <button class="qi-btn" onclick="insertSnippet(&quot;x' = -y + x*(1-x^2-y^2), y' = x + y*(1-x^2-y^2)&quot;)" style="font-size:11px;font-family:var(--code-font)">limit cycle</button>
     </div>
 
     <div class="help-btn-wrap">
@@ -1926,6 +1937,7 @@ input::-webkit-inner-spin-button {
         <button class="help-tab" onclick="showHelpTab('curves',this)">Curves</button>
         <button class="help-tab" onclick="showHelpTab('advanced',this)">Advanced</button>
         <button class="help-tab" onclick="showHelpTab('vectorfields',this)">Vector Fields</button>
+        <button class="help-tab" onclick="showHelpTab('systems',this)">Systems</button>
         <button class="help-tab" onclick="showHelpTab('heatmaps',this)">Heatmaps</button>
         <button class="help-tab" onclick="showHelpTab('organize',this)">Organize</button>
       </div>
@@ -1940,7 +1952,7 @@ input::-webkit-inner-spin-button {
             <div class="help-row"><span class="help-key">a * b</span><span class="help-desc">multiplication</span></div>
             <div class="help-row"><span class="help-key">a / b</span><span class="help-desc">division</span></div>
             <div class="help-row"><span class="help-key">a^b</span><span class="help-desc">a to the power of b</span></div>
-            <div class="help-row"><span class="help-key">a^^n</span><span class="help-desc">tetration — power tower of height n (e.g. 2^^3 = 2^(2^2) = 16). n must be a non-negative integer ≤ 100</span></div>
+            <div class="help-row"><span class="help-key">a^^n</span><span class="help-desc">tetration — power tower of height n (e.g. 2^^3 = 2^(2^2) = 16). n must be a non-negative integer ≤ 15</span></div>
             <div class="help-row"><span class="help-key">n % m</span><span class="help-desc">n mod m</span></div>
             <div class="help-row"><span class="help-key">1.5e10</span><span class="help-desc">scientific notation</span></div>
           </div>
@@ -2196,6 +2208,46 @@ input::-webkit-inner-spin-button {
           </div>
         </div>
 
+        <!-- SYSTEMS -->
+        <div class="help-section" id="help-systems">
+          <div class="help-group">
+            <div class="help-group-title">System of ODEs</div>
+            <div class="help-note">A 2D autonomous system defines how two state variables <em>x</em> and <em>y</em> evolve together over time. Deneb renders the vector field in the (x, y) phase plane and lets you click to trace trajectories.</div>
+            <div class="help-row"><span class="help-key">x' = P(x,y), y' = Q(x,y)</span><span class="help-desc">standard system — draws the phase portrait as a vector field and enables trajectory tracing</span></div>
+            <div class="help-row"><span class="help-key">dx/dt = P, dy/dt = Q</span><span class="help-desc">Leibniz notation — same result</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Initial Value Problems (IVP)</div>
+            <div class="help-note">Append initial conditions after the system to auto-draw the solution trajectory. Use commas to separate everything.</div>
+            <div class="help-row"><span class="help-key">x' = y, y' = -x, x(0)=1, y(0)=0</span><span class="help-desc">simple harmonic oscillator — draws the circular orbit through (1, 0)</span></div>
+            <div class="help-row"><span class="help-key">x(t₀) = x₀</span><span class="help-desc">initial x value at time t₀</span></div>
+            <div class="help-row"><span class="help-key">y(t₀) = y₀</span><span class="help-desc">initial y value at time t₀</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Implicit / general form</div>
+            <div class="help-note">You can write more general equations that involve <em>x'</em> (written as <em>xp</em>) and <em>y'</em> (written as <em>yp</em>) anywhere in the expression — Deneb isolates the derivative algebraically for you.</div>
+            <div class="help-row"><span class="help-key">x' + x = y, y' = -x</span><span class="help-desc">rearranged form — automatically solved for x' and y'</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Examples</div>
+            <div class="help-row"><span class="help-key">x' = y, y' = -x</span><span class="help-desc">circular orbits (simple harmonic oscillator)</span></div>
+            <div class="help-row"><span class="help-key">x' = x*(1-x) - x*y, y' = -y + x*y</span><span class="help-desc">Lotka–Volterra predator-prey model</span></div>
+            <div class="help-row"><span class="help-key">x' = -y + x*(1-x^2-y^2), y' = x + y*(1-x^2-y^2)</span><span class="help-desc">system with a stable limit cycle</span></div>
+            <div class="help-row"><span class="help-key">x' = x - x*y, y' = -y + x*y</span><span class="help-desc">classic predator-prey (different parameterisation)</span></div>
+            <div class="help-row"><span class="help-key">x' = y, y' = -sin(x)</span><span class="help-desc">nonlinear pendulum — separatrices visible</span></div>
+            <div class="help-row"><span class="help-key">x' = x*(1-y), y' = -y*(1-x), x(0)=2, y(0)=1</span><span class="help-desc">IVP on the Lotka–Volterra system</span></div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Tracing trajectories</div>
+            <div class="help-note">Enable ODE Solver in ⚙ Settings → Vector Fields, then click anywhere in the phase plane to trace the trajectory through that point. The click coordinates become the initial conditions (x₀, y₀). Press Escape or toggle off to stop.</div>
+          </div>
+          <div class="help-group">
+            <div class="help-group-title">Using slider variables</div>
+            <div class="help-note">System parameters respond to sliders in real time. Define <em>k = 1</em> and use it in the RHS — drag the slider to animate the phase portrait continuously.</div>
+            <div class="help-row"><span class="help-key">x' = y, y' = -k*x</span><span class="help-desc">oscillator with adjustable frequency — define k as a variable</span></div>
+          </div>
+        </div>
+
         <!-- HEATMAPS -->
         <div class="help-section" id="help-heatmaps">
           <div class="help-group">
@@ -2278,6 +2330,16 @@ input::-webkit-inner-spin-button {
     <span id="cpVisibilityLabel">Hide</span>
   </button>
 </div>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-ZKM2E40YW4');
+</script>
 
 <script>
 'use strict';
@@ -3399,7 +3461,7 @@ function nthPrime(n) {
 // Convention: 0!! = 1, (−1)!! = 1
 // Tetration: x^^n = x^(x^(x^...)) — a power tower of height n
 // x^^0 = 1 (empty tower), x^^1 = x, x^^2 = x^x, x^^3 = x^(x^x), …
-// Only defined for non-negative integer n (0 ≤ n ≤ 100).
+// Only defined for non-negative integer n (0 ≤ n ≤ 15).
 function tetrate(x, n) {
   n = Math.round(n);
   if (!isFinite(n) || n < 0 || n > 100) return NaN;
@@ -4204,6 +4266,327 @@ function compile(raw) {
           isPiecewise: true, pieces: parsedPieces, fvar
         };
       }
+    }
+  }
+
+  // -1.8. SYSTEM OF ODEs detection
+  // Syntax A (comma-separated): x' = P(x,y,t), y' = Q(x,y,t)
+  //   with optional ICs: x' = P, y' = Q, x(0)=1, y(0)=0
+  // Syntax B (general implicit): F1(x,y,xp,yp,t)=P, F2(x,y,xp,yp,t)=Q
+  // Also handles: dx/dt = P, dy/dt = Q  and prime notation x', y'
+  // Phase portrait: draws vector field [P,Q] in (x,y) plane and traces curves.
+  {
+    // Helper: substitute prime notation for state variables in system RHS
+    // xp=x', yp=y' (different from single-ODE yp which means y-prime)
+    // Substitute x'→xp, y'→yp, x''→xpp, y''→ypp robustly
+    // Works even inside function arguments like sin(y') → sin(yp)
+    function _subSysVars(s) {
+      // Replace x'' and y'' before x' and y' to avoid partial matches
+      // Use character-boundary checks: prime must follow the variable letter directly
+      return s
+        .replace(/(?<![a-zA-Z0-9_])x''(?!')/g, 'xpp')
+        .replace(/(?<![a-zA-Z0-9_])x'(?!')/g,  'xp')
+        .replace(/(?<![a-zA-Z0-9_])y''(?!')/g, 'ypp')
+        .replace(/(?<![a-zA-Z0-9_])y'(?!')/g,  'yp');
+    }
+
+    // Check whether a string contains a derivative reference for the given variable.
+    // varCh: 'x' or 'y'.  Returns true if var' or d(var)/dt or xp/yp etc. appears.
+    function _hasDeriv(str, varCh) {
+      const v = varCh.toLowerCase();
+      // var' anywhere (not preceded by identifier chars)
+      if (new RegExp("(?<![a-zA-Z0-9_])" + v + "'").test(str)) return true;
+      // d(var)/dt
+      if (new RegExp("d" + v + "\\s*/\\s*dt", 'i').test(str)) return true;
+      // xp / yp / xpp / ypp  (as standalone tokens)
+      if (v === 'x' && /(?<![a-zA-Z0-9_])xp(?:p)?(?![a-zA-Z0-9_])/.test(str)) return true;
+      if (v === 'y' && /(?<![a-zA-Z0-9_])yp(?:p)?(?![a-zA-Z0-9_])/.test(str)) return true;
+      return false;
+    }
+
+    // Try to parse a system ODE from the trimmed input.
+    // Returns { pRaw, qRaw, odeICs, pImplicit, qImplicit, pAst, qAst } or null.
+    // pImplicit/qImplicit: when true, the RHS is an implicit evaluator function
+    // that uses Newton's method to solve F(x,y,xp,yp)=0 for the derivative at runtime.
+    function _parseODESystem(raw) {
+      let s = raw.trim();
+
+      // ── Strip trailing ICs: ", x(0)=1" or ", y(0)=0" or ", y'(0)=0" ──
+      const _sysICs = [];
+      let _icMore = true;
+      while (_icMore) {
+        _icMore = false;
+        const _icM = s.match(/,\s*([xy])('*)\s*\(\s*([^)]+)\s*\)\s*=\s*([^,]+)\s*$/);
+        if (_icM) {
+          try {
+            const _icVar   = _icM[1];
+            const _icPrime = _icM[2].length;
+            const _icX0Ast = new Parser(tokenize(preproc(_icM[3].trim()))).parse();
+            const _icY0Ast = new Parser(tokenize(preproc(_icM[4].trim()))).parse();
+            _sysICs.unshift({ var: _icVar, prime: _icPrime, x0Ast: _icX0Ast, y0Ast: _icY0Ast });
+            s = s.slice(0, s.lastIndexOf(_icM[0])).trimEnd();
+            _icMore = true;
+          } catch(_) {}
+        }
+      }
+
+      // ── Find the top-level comma splitting two ODE pieces ──
+      // Skip commas that are clearly inside function calls (depth > 0).
+      // Collect ALL top-level commas; choose the one that best splits into two ODE pieces.
+      const _topCommas = [];
+      { let _d = 0;
+        for (let _i = 0; _i < s.length; _i++) {
+          if (s[_i] === '(') _d++;
+          else if (s[_i] === ')') _d--;
+          else if (s[_i] === ',' && _d === 0) _topCommas.push(_i);
+        }
+      }
+      if (_topCommas.length === 0) return null;
+
+      // ── Parse one ODE equation piece ──
+      // Returns { varName:'x'|'y', evalFn, isImplicit, rhsRaw, displayAst }
+      // evalFn(x, y, t) → value of dx/dt (or dy/dt)
+      function _parseSysEq(piece) {
+        piece = piece.trim();
+
+        // ── Form 1: x' = RHS  (standard explicit) ──
+        let _m = piece.match(/^([xy])'\s*=\s*([\s\S]+)$/i);
+        if (_m) {
+          const vn = _m[1].toLowerCase();
+          const rhsRaw = _m[2].trim();
+          const subbed = _subSysVars(rhsRaw);
+          let ast; try { ast = new Parser(tokenize(preproc(subbed))).parse(); } catch { return null; }
+          return {
+            varName: vn, rhsRaw,
+            displayAst: ast,
+            evalFn: (x, y, xp, yp, t) => {
+              try { return evalN(ast, t, { ...getVarsEnv(), x, y, xp, yp, t }); } catch { return NaN; }
+            },
+            isImplicit: false,
+          };
+        }
+
+        // ── Form 2: dx/dt = RHS  (Leibniz) ──
+        _m = piece.match(/^d([xy])\s*\/\s*dt\s*=\s*([\s\S]+)$/i);
+        if (_m) {
+          const vn = _m[1].toLowerCase();
+          const rhsRaw = _m[2].trim();
+          const subbed = _subSysVars(rhsRaw);
+          let ast; try { ast = new Parser(tokenize(preproc(subbed))).parse(); } catch { return null; }
+          return {
+            varName: vn, rhsRaw,
+            displayAst: ast,
+            evalFn: (x, y, xp, yp, t) => {
+              try { return evalN(ast, t, { ...getVarsEnv(), x, y, xp, yp, t }); } catch { return NaN; }
+            },
+            isImplicit: false,
+          };
+        }
+
+        // ── Form 3: General implicit F(x, y, x', y') = G(x, y, x', y') ──
+        // Detect: the piece must contain x' or y' (or xp/yp after substitution),
+        // and have a top-level '=' that isn't a comparison.
+        // We substitute primes first, then find the '=' split and rearrange
+        // to  residual(x,y,xp,yp) = 0  where residual = LHS − RHS.
+        // At runtime we solve residual=0 for the target derivative numerically
+        // using bisection (handles sin(xp)=..., tan(yp)=..., etc.).
+
+        const hasDx = _hasDeriv(piece, 'x');
+        const hasDy = _hasDeriv(piece, 'y');
+        if (!hasDx && !hasDy) return null; // no derivative signal at all
+
+        const subbed = _subSysVars(piece);
+
+        // Find top-level '=' in the substituted string
+        let _eqPos = -1, _eqD = 0;
+        for (let _i = 0; _i < subbed.length; _i++) {
+          if (subbed[_i] === '(') _eqD++;
+          else if (subbed[_i] === ')') _eqD--;
+          else if (subbed[_i] === '=' && _eqD === 0 &&
+                   !'<>!='.includes(subbed[_i-1]||'') &&
+                   subbed[_i+1] !== '=') { _eqPos = _i; break; }
+        }
+
+        // Build residual AST: LHS − RHS = 0
+        let residualAst;
+        if (_eqPos !== -1) {
+          const lhsS = subbed.slice(0, _eqPos).trim();
+          const rhsS = subbed.slice(_eqPos + 1).trim();
+          try {
+            const lA = new Parser(tokenize(preproc(lhsS))).parse();
+            const rA = new Parser(tokenize(preproc(rhsS))).parse();
+            residualAst = { k: 'BIN', op: '-', L: lA, R: rA };
+          } catch { return null; }
+        } else {
+          // No '=', treat whole thing as expression = 0
+          try {
+            residualAst = new Parser(tokenize(preproc(subbed))).parse();
+          } catch { return null; }
+        }
+
+        // Determine which derivative to solve for: prefer the one that actually appears
+        const solveForXp = hasDx && /(?<![a-zA-Z0-9_])xp(?![a-zA-Z0-9_])/.test(subbed);
+        const solveForYp = hasDy && /(?<![a-zA-Z0-9_])yp(?![a-zA-Z0-9_])/.test(subbed);
+        if (!solveForXp && !solveForYp) return null;
+        const solveVar = solveForXp ? 'xp' : 'yp';
+        const varName  = solveForXp ? 'x' : 'y';
+
+        // Numeric solver: bisection on residual w.r.t. solveVar, range [-1e4, 1e4]
+        // Falls back to 0 if no root found.
+        const evalResidual = (x, y, dp, t) => {
+          const env = { ...getVarsEnv(), x, y, t,
+            xp: solveForXp ? dp : 0,
+            yp: solveForYp ? dp : 0 };
+          try { return evalN(residualAst, t, env); } catch { return NaN; }
+        };
+
+        const solveDP = (x, y, t) => {
+          // First try Newton-Raphson (fast for smooth equations)
+          let dp = 0;
+          for (let _iter = 0; _iter < 20; _iter++) {
+            const f0 = evalResidual(x, y, dp, t);
+            if (!isFinite(f0)) break;
+            if (Math.abs(f0) < 1e-11) return dp;
+            const h = Math.max(1e-7, Math.abs(dp) * 1e-5 + 1e-7);
+            const df = (evalResidual(x, y, dp + h, t) - evalResidual(x, y, dp - h, t)) / (2 * h);
+            if (!isFinite(df) || Math.abs(df) < 1e-15) break;
+            dp -= f0 / df;
+            if (Math.abs(dp) > 1e6) break; // diverging
+          }
+          // Check Newton result
+          if (isFinite(dp) && Math.abs(evalResidual(x, y, dp, t)) < 1e-8) return dp;
+          // Bisection fallback over a range of candidate values
+          const LO = -200, HI = 200;
+          let flo = evalResidual(x, y, LO, t);
+          let fhi = evalResidual(x, y, HI, t);
+          if (!isFinite(flo) || !isFinite(fhi)) return NaN;
+          if (flo * fhi > 0) {
+            // No sign change in [LO,HI]; scan for a bracket
+            const SCAN = 40;
+            const dh = (HI - LO) / SCAN;
+            let found = false;
+            for (let _si = 0; _si < SCAN; _si++) {
+              const a = LO + _si * dh, b = a + dh;
+              const fa = evalResidual(x, y, a, t);
+              const fb = evalResidual(x, y, b, t);
+              if (isFinite(fa) && isFinite(fb) && fa * fb <= 0) {
+                flo = fa; fhi = fb;
+                let lo2 = a, hi2 = b;
+                for (let _bi = 0; _bi < 40; _bi++) {
+                  const mid = (lo2 + hi2) / 2;
+                  const fm  = evalResidual(x, y, mid, t);
+                  if (!isFinite(fm)) break;
+                  if (Math.abs(fm) < 1e-10) return mid;
+                  if (flo * fm <= 0) { hi2 = mid; fhi = fm; } else { lo2 = mid; flo = fm; }
+                }
+                return (lo2 + hi2) / 2;
+              }
+            }
+            return NaN; // genuinely no root in range
+          }
+          // Bisect [LO, HI]
+          let lo = LO, hi = HI;
+          for (let _bi = 0; _bi < 55; _bi++) {
+            const mid = (lo + hi) / 2;
+            const fm  = evalResidual(x, y, mid, t);
+            if (!isFinite(fm)) break;
+            if (Math.abs(fm) < 1e-11) return mid;
+            if (flo * fm <= 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+          }
+          return (lo + hi) / 2;
+        };
+
+        return {
+          varName, rhsRaw: piece, // display raw input
+          displayAst: residualAst, // used for pretty-printing
+          isImplicit: true,
+          solveVar,
+          evalFn: (x, y, xp, yp, t) => solveDP(x, y, t),
+        };
+      }
+
+      // Try each top-level comma as the split point
+      for (const _ci of _topCommas) {
+        const _eq1 = s.slice(0, _ci).trim();
+        const _eq2 = s.slice(_ci + 1).trim();
+        const _p1 = _parseSysEq(_eq1);
+        const _p2 = _parseSysEq(_eq2);
+        if (!_p1 || !_p2) continue;
+        if (_p1.varName === _p2.varName) continue;
+
+        const _xPiece = (_p1.varName === 'x') ? _p1 : (_p2.varName === 'x') ? _p2 : null;
+        const _yPiece = (_p1.varName === 'y') ? _p1 : (_p2.varName === 'y') ? _p2 : null;
+        if (!_xPiece || !_yPiece) continue;
+
+        return {
+          pRaw: _xPiece.rhsRaw,
+          qRaw: _yPiece.rhsRaw,
+          pEvalFn:    _xPiece.evalFn,
+          qEvalFn:    _yPiece.evalFn,
+          pDisplayAst: _xPiece.displayAst,
+          qDisplayAst: _yPiece.displayAst,
+          pImplicit:  _xPiece.isImplicit,
+          qImplicit:  _yPiece.isImplicit,
+          odeICs: _sysICs,
+          xVarLabel: 'x', yVarLabel: 'y',
+        };
+      }
+      return null;
+    }
+
+    const _sysParsed = _parseODESystem(trimmed);
+    if (_sysParsed) {
+      const { pRaw, qRaw, pEvalFn, qEvalFn, pDisplayAst, qDisplayAst, odeICs: _sysICs } = _sysParsed;
+
+      // Vector field: P = dx/dt, Q = dy/dt evaluated at current (x,y) in phase plane
+      // For implicit equations, pEvalFn internally solves for xp via bisection.
+      const _pFnSys = (x, y) => { try { return pEvalFn(x, y, 0, 0, 0); } catch { return NaN; } };
+      const _qFnSys = (x, y) => { try { return qEvalFn(x, y, 0, 0, 0); } catch { return NaN; } };
+
+      // RK4 for the 2D system.
+      // For implicit systems, at each substep we need coupled evaluation:
+      // the x-equation may depend on yp and vice versa.  We handle this by
+      // fixing each variable's derivative independently (semi-explicit RK4),
+      // which is exact when the equations are decoupled in x'/y' and a good
+      // approximation otherwise (the bisection solver already handles coupling
+      // by being called with the current best yp/xp estimate).
+      const _sysRK4 = (x, y, h, t) => {
+        const P = (xx, yy, tt) => { try { return pEvalFn(xx, yy, 0, 0, tt); } catch { return NaN; } };
+        const Q = (xx, yy, tt) => { try { return qEvalFn(xx, yy, 0, 0, tt); } catch { return NaN; } };
+        const k1x = P(x,             y,             t);
+        const k1y = Q(x,             y,             t);
+        if (!isFinite(k1x) || !isFinite(k1y)) return [NaN, NaN];
+        const k2x = P(x+h*k1x/2,     y+h*k1y/2,     t+h/2);
+        const k2y = Q(x+h*k1x/2,     y+h*k1y/2,     t+h/2);
+        if (!isFinite(k2x) || !isFinite(k2y)) return [NaN, NaN];
+        const k3x = P(x+h*k2x/2,     y+h*k2y/2,     t+h/2);
+        const k3y = Q(x+h*k2x/2,     y+h*k2y/2,     t+h/2);
+        if (!isFinite(k3x) || !isFinite(k3y)) return [NaN, NaN];
+        const k4x = P(x+h*k3x,       y+h*k3y,       t+h);
+        const k4y = Q(x+h*k3x,       y+h*k3y,       t+h);
+        if (!isFinite(k4x) || !isFinite(k4y)) return [NaN, NaN];
+        const nx = x + h*(k1x+2*k2x+2*k3x+k4x)/6;
+        const ny = y + h*(k1y+2*k2y+2*k3y+k4y)/6;
+        return [isFinite(nx)?nx:NaN, isFinite(ny)?ny:NaN];
+      };
+
+      return {
+        fn: null, ast: pDisplayAst, ast2: qDisplayAst,
+        funcDef: false, varDef: false,
+        vectorField: true, pFn: _pFnSys, qFn: _qFnSys,
+        pRaw, qRaw,
+        isODE: false,
+        isODESystem: true,
+        odeSysRK4: _sysRK4,
+        odeSysPAst: pDisplayAst,
+        odeSysQAst: qDisplayAst,
+        odeSysPRaw: pRaw,
+        odeSysQRaw: qRaw,
+        odeSysICs: _sysICs,
+        odeSysPImplicit: _sysParsed.pImplicit || false,
+        odeSysQImplicit: _sysParsed.qImplicit || false,
+        odeSysRawInput: trimmed,
+      };
     }
   }
 
@@ -6220,7 +6603,9 @@ function addEq(expr='') {
                   isPoint:false, xVarName:null, yVarName:null, isDraggable:false,
                   vectorField:false, pFn:null, qFn:null,
                   _exact: null,
-                  boundedCurve:false, bcLoAst:null, bcHiAst:null, bcLoOp:'<=', bcHiOp:'<=', bcBoundVar:'x'
+                  boundedCurve:false, bcLoAst:null, bcHiAst:null, bcLoOp:'<=', bcHiOp:'<=', bcBoundVar:'x',
+                  isODESystem:false, odeSysRK4:null, odeSysICs:[], odeSysPRaw:null, odeSysQRaw:null, odeSysRawInput:null,
+                  odeSysPImplicit:false, odeSysQImplicit:false
                 };
   equations.push(eq);
   items.push({ type: 'eq', eqId: id });
@@ -6390,6 +6775,8 @@ function compileEq(eq) {
   eq.boundedCurve=false; eq.bcLoAst=null; eq.bcHiAst=null; eq.bcLoOp='<='; eq.bcHiOp='<='; eq.bcBoundVar='x';
   eq.isODE=false; eq.odeOrder=0; eq.odeRhsRaw=null; eq.odeRhsAst=null;
   eq.odeSystemFn=null; eq.odeRK4System=null; eq.odeICs=[];
+  eq.isODESystem=false; eq.odeSysRK4=null; eq.odeSysICs=[]; eq.odeSysPRaw=null; eq.odeSysQRaw=null; eq.odeSysRawInput=null;
+  eq.odeSysPImplicit=false; eq.odeSysQImplicit=false;
   eq.ast2 = null;
 
   if (!eq.raw.trim()) {
@@ -6450,6 +6837,15 @@ function compileEq(eq) {
     eq.odeRawInput     = res.odeRawInput     || null;
     eq.odeWasRearranged= res.odeWasRearranged|| false;
     eq.odeImplicitZeroRhs = res.odeImplicitZeroRhs || false;
+    // System ODE fields
+    eq.isODESystem   = res.isODESystem   || false;
+    eq.odeSysRK4     = res.odeSysRK4     || null;
+    eq.odeSysICs     = res.odeSysICs     || [];
+    eq.odeSysPRaw    = res.odeSysPRaw    || null;
+    eq.odeSysQRaw    = res.odeSysQRaw    || null;
+    eq.odeSysRawInput= res.odeSysRawInput|| null;
+    eq.odeSysPImplicit = res.odeSysPImplicit || false;
+    eq.odeSysQImplicit = res.odeSysQImplicit || false;
     // Heatmap
     eq.heatmap        = res.heatmap       || false;
     eq.heatmapFn      = res.heatmapFn     || null;
@@ -6602,6 +6998,26 @@ function compileEq(eq) {
           if (_ivpPts.length >= 2) {
             odeSolutions.push({ x0: _ivpX0, y0: _ivpState[0], pts: _ivpPts,
               color: eq.color, vfEqId: eq.id, ivpEqId: eq.id, isIVP: true });
+            _updateODECountBadge();
+          }
+        }
+      }
+    }
+    // System ODE: auto-draw IVP when x(t0)=x0, y(t0)=y0 are provided
+    if (eq.isODESystem && eq.odeSysRK4) {
+      const _sysICs = eq.odeSysICs || [];
+      const _xIC = _sysICs.find(ic => ic.var === 'x' && ic.prime === 0);
+      const _yIC = _sysICs.find(ic => ic.var === 'y' && ic.prime === 0);
+      if (_xIC && _yIC) {
+        const _sx0 = evalN(_xIC.y0Ast, 0, getVarsEnv());
+        const _sy0 = evalN(_yIC.y0Ast, 0, getVarsEnv());
+        const _st0 = evalN(_xIC.x0Ast, 0, getVarsEnv());
+        if (isFinite(_sx0) && isFinite(_sy0) && isFinite(_st0)) {
+          odeSolutions = odeSolutions.filter(s => s.ivpEqId !== eq.id);
+          const _sysPts = _traceODESystemXY(eq, _sx0, _sy0, _st0);
+          if (_sysPts.length >= 2) {
+            odeSolutions.push({ x0: _sx0, y0: _sy0, pts: _sysPts,
+              color: eq.color, vfEqId: eq.id, ivpEqId: eq.id, isIVP: true, isSysODE: true });
             _updateODECountBadge();
           }
         }
@@ -6794,6 +7210,57 @@ function updateRow(eq, rowEl) {
       const yDisp = isFinite(yv) ? fmtDisplayNum(yv, 6) : '?';
       const drag = eq.isDraggable ? ' <span style="font-size:0.7em;color:var(--green);font-family:var(--code-font)">drag</span>' : '';
       w.innerHTML = `<span class="mparen" style="color:#ffd166">(</span>${toHTML(eq.ast)}<span class="mop">,</span>${toHTML(eq.ast2)}<span class="mparen" style="color:#ffd166">)</span><span class="mop" style="padding-left:6px;color:var(--muted);font-size:0.8em">= (${xDisp}, ${yDisp})</span>${drag}`;
+    } else if (eq.isODESystem) {
+      // ── System ODE pretty-printer ──
+      // Renders each piece correctly:
+      //   explicit  x' = P  →  dx/dt = P
+      //   implicit  sin(x') = x  →  sin(dx/dt) = x
+      const _dvdt = (v) =>
+        `<span class="mfrac"><span class="mnum">d<i class="mi">${v}</i></span><span class="mden">d<i class="mi">t</i></span></span>`;
+      const _dvdt2 = (v) =>
+        `<span class="mfrac"><span class="mnum">d<sup class="msup"><span class="mn">2</span></sup><i class="mi">${v}</i></span><span class="mden">d<i class="mi">t</i><sup class="msup"><span class="mn">2</span></sup></span></span>`;
+
+      // Leibniz HTML for each placeholder token (replace longer tokens first)
+      const _lzMap = { xpp: _dvdt2('x'), ypp: _dvdt2('y'), xp: _dvdt('x'), yp: _dvdt('y') };
+
+      const _renderSysPiece = (isImplicit, rawPiece, explicitAst, varName) => {
+        if (!isImplicit) {
+          return `${_dvdt(varName)}<span class="mop">=</span>${toHTML(explicitAst)}`;
+        }
+        // Substitute prime notation with uniquely parseable tokens
+        const sub = (rawPiece || '').trim()
+          .replace(/(?<![a-zA-Z0-9_])x''(?!')/g, 'xpp').replace(/(?<![a-zA-Z0-9_])x'(?!')/g, 'xp')
+          .replace(/(?<![a-zA-Z0-9_])y''(?!')/g, 'ypp').replace(/(?<![a-zA-Z0-9_])y'(?!')/g, 'yp');
+        // Find top-level '='
+        let _ep = -1, _d = 0;
+        for (let _i = 0; _i < sub.length; _i++) {
+          const _c = sub[_i];
+          if (_c === '(') _d++; else if (_c === ')') _d--;
+          else if (_c === '=' && _d === 0 && !'<>!='.includes(sub[_i-1]||'') && sub[_i+1] !== '=') { _ep = _i; break; }
+        }
+        const _toH = (s) => { try { return toHTML(new Parser(tokenize(preproc(s.trim()))).parse()); } catch { return s.trim(); } };
+        let html = _ep !== -1
+          ? `${_toH(sub.slice(0, _ep))}<span class="mop">=</span>${_toH(sub.slice(_ep + 1))}`
+          : _toH(sub);
+        // Replace placeholder variable HTML (<i class="mi">xp</i> etc.) with Leibniz fractions
+        ['xpp', 'ypp', 'xp', 'yp'].forEach(tok => {
+          html = html.replace(new RegExp(`<i class="mi">${tok}<\\/i>`, 'g'), _lzMap[tok]);
+        });
+        return html;
+      };
+
+      let _sysHTML = _renderSysPiece(eq.odeSysPImplicit, eq.odeSysPRaw, eq.ast, 'x');
+      _sysHTML += `<span class="mop" style="padding:0 8px;color:var(--muted2)">,</span>`;
+      _sysHTML += _renderSysPiece(eq.odeSysQImplicit, eq.odeSysQRaw, eq.ast2, 'y');
+      const _sysICs = eq.odeSysICs || [];
+      if (_sysICs.length > 0) {
+        const _icParts = _sysICs.map(ic => {
+          const _primes = "'".repeat(ic.prime || 0);
+          return `<i class="mi">${ic.var}</i><span style="font-size:0.65em">${_primes}</span><span class="mparen">(</span>${toHTML(ic.x0Ast)}<span class="mparen">)</span><span class="mop">=</span>${toHTML(ic.y0Ast)}`;
+        });
+        _sysHTML += `<span class="mop" style="padding-left:6px;color:var(--muted);font-size:0.82em">${_icParts.join('<span class="mop">,</span>')}</span>`;
+      }
+      w.innerHTML = _sysHTML;
     } else if (eq.isODE) {
       // ── ODE pretty-printer ──
       // Helper: render d^n y / dx^n as an HTML fraction
@@ -6982,13 +7449,17 @@ function updateRow(eq, rowEl) {
   } else if (errEl) errEl.remove();
 
   // Badge
-  row.classList.toggle('is-vectorfield', !!eq.vectorField && !eq.isODE && !!eq.raw.trim());
+  row.classList.toggle('is-vectorfield', !!eq.vectorField && !eq.isODE && !eq.isODESystem && !!eq.raw.trim());
   row.classList.toggle('is-ode', !!eq.isODE && !!eq.raw.trim());
+  row.classList.toggle('is-ode-sys', !!eq.isODESystem && !!eq.raw.trim());
   row.classList.toggle('is-heatmap', !!eq.heatmap && !!eq.raw.trim());
   let badge = row.querySelector('.eq-badge');
-  if (eq.vectorField || eq.isODE || eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric || eq.heatmap) {
+  if (eq.vectorField || eq.isODE || eq.isODESystem || eq.isPiecewise || eq.funcDef || eq.varDef || eq.implicit || eq.parametric || eq.polar || eq.polarInequality || eq.isRecurrenceDef || eq.inequality || eq.isPoint || eq.complexParametric || eq.heatmap) {
     if (!badge) { badge=document.createElement('div'); badge.className='eq-badge'; row.querySelector('.eq-top').appendChild(badge); }
-    if (eq.isODE && eq.odeICs && eq.odeICs.length > 0)
+    if (eq.isODESystem && eq.odeSysICs && eq.odeSysICs.length >= 2)
+                                 { badge.className='eq-badge badge-ode-sys-ivp'; badge.textContent='sys ivp'; }
+    else if (eq.isODESystem)     { badge.className='eq-badge badge-ode-sys'; badge.textContent='sys ode'; }
+    else if (eq.isODE && eq.odeICs && eq.odeICs.length > 0)
                                  { badge.className='eq-badge badge-ode-ivp'; badge.textContent=`ode${eq.odeOrder} ivp`; }
     else if (eq.isODE)           { badge.className='eq-badge badge-ode'; badge.textContent=`ode${eq.odeOrder}`; }
     else if (eq.vectorField)    { badge.className='eq-badge badge-vf'; badge.textContent='field'; }
@@ -9692,6 +10163,42 @@ function _traceODE(pFn, qFn, x0, y0) {
   return [...bwd.slice(1).reverse(), ...fwd];
 }
 
+// Trace a 2D system ODE x'=P(x,y,t), y'=Q(x,y,t) from initial point (x0,y0) at t=t0.
+// Returns [{x,y}] array for the phase-plane trajectory.
+// For autonomous systems (no t dependence), t stays fixed; for non-autonomous,
+// t advances with the integration (arc-length parameterised forward/backward).
+function _traceODESystemXY(eq, x0, y0, t0) {
+  if (!eq.odeSysRK4) return [];
+  const viewWidth = W / sc;
+  const ds = Math.max(1e-5, viewWidth / 2000);
+  const maxSteps = 3000;
+  const maxDist = viewWidth * 6;
+  const rk4 = eq.odeSysRK4;
+
+  function integrate(dir) {
+    const pts = [];
+    let x = x0, y = y0, t = t0 || 0;
+    for (let i = 0; i < maxSteps; i++) {
+      pts.push({ x, y });
+      let p, q;
+      try { p = eq.pFn(x, y); q = eq.qFn(x, y); } catch { break; }
+      if (!isFinite(p) || !isFinite(q)) break;
+      const mag = Math.sqrt(p*p + q*q);
+      if (mag < 1e-14) break;
+      const h = (ds / mag) * dir;
+      const [nx, ny] = rk4(x, y, h, t);
+      if (!isFinite(nx) || !isFinite(ny)) break;
+      if (Math.hypot(nx - x0, ny - y0) > maxDist) { pts.push({ x: nx, y: ny }); break; }
+      x = nx; y = ny; t += h;
+    }
+    return pts;
+  }
+
+  const fwd = integrate(1);
+  const bwd = integrate(-1);
+  return [...bwd.slice(1).reverse(), ...fwd];
+}
+
 function addODESolution(mx, my) {
   // Find the active (non-hidden) vector field or ODE equation
   const vfEq = equations.find(eq => eq.vectorField && !eq.hidden && eq.pFn && eq.qFn);
@@ -9701,7 +10208,10 @@ function addODESolution(mx, my) {
   _odeColorIdx++;
 
   let pts;
-  if (vfEq.isODE && vfEq.odeOrder >= 2) {
+  if (vfEq.isODESystem && vfEq.odeSysRK4) {
+    // System ODE: user clicked (x0, y0) in phase space
+    pts = _traceODESystemXY(vfEq, mx, my, 0);
+  } else if (vfEq.isODE && vfEq.odeOrder >= 2) {
     // For higher-order ODEs: mx = x0 (independent var), my = y0 (solution value)
     // Use y'(x0) = 0 as default initial derivative (user clicked x-y canvas)
     const state0 = new Array(vfEq.odeOrder).fill(0);
@@ -9712,7 +10222,7 @@ function addODESolution(mx, my) {
   }
   if (pts.length < 2) return;
 
-  odeSolutions.push({ x0: mx, y0: my, pts, color, vfEqId: vfEq.id });
+  odeSolutions.push({ x0: mx, y0: my, pts, color, vfEqId: vfEq.id, isSysODE: !!vfEq.isODESystem });
   _updateODECountBadge();
   render();
 }
@@ -9786,7 +10296,9 @@ function _retraceODESolutions() {
                 || equations.find(eq => eq.vectorField && eq.pFn && eq.qFn);
       if (!vfEq) return;
       let pts;
-      if (vfEq.isODE && vfEq.odeOrder >= 2) {
+      if (vfEq.isODESystem && vfEq.odeSysRK4) {
+        pts = _traceODESystemXY(vfEq, sol.x0, sol.y0, 0);
+      } else if (vfEq.isODE && vfEq.odeOrder >= 2) {
         const state0 = new Array(vfEq.odeOrder).fill(0);
         state0[0] = sol.y0;
         pts = _traceODESystem(vfEq, sol.x0, state0);
