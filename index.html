@@ -2330,7 +2330,7 @@ input::-webkit-inner-spin-button {
     <span id="cpVisibilityLabel">Hide</span>
   </button>
 </div>
-
+  
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
 <script>
@@ -6629,6 +6629,10 @@ function removeEq(id) {
     delete definedFns[eq.fname];
   }
   equations = equations.filter(e=>e.id!==id);
+  // Remove ODE solution curves that belong to this equation (IVP or manual traces)
+  const prevCount = odeSolutions.length;
+  odeSolutions = odeSolutions.filter(s => s.vfEqId !== id && s.ivpEqId !== id);
+  if (odeSolutions.length !== prevCount) _updateODECountBadge();
   // Remove from top-level items or from inside any folder
   items = items.filter(it => !(it.type==='eq' && it.eqId===id));
   items.forEach(it => {
