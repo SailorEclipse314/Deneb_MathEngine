@@ -2330,7 +2330,7 @@ input::-webkit-inner-spin-button {
     <span id="cpVisibilityLabel">Hide</span>
   </button>
 </div>
-  
+ 
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-ZKM2E40YW4"></script>
 <script>
@@ -3579,6 +3579,9 @@ function gammaApprox(n) {
   let x2=c[0];
   for (let i=1; i<g+2; i++) x2+=c[i]/(n+i);
   const t=n+g+0.5;
+  // For large n the direct product overflows to Infinity*0=NaN; use log-space to detect overflow
+  const logResult = 0.5*Math.log(2*Math.PI) + (n+0.5)*Math.log(t) - t + Math.log(Math.abs(x2));
+  if (logResult > 709) return Infinity; // would overflow Number.MAX_VALUE
   return Math.sqrt(2*Math.PI)*Math.pow(t,n+0.5)*Math.exp(-t)*x2;
 }
 
@@ -6782,6 +6785,11 @@ function compileEq(eq) {
   eq.isODESystem=false; eq.odeSysRK4=null; eq.odeSysICs=[]; eq.odeSysPRaw=null; eq.odeSysQRaw=null; eq.odeSysRawInput=null;
   eq.odeSysPImplicit=false; eq.odeSysQImplicit=false;
   eq.ast2 = null;
+
+  // Clear any ODE solution curves tied to this equation — re-drawn below if still an ODE/VF with IVPs
+  const _prevSolCount = odeSolutions.length;
+  odeSolutions = odeSolutions.filter(s => s.vfEqId !== eq.id && s.ivpEqId !== eq.id);
+  if (odeSolutions.length !== _prevSolCount) _updateODECountBadge();
 
   if (!eq.raw.trim()) {
     eq.fn=null; eq.ast=null; eq.ast2=null; eq.error=null; eq.isNumeric=false;
@@ -10875,7 +10883,16 @@ function evalCmplx(node, z, t, env) {
         case '*': return C.mul(L, R);
         case '/': return C.div(L, R);
         case '^': return C.pow(L, R);
-        case '^^': return [tetrate(L[0], R[0]), 0];
+        case '^^': {
+          // Complex tetration z^^n — right-associative power tower using C.pow
+          // z^^0=1, z^^1=z, z^^2=z^z, z^^3=z^(z^z), ...
+          const _tn = Math.round(R[0]);
+          if (!isFinite(_tn) || R[1] !== 0 || _tn < 0 || _tn > 15) return [NaN, NaN];
+          if (_tn === 0) return [1, 0];
+          let _tr = [L[0], L[1]]; // z^^1 = z
+          for (let _tk = 1; _tk < _tn; _tk++) _tr = C.pow(L, _tr);
+          return _tr;
+        }
         case '%': return [L[0] % R[0], 0];
         default:  return [NaN, NaN];
       }
